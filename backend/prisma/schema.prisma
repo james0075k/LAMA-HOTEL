@@ -1,0 +1,29 @@
+// Phase 1: User only. Full model lands in Phase 3 (docs/ARCHITECTURE.md §4).
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  FRONT_DESK
+  CONTENT_EDITOR
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String
+  name            String
+  role            Role      @default(FRONT_DESK)
+  twoFactorSecret String?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
