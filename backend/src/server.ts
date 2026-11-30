@@ -1,26 +1,33 @@
 import { createApp } from "./app";
+import { buildContext } from "./bootstrap";
 import { parseEnv } from "./config/env";
 import { logger } from "./lib/logger";
-import { disconnectPrisma, getPrisma } from "./lib/prisma";
+import { disconnectPrisma } from "./lib/prisma";
 import { disconnectRedis, getRedis } from "./lib/redis";
 import { RELEASE_SHA } from "./lib/release";
-import { dependencyChecks } from "./modules/health/checks";
 
 const env = parseEnv(process.env);
-const prisma = getPrisma(env.DATABASE_URL);
-const redis = getRedis(env.REDIS_URL);
+const ctx = buildContext(env);
+const redis = env.REDIS_URL ? getRedis(env.REDIS_URL) : undefined;
 
-const app = createApp({
-  corsOrigins: env.CORS_ORIGINS,
-  rateLimitPerMin: env.RATE_LIMIT_PER_MIN,
-  health: {
-    version: RELEASE_SHA,
-    ...dependencyChecks(prisma, redis),
+const app = createApp(ctx, {
+  version: RELEASE_SHA,
+  checkDb: async () => {
+    await ctx.prisma.$queryRaw`SELECT 1`;
   },
+  // Without Redis configured (local dev) the API runs in degraded mode by design: readiness says "skipped".
+  ...(redis
+    ? {
+        checkRedis: async () => {
+          if (redis.status === "wait" || redis.status === "end") await redis.connect();
+          await redis.ping();
+        },
+      }
+    : {}),
 });
 
 const server = app.listen(env.PORT, () => {
-  logger.info({ port: env.PORT, release: RELEASE_SHA, env: env.NODE_ENV }, "API listening");
+  logger.info({ port: env.PORT, release: RELEASE_SHA, env: env.NODE_ENV, redis: Boolean(redis) }, "API listening");
 });
 
 // PM2 cluster reload sends SIGINT; finish in-flight requests, then close pools (kill_timeout is 8 s).

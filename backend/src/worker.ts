@@ -1,31 +1,29 @@
-// Background worker (PM2 "worker"). BullMQ queues — expire holds, emails, reports — are added in Phase 3/5.
-// For now it validates env, proves Redis is reachable and stays alive so the PM2 process list is complete.
+// Background worker (PM2 "worker"): BullMQ consumers. Mail now; expire-holds and reports join in Phase 5.
 import { parseEnv } from "./config/env";
 import { logger } from "./lib/logger";
-import { disconnectRedis, getRedis } from "./lib/redis";
 import { RELEASE_SHA } from "./lib/release";
+import { logMailer, smtpMailer, startMailWorker } from "./mail/mail";
 
 const env = parseEnv(process.env);
-const redis = getRedis(env.REDIS_URL);
-
-async function main(): Promise<void> {
-  try {
-    await redis.connect();
-    await redis.ping();
-    logger.info({ release: RELEASE_SHA }, "Worker ready (no queues registered yet)");
-  } catch (err) {
-    logger.error({ err }, "Worker could not reach Redis; will keep retrying");
-  }
-}
-
 const keepAlive = setInterval(() => undefined, 60_000);
 
-function shutdown(): void {
+const closers: (() => Promise<void>)[] = [];
+
+if (env.REDIS_URL) {
+  const connection = { url: env.REDIS_URL };
+  const prefix = `yolmo:${env.COOKIE_PREFIX}`;
+  const mailer = env.SMTP_URL ? smtpMailer(env.SMTP_URL, env.MAIL_FROM) : logMailer;
+  const mail = startMailWorker(connection, prefix, mailer);
+  closers.push(() => mail.close());
+  logger.info({ release: RELEASE_SHA, queues: ["mail"] }, "Worker ready");
+} else {
+  logger.info({ release: RELEASE_SHA }, "Worker idle: no REDIS_URL (the API sends mail inline in this mode)");
+}
+
+async function shutdown(): Promise<void> {
   clearInterval(keepAlive);
-  disconnectRedis();
+  await Promise.allSettled(closers.map((c) => c()));
   process.exit(0);
 }
-process.on("SIGINT", shutdown);
-process.on("SIGTERM", shutdown);
-
-void main();
+process.on("SIGINT", () => void shutdown());
+process.on("SIGTERM", () => void shutdown());

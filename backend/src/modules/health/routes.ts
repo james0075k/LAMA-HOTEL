@@ -5,11 +5,12 @@ import { withTimeout } from "../../lib/with-timeout";
 export interface HealthDeps {
   version: string;
   checkDb: () => Promise<void>;
-  checkRedis: () => Promise<void>;
+  /** Omit when Redis isn't configured (local dev): readiness then reports "skipped" instead of a false "ok". */
+  checkRedis?: () => Promise<void>;
   timeoutMs?: number;
 }
 
-type CheckResult = "ok" | "fail";
+type CheckResult = "ok" | "fail" | "skipped";
 
 export function healthRouter({ version, checkDb, checkRedis, timeoutMs = 2000 }: HealthDeps): Router {
   const router = Router();
@@ -30,10 +31,13 @@ export function healthRouter({ version, checkDb, checkRedis, timeoutMs = 2000 }:
         return "fail";
       }
     };
-    const [db, redis] = await Promise.all([run("db", checkDb), run("redis", checkRedis)]);
+    const [db, redis] = await Promise.all([
+      run("db", checkDb),
+      checkRedis ? run("redis", checkRedis) : Promise.resolve<CheckResult>("skipped"),
+    ]);
     const checks = { db, redis };
     res.set("Cache-Control", "no-store");
-    if (db === "ok" && redis === "ok") {
+    if (db === "ok" && redis !== "fail") {
       res.json({ status: "ok", version, checks });
       return;
     }

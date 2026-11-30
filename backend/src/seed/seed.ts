@@ -1,0 +1,259 @@
+import type { ExperienceCategory, PrismaClient } from "../generated/prisma/client";
+import type { PasswordHasher } from "../lib/password";
+
+/*
+ * Seed data for a fresh database. Idempotent (upserts by natural key), so it is safe to run again.
+ *
+ * Content voice rule: never invent facts. Anything the owner hasn't confirmed in docs/OPEN_QUESTIONS.md
+ * is a visible [[TODO: …]] placeholder — names and structure come from the client brief; numbers
+ * (prices, sizes, durations) are PLACEHOLDERS to replace before launch.
+ */
+
+const T = (what: string) => `[[TODO: ${what}]]`;
+const L = (en: string, ne?: string) => (ne ? { en, ne } : { en });
+
+export const PLACEHOLDER_NOTE =
+  "Seeded room prices, sizes, durations and experience prices are placeholders — replace them in /admin before launch.";
+
+const roomTypes = [
+  {
+    slug: "garden-room",
+    name: L("Garden room", "बगैंचा कोठा"),
+    summary: L(`Windows over the tea rows. ${T("confirm view")}`),
+    description: L(T("room description from the owner")),
+    sizeM2: 28,
+    maxAdults: 2,
+    maxChildren: 1,
+    bedType: "King or twin",
+    view: "Tea garden",
+    amenities: ["wifi", "gardenView", "teaKettle", "heater"],
+    baseRatePaisa: 900_000,
+    sortOrder: 1,
+    rooms: ["101", "102", "103", "104"],
+  },
+  {
+    slug: "terrace-room",
+    name: L("Terrace room", "टेरेस कोठा"),
+    summary: L(`A private terrace for morning tea. ${T("confirm")}`),
+    description: L(T("room description from the owner")),
+    sizeM2: 34,
+    maxAdults: 2,
+    maxChildren: 1,
+    bedType: "King",
+    view: "Mountain",
+    amenities: ["wifi", "mountainView", "balcony", "teaKettle", "heater"],
+    baseRatePaisa: 1_250_000,
+    sortOrder: 2,
+    rooms: ["201", "202", "203"],
+  },
+  {
+    slug: "kanchenjunga-suite",
+    name: L("Kanchenjunga suite", "कञ्चनजङ्घा सुइट"),
+    summary: L(`Our largest room, facing the high peaks on clear mornings. ${T("confirm view")}`),
+    description: L(T("suite description from the owner")),
+    sizeM2: 52,
+    maxAdults: 3,
+    maxChildren: 2,
+    bedType: "King",
+    view: "Kanchenjunga",
+    amenities: ["wifi", "kanchenjungaView", "balcony", "bathtub", "fireplace", "teaKettle"],
+    baseRatePaisa: 2_200_000,
+    sortOrder: 3,
+    rooms: ["301", "302"],
+  },
+];
+
+/** The eight experiences from the client brief ("Things to do in Ilam"). Partner vs hotel-run is unconfirmed. */
+const experiences: {
+  slug: string;
+  name: { en: string; ne?: string };
+  category: ExperienceCategory;
+  isHotelRun: boolean;
+  durationMin: number;
+  pricePaisa: number;
+  maxGuests: number;
+}[] = [
+  {
+    slug: "tea-tasting",
+    name: L("Tea tasting", "चिया स्वाद"),
+    category: "TEA",
+    isHotelRun: true,
+    durationMin: 60,
+    pricePaisa: 150_000,
+    maxGuests: 8,
+  },
+  {
+    slug: "tea-masterclass",
+    name: L("Tea masterclass", "चिया मास्टरक्लास"),
+    category: "TEA",
+    isHotelRun: true,
+    durationMin: 120,
+    pricePaisa: 350_000,
+    maxGuests: 6,
+  },
+  {
+    slug: "cheese-tasting",
+    name: L("Cheese tasting", "चिज स्वाद"),
+    category: "CHEESE",
+    isHotelRun: false,
+    durationMin: 60,
+    pricePaisa: 150_000,
+    maxGuests: 10,
+  },
+  {
+    slug: "tea-factory-visit",
+    name: L("Tea factory visit", "चिया कारखाना भ्रमण"),
+    category: "TEA",
+    isHotelRun: false,
+    durationMin: 120,
+    pricePaisa: 200_000,
+    maxGuests: 12,
+  },
+  {
+    slug: "cheese-factory-visit",
+    name: L("Cheese factory visit", "चिज कारखाना भ्रमण"),
+    category: "CHEESE",
+    isHotelRun: false,
+    durationMin: 120,
+    pricePaisa: 200_000,
+    maxGuests: 12,
+  },
+  {
+    slug: "tea-garden-walk",
+    name: L("Tea garden walk", "चिया बगान पदयात्रा"),
+    category: "NATURE",
+    isHotelRun: true,
+    durationMin: 90,
+    pricePaisa: 100_000,
+    maxGuests: 10,
+  },
+  {
+    slug: "waterfall-forest-walk",
+    name: L("Waterfall and forest walk", "झरना र वन पदयात्रा"),
+    category: "NATURE",
+    isHotelRun: false,
+    durationMin: 180,
+    pricePaisa: 250_000,
+    maxGuests: 8,
+  },
+  {
+    slug: "cycling-buddha-park",
+    name: L("Cycling to the Buddha park", "बुद्ध पार्कसम्म साइकल यात्रा"),
+    category: "CULTURE",
+    isHotelRun: false,
+    durationMin: 180,
+    pricePaisa: 300_000,
+    maxGuests: 8,
+  },
+];
+
+const faqs = [
+  { q: L("What makes Yolmo Hotel unique?", "योल्मो होटललाई के कुराले विशेष बनाउँछ?"), category: "stay" },
+  {
+    q: L("What are the best experiences at Yolmo Hotel?", "योल्मो होटलमा सबैभन्दा राम्रा अनुभवहरू के हुन्?"),
+    category: "experiences",
+  },
+  { q: L("What time are check-in and check-out?"), category: "stay" },
+  { q: L("How do I get to Ilam?"), category: "getting-here" },
+  { q: L("Do you serve vegetarian food?"), category: "dining" },
+];
+
+/** Approved signature lines (yolmo-content-voice). */
+const content = [
+  { page: "home", key: "hero.title", value: L("Wake up above the tea gardens of Ilam.") },
+  { page: "tea-lounge", key: "intro.title", value: L("Taste the hills, one flush at a time.") },
+  {
+    page: "magic-of-ilam",
+    key: "intro.title",
+    value: L("Mist in the morning, tea by noon, Kanchenjunga if you're lucky."),
+  },
+];
+
+export interface SeedOptions {
+  ownerEmail: string;
+  ownerPassword: string;
+  ownerName?: string;
+}
+
+export interface SeedReport {
+  roomTypes: number;
+  rooms: number;
+  experiences: number;
+  faqs: number;
+  ownerCreated: boolean;
+}
+
+export async function seed(prisma: PrismaClient, hasher: PasswordHasher, opts: SeedOptions): Promise<SeedReport> {
+  if (opts.ownerPassword.length < 12 || /change-?me/i.test(opts.ownerPassword)) {
+    throw new Error("SEED_OWNER_PASSWORD must be 12+ characters and not a placeholder.");
+  }
+  const email = opts.ownerEmail.trim().toLowerCase();
+  const existingOwner = await prisma.user.findUnique({ where: { email } });
+  if (!existingOwner) {
+    await prisma.user.create({
+      data: {
+        email,
+        name: opts.ownerName ?? "Hotel owner",
+        role: "OWNER",
+        passwordHash: await hasher.hash(opts.ownerPassword),
+      },
+    });
+  }
+
+  let rooms = 0;
+  for (const { rooms: numbers, ...rt } of roomTypes) {
+    const type = await prisma.roomType.upsert({ where: { slug: rt.slug }, create: rt, update: {} });
+    for (const number of numbers) {
+      await prisma.room.upsert({ where: { number }, create: { number, roomTypeId: type.id }, update: {} });
+      rooms++;
+    }
+    await prisma.ratePlan.upsert({
+      where: { roomTypeId_code: { roomTypeId: type.id, code: "flex-bb" } },
+      create: {
+        roomTypeId: type.id,
+        code: "flex-bb",
+        name: L("Flexible, breakfast included", "लचिलो, बिहानको खाना सहित"),
+        refundable: true,
+        breakfastIncluded: true,
+        cancellationDays: 3,
+      },
+      update: {},
+    });
+  }
+
+  for (const [i, e] of experiences.entries()) {
+    await prisma.experience.upsert({
+      where: { slug: e.slug },
+      create: {
+        ...e,
+        summary: L(T(`one-line summary for ${e.name.en.toLowerCase()}`)),
+        body: L(T(`full description, times and what's included for ${e.name.en.toLowerCase()}`)),
+        sortOrder: i,
+      },
+      update: {},
+    });
+  }
+
+  const existingFaqs = await prisma.faq.count();
+  if (existingFaqs === 0) {
+    await prisma.faq.createMany({
+      data: faqs.map((f, i) => ({ question: f.q, answer: L(T("owner's answer")), category: f.category, sortOrder: i })),
+    });
+  }
+
+  for (const c of content) {
+    await prisma.contentBlock.upsert({
+      where: { page_key: { page: c.page, key: c.key } },
+      create: c,
+      update: {},
+    });
+  }
+
+  return {
+    roomTypes: roomTypes.length,
+    rooms,
+    experiences: experiences.length,
+    faqs: Math.max(existingFaqs, faqs.length),
+    ownerCreated: !existingOwner,
+  };
+}
