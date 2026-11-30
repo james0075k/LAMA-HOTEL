@@ -1,0 +1,93 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+
+env:
+  PNPM_VERSION: 9.15.9 # keep in sync with "packageManager" in frontend/ and backend/package.json
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: frontend/.nvmrc, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm test --coverage
+      - run: pnpm build
+        env:
+          NEXT_PUBLIC_ENV: local
+          NEXT_PUBLIC_SITE_URL: https://example.com
+          API_INTERNAL_URL: http://127.0.0.1:4000/v1
+      - name: Smoke test the standalone build (@smoke)
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --grep @smoke --project=chromium
+        env:
+          EXPECT_NOINDEX: "0"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: ci-playwright-report, path: frontend/playwright-report, retention-days: 7 }
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: yolmo, POSTGRES_PASSWORD: yolmo, POSTGRES_DB: yolmo_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U yolmo" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
+    env:
+      NODE_ENV: test
+      INTEGRATION: "1"
+      DATABASE_URL: postgresql://yolmo:yolmo@localhost:5432/yolmo_test
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: ci-access-secret-at-least-32-characters-long
+      JWT_REFRESH_SECRET: ci-refresh-secret-at-least-32-characters-long
+      FRONTEND_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: backend/.nvmrc, cache: pnpm, cache-dependency-path: backend/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile # postinstall runs `prisma generate`
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm prisma migrate deploy
+      - name: Fail if schema.prisma changed without a migration
+        run: pnpm prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
+      - run: pnpm test --coverage # unit + integration (INTEGRATION=1 uses the service containers)
+      - run: pnpm build
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - run: cd frontend && pnpm audit --prod --audit-level high
+      - run: cd backend && pnpm audit --prod --audit-level high

@@ -1,0 +1,29 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule: { interval: weekly }
+    groups: { minor: { update-types: [minor, patch] } }
+    ignore:
+      # Stack is Next 15 (CLAUDE.md §4). Moving to Next 16 is a planned decision, not a bot PR.
+      - { dependency-name: next, update-types: [version-update:semver-major] }
+      - { dependency-name: eslint-config-next, update-types: [version-update:semver-major] }
+      # next-intl ≥ 4.13.5 deprecates setRequestLocale in favour of next/root-params (Next 16 only).
+      - { dependency-name: next-intl, versions: [">=4.13.5"] }
+      # cache handler 3.x requires Next 16.
+      - { dependency-name: "@fortedigital/nextjs-cache-handler", update-types: [version-update:semver-major] }
+      # typescript-eslint supports TypeScript < 6.1; ESLint 10 not yet supported by eslint-config-next 15.
+      - { dependency-name: typescript, versions: [">=6.1.0"] }
+      - { dependency-name: eslint, update-types: [version-update:semver-major] }
+      - { dependency-name: "@eslint/js", update-types: [version-update:semver-major] }
+      - { dependency-name: "@types/node", update-types: [version-update:semver-major] }
+  - package-ecosystem: npm
+    directory: /backend
+    schedule: { interval: weekly }
+    groups: { minor: { update-types: [minor, patch] } }
+    ignore:
+      - { dependency-name: prisma, update-types: [version-update:semver-major] }
+      - { dependency-name: "@prisma/*", update-types: [version-update:semver-major] }
+      - { dependency-name: typescript, versions: [">=6.1.0"] }
+      - { dependency-name: "@types/node", update-types: [version-update:semver-major] }
+  - { package-ecosystem: github-actions, directory: /, schedule: { interval: monthly } }

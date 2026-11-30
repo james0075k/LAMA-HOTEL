@@ -1,0 +1,33 @@
+name: Deploy production (Hostinger)
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Git SHA/tag to deploy (rollback = older SHA)", required: false }
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    uses: ./.github/workflows/_deploy-hostinger.yml
+    with:
+      environment: production
+      ref: "${{ github.event.inputs.ref || github.event.workflow_run.head_sha }}"
+    secrets: inherit
+
+  smoke-production:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Public site, API and indexability
+        run: |
+          curl -fsS https://yolmohotel.com/ -o /dev/null
+          curl -fsS https://yolmohotel.com/v1/readyz
+          curl -fsS https://api.yolmohotel.com/v1/healthz
+          # production must be indexable: no X-Robots-Tag noindex on the home page
+          if curl -fsSI https://yolmohotel.com/ | grep -qi '^x-robots-tag:.*noindex'; then
+            echo "::error::Production is sending noindex"; exit 1
+          fi

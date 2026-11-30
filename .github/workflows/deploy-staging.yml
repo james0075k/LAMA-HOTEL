@@ -1,0 +1,53 @@
+name: Deploy staging (Hostinger)
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [develop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    uses: ./.github/workflows/_deploy-hostinger.yml
+    with: { environment: staging, ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+    secrets: inherit
+
+  e2e-staging:
+    needs: deploy
+    runs-on: ubuntu-latest
+    environment: staging
+    defaults: { run: { working-directory: frontend } }
+    env:
+      BASE_URL: https://staging.yolmohotel.com
+      HTTP_BASIC_AUTH: ${{ secrets.STAGING_BASIC_AUTH }}
+      EXPECT_NOINDEX: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.workflow_run.head_sha || github.sha }}" }
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.15.9 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: frontend/.nvmrc, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps
+      - name: API answers through Nginx with the deployed SHA
+        run: |
+          SHA="${{ github.event.workflow_run.head_sha || github.sha }}"
+          V=$(curl -fsS -u "$HTTP_BASIC_AUTH" "$BASE_URL/v1/healthz" | jq -r .version)
+          echo "staging runs $V"; test "$V" = "$SHA"
+          curl -fsS -u "$HTTP_BASIC_AUTH" "$BASE_URL/v1/readyz"
+      - run: pnpm e2e # full suite (grows each phase); @smoke subset included
+      - name: Lighthouse CI (mobile)
+        run: |
+          AUTH=$(printf '%s' "$HTTP_BASIC_AUTH" | base64 -w0)
+          export LHCI_COLLECT__SETTINGS__EXTRA_HEADERS="{\"Authorization\":\"Basic $AUTH\"}"
+          pnpm lhci
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-reports
+          path: |
+            frontend/playwright-report
+            frontend/.lighthouseci
+          retention-days: 14

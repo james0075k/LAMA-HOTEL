@@ -1,0 +1,76 @@
+# Reusable: build in CI → upload release → release.sh on the VPS (migrate, switch, reload, smoke test, auto-rollback)
+name: _deploy-hostinger
+on:
+  workflow_call:
+    inputs:
+      environment: { type: string, required: true } # staging | production
+      ref: { type: string, required: false, default: "" }
+permissions:
+  contents: read
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }} # production env has a required reviewer
+    concurrency:
+      group: deploy-${{ inputs.environment }}
+      cancel-in-progress: false
+    env:
+      NEXT_PUBLIC_ENV: ${{ inputs.environment }}
+      NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL }}
+      NEXT_PUBLIC_GA_ID: ${{ vars.NEXT_PUBLIC_GA_ID }}
+      NEXT_PUBLIC_CLARITY_ID: ${{ vars.NEXT_PUBLIC_CLARITY_ID }}
+      NEXT_PUBLIC_CLOUDINARY_CLOUD: ${{ vars.NEXT_PUBLIC_CLOUDINARY_CLOUD }}
+      NEXT_PUBLIC_WHATSAPP_NUMBER: ${{ vars.NEXT_PUBLIC_WHATSAPP_NUMBER }}
+      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      API_PROXY_TARGET: "" # Hostinger: Nginx routes /v1, no Next rewrite
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ inputs.ref || github.sha }}" }
+      - id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.15.9 }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: frontend/.nvmrc }
+
+      - name: Check required build vars
+        run: |
+          test -n "$NEXT_PUBLIC_SITE_URL" || { echo "::error::Set the NEXT_PUBLIC_SITE_URL variable on the '${{ inputs.environment }}' GitHub environment"; exit 1; }
+
+      - name: Build frontend (standalone)
+        working-directory: frontend
+        env: { NEXT_PUBLIC_RELEASE: "${{ steps.sha.outputs.sha }}" }
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p ../release/frontend
+          cp -r .next/standalone/. ../release/frontend/
+          mkdir -p ../release/frontend/.next && cp -r .next/static ../release/frontend/.next/static
+          cp -r public ../release/frontend/public
+
+      - name: Build backend
+        working-directory: backend
+        env: { RELEASE_SHA: "${{ steps.sha.outputs.sha }}" }
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build            # tsup writes dist/ and embeds RELEASE_SHA for /v1/healthz
+          mkdir -p ../release/backend
+          cp -r dist prisma prisma.config.ts package.json pnpm-lock.yaml ../release/backend/
+
+      - name: Package
+        run: |
+          cp -r infra release/infra
+          tar -czf release-${{ steps.sha.outputs.sha }}.tgz -C release .
+
+      - name: Upload + release on VPS
+        env:
+          SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          HOST: ${{ secrets.VPS_HOST }}
+          USER: ${{ secrets.VPS_USER }}
+        run: |
+          mkdir -p ~/.ssh && echo "$SSH_KEY" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          SHA=${{ steps.sha.outputs.sha }}
+          scp release-$SHA.tgz infra/deploy/release.sh $USER@$HOST:/tmp/
+          ssh $USER@$HOST "bash /tmp/release.sh ${{ inputs.environment }} $SHA"
