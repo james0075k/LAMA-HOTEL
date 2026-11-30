@@ -57,12 +57,13 @@ jobs:
         options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 10
     env:
       NODE_ENV: test
-      INTEGRATION: "1"
+      CI: "true"
       DATABASE_URL: postgresql://yolmo:yolmo@localhost:5432/yolmo_test
       REDIS_URL: redis://localhost:6379
       JWT_ACCESS_SECRET: ci-access-secret-at-least-32-characters-long
       JWT_REFRESH_SECRET: ci-refresh-secret-at-least-32-characters-long
       FRONTEND_URL: http://localhost:3000
+      TOTP_ENC_KEY: Y2ktb25seS10b3RwLWtleS0zMi1ieXRlcy1sb25nISE=
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -76,7 +77,11 @@ jobs:
       - run: pnpm prisma migrate deploy
       - name: Fail if schema.prisma changed without a migration
         run: pnpm prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
-      - run: pnpm test --coverage # unit + integration (INTEGRATION=1 uses the service containers)
+      - run: pnpm test --coverage # unit + integration against the Postgres service (coverage gate ≥ 85% lines)
+      - name: Fail if the API changed without regenerating the OpenAPI spec + frontend client
+        run: |
+          pnpm openapi
+          git diff --exit-code -- openapi.json ../frontend/src/lib/api/schema.d.ts
       - run: pnpm build
 
   security:

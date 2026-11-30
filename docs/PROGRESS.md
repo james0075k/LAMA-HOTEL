@@ -1,11 +1,39 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 2 — Design system (code done) · Phase 1 server setup still pending
-**Next action:** finish Phase 1 steps 5–6 (GitHub push, VPS staging, DNS, Vercel), then merge Phase 1 → develop, then Phase 2 → develop
-so the client sees /styleguide on the preview. Then `/phase-review` for both and start Phase 3.
-**Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel Pro vs staging-as-preview (`docs/OPEN_QUESTIONS.md` → Technical).
-Phase 2 was started before Phase 1's exit criteria were all green — **user approved** on 2026-11-30 (local-only work).
+## Current phase: 3 — Backend foundation (code done) · Phases 1–2 merge waits for server setup
+**Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts): run Phase 1 step 5–6, merge
+Phases 1→2→3 into develop, `/phase-review`. Code-wise, Phase 4 (public pages) can start on the typed API client.
+**Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
+(rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
+Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-11-30 — Phase 3: backend foundation (branch feature/phase-3-backend)
+- Done:
+  - Full Prisma schema (26 tables incl. booking/payment tables for Phase 5), second migration on top of Phase 1's (history kept).
+  - `route()` helper: path + Zod validation + auth/RBAC/CSRF + response-schema parsing + OpenAPI registration in one place.
+  - Auth: argon2id, 15-min access JWT + single-use rotating refresh token (reuse revokes the family), CSRF double submit,
+    5 failed logins/15 min, optional TOTP (encrypted at rest), password change signs out other devices.
+  - Modules: auth, users (+ last-owner guard, instant sign-out on disable/role change), audit log, settings (typed groups with
+    defaults: 13% VAT, 10% service), rooms (+ rooms, photos), experiences, FAQ, content blocks, journal posts (drafts/scheduled,
+    cursor pagination), reviews (+ summary), event enquiries, dining requests (checked against meal hours / BBQ nights in Nepal
+    time), newsletter (double opt-in, no enumeration), media (signed Cloudinary uploads, in-use photos can't be deleted).
+  - Mail: React templates (EN/NE, HTML + text, escaping tested), SMTP mailer, BullMQ queue + worker; inline when no Redis.
+  - OpenAPI 3.1 at /v1/docs (53 paths); `pnpm openapi` → backend/openapi.json + typed frontend client (openapi-fetch); CI drift check.
+  - Seed: owner from env, 3 room types / 9 rooms, the 8 experiences from the brief, 5 FAQs incl. the two the client asked for,
+    signature lines; unconfirmed facts are [[TODO]] and prices/sizes are placeholders. Idempotent.
+  - Local DB without Docker: `pnpm db:local` (embedded PostgreSQL 16, UTF-8, port 5433); tests start their own.
+- Bugs found and fixed: **Postgres initialised as WIN1252 couldn't store Nepali** (now UTF-8 everywhere + test + runbook);
+  login rejected emails with trailing spaces/capitals; access tokens verified with a different clock than they were signed with;
+  OpenAPI generation crashed on recursive `z.json()`; readiness reported Redis "ok" when it wasn't configured (now "skipped");
+  `@react-email/components` was taken down from npm → plain JSX templates rendered by @react-email/render.
+- Tests: backend 120 passed + 2 Redis tests (run in CI with the Redis service, skipped locally) · coverage 93.5 % lines /
+  91.8 % statements / 93.1 % functions / 76.6 % branches (gate 85/85/85/75) · security tests generated from OpenAPI (every staff
+  endpoint 401 anonymous, every staff mutation 403 without CSRF, role matrix) · frontend 75 unit tests · both `pnpm check` green.
+  Production build booted on the seeded DB: health, readiness, Nepali content, login cookies, form validation all verified.
+- Not done here (by plan): bookings, availability, pricing, payments (Phase 5); admin UI (Phase 6). Redis paths verified only in CI.
+- Next: Phase 4 — public website pages on the typed client.
 
 ---
 ### 2026-11-30 — Phase 2: design system + motion system (branch feature/phase-2-design-system)

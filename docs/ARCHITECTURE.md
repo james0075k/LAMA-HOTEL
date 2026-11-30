@@ -225,3 +225,36 @@ API p95 < 250 ms (availability < 400 ms). Redis caches room lists/content (bust 
 pino JSON logs → PM2 log rotate; Sentry (frontend + backend, release tagged by git SHA);
 `/healthz` (liveness) and `/readyz` (DB + Redis) endpoints; UptimeRobot on site + API;
 daily ops email to owner (arrivals, departures, revenue).
+
+## 12. Backend as built in Phase 3 (2026-11-30)
+**Request pipeline:** request id → pino → helmet → CORS allowlist → JSON 100 kb → cookies → `/v1` rate limit (Redis store,
+fails open) → `authenticate` (access-token cookie → `req.user`, re-checks user + session every request) → module routers → error contract.
+
+**`route()` helper (`src/lib/http.ts`)** — one call per endpoint declares path, Zod params/query/body, access
+(`publicRoute` or `adminRoute(permission)`), and response schema. It validates input (400 + field paths), enforces sign-in, the RBAC
+permission and CSRF on staff mutations, **parses the response through its schema** (unknown fields such as `passwordHash` can't
+leak), and registers the path in OpenAPI. The inline handler is the controller: it only calls the service. Small modules (audit,
+content, posts, reviews, events, dining, newsletter, media) keep schema + repo + service + routes in one file; larger ones (auth,
+users, settings, rooms, experiences, faqs) use separate files. Layering is unchanged: handler → service → repo (Prisma).
+
+**Auth:** argon2id (OWASP params) · access JWT 15 min in `<prefix>_at` (httpOnly, SameSite=Lax, Secure in production) ·
+opaque refresh token in `<prefix>_rt` (path `/v1/auth`, stored as sha256, **single use**: re-use revokes the whole token family) ·
+`<prefix>_csrf` readable cookie echoed as `X-CSRF-Token` (double submit) · 5 failed logins / 15 min / IP · optional TOTP
+(secret AES-256-GCM encrypted with `TOTP_ENC_KEY`) · password change signs out other devices · disabling a user or changing their
+role revokes their sessions immediately · the last active owner can't be removed. RBAC matrix: `src/lib/rbac.ts`.
+
+**Redis is optional outside production** (env refuses to boot without it in production): without it the API uses an in-memory
+cache and rate limits and sends mail inline; `/v1/readyz` reports `redis: "skipped"`. With it: Redis cache with tag busting,
+Redis rate-limit store, BullMQ `mail` queue consumed by the PM2 worker. Every admin mutation writes `AuditLog`, busts cache tags and
+POSTs the tags to each `REVALIDATE_TARGETS` frontend.
+
+**OpenAPI:** `GET /v1/docs` (public outside production, staff-only in production). `pnpm openapi` (backend) writes
+`backend/openapi.json` and `frontend/src/lib/api/schema.d.ts`; CI fails if either is stale. Frontend uses `openapi-fetch`
+(`frontend/src/lib/api/client.ts`): `serverApi(API_INTERNAL_URL)` in Server Components, `browserApi()` (same-origin + CSRF) in the browser.
+
+**Database encoding:** PostgreSQL databases MUST be UTF-8 (Nepali text). Windows defaults to WIN1252 — embedded Postgres is
+initialised with `--encoding=UTF8 --locale=C`, and a test asserts `server_encoding = UTF8`.
+
+**Tests:** `pnpm test` starts a throwaway embedded PostgreSQL 16 (no Docker) unless `DATABASE_URL` is given (CI service), applies
+migrations, truncates tables between tests. Security tests are generated from the OpenAPI document: every staff endpoint must
+401 anonymous callers and 403 mutations without CSRF.

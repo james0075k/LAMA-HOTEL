@@ -37,7 +37,9 @@ curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && apt install -y node
 corepack enable && npm i -g pm2 && sudo -u deploy pm2 install pm2-logrotate
 # databases
 sudo -u postgres psql -c "CREATE USER yolmo WITH PASSWORD '<strong>';"
-sudo -u postgres createdb yolmo_prod -O yolmo && sudo -u postgres createdb yolmo_staging -O yolmo
+# UTF-8 is required (Nepali text). template0 + explicit encoding avoids inheriting a non-UTF-8 default.
+sudo -u postgres createdb -O yolmo -E UTF8 -T template0 --locale=C.UTF-8 yolmo_prod
+sudo -u postgres createdb -O yolmo -E UTF8 -T template0 --locale=C.UTF-8 yolmo_staging
 # redis: bind localhost only, set maxmemory 512mb + allkeys-lru for cache db, requirepass
 # folders
 sudo -u deploy mkdir -p /home/deploy/yolmo/{production,staging}/{releases,shared}
@@ -45,7 +47,11 @@ sudo -u deploy mkdir -p /home/deploy/yolmo/{production,staging}/{releases,shared
 Put real env files in `/home/deploy/yolmo/<env>/shared/` (`frontend.env`, `backend.env`, chmod 600) — copied from the `.env.example` files.
 On Hostinger set `API_PROXY_TARGET=` and `PREVIEW_BASIC_AUTH=` **empty** in `frontend.env` (Nginx routes `/v1` and does staging basic auth),
 `API_INTERNAL_URL=http://127.0.0.1:<4000|4100>/v1`, and `REDIS_URL` with a DB index per env (`/0` prod, `/1` staging).
-Backend `COOKIE_PREFIX`: `ylm_prod` / `ylm_stg`. `JWT_*` secrets ≥ 32 chars (`openssl rand -base64 48`) — the API refuses to boot otherwise.
+Backend `COOKIE_PREFIX`: `ylm_prod` / `ylm_stg`. `JWT_*` secrets ≥ 32 chars (`openssl rand -base64 48`), `TOTP_ENC_KEY` = `openssl rand -base64 32`
+(never change it after staff enable two-step sign-in), `REDIS_URL` and `SMTP_URL` (Resend SMTP) are **required** in production — the API refuses
+to boot otherwise. Optional: `STAFF_NOTIFY_EMAIL` (enquiry alerts), `CLOUDINARY_URL` (photo uploads), `LOGIN_RATE_LIMIT`, `ARGON2_MEMORY_KIB`.
+First deploy of an environment: `pnpm db:seed` with `SEED_OWNER_EMAIL` / `SEED_OWNER_PASSWORD` (12+ chars) creates the owner account and
+placeholder rooms/experiences (marked [[TODO]] — replace in /admin before launch).
 
 Nginx: copy `infra/nginx/*.conf` to `/etc/nginx/sites-available/`, symlink into `sites-enabled`, then:
 ```bash
