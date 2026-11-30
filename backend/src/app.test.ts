@@ -1,21 +1,20 @@
 import request from "supertest";
 import { describe, expect, it, vi } from "vitest";
-import { createApp, type AppDeps } from "./app";
+import { makeTestApp } from "../tests/helpers/app";
+import { createApp } from "./app";
 import type { ErrorBody } from "./lib/errors";
+import type { HealthDeps } from "./modules/health/routes";
 
 const err = (res: { body: unknown }) => (res.body as ErrorBody).error;
 
-function makeApp(overrides: Partial<AppDeps["health"]> = {}, rateLimitPerMin = 1000) {
-  return createApp({
-    health: {
-      version: "abc123",
-      checkDb: vi.fn().mockResolvedValue(undefined),
-      checkRedis: vi.fn().mockResolvedValue(undefined),
-      timeoutMs: 50,
-      ...overrides,
-    },
-    corsOrigins: [],
-    rateLimitPerMin,
+function makeApp(overrides: Partial<HealthDeps> = {}, rateLimitPerMin = 1000) {
+  const { ctx } = makeTestApp({ RATE_LIMIT_PER_MIN: String(rateLimitPerMin) });
+  return createApp(ctx, {
+    version: "abc123",
+    checkDb: vi.fn().mockResolvedValue(undefined),
+    checkRedis: vi.fn().mockResolvedValue(undefined),
+    timeoutMs: 50,
+    ...overrides,
   });
 }
 
@@ -43,6 +42,12 @@ describe("GET /v1/healthz", () => {
 });
 
 describe("GET /v1/readyz", () => {
+  it("reports Redis as skipped (not a false ok) when it isn't configured", async () => {
+    const res = await request(makeApp({ checkRedis: undefined })).get("/v1/readyz");
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ checks: { db: "ok", redis: "skipped" } });
+  });
+
   it("is 200 when DB and Redis respond", async () => {
     const res = await request(makeApp()).get("/v1/readyz");
     expect(res.status).toBe(200);

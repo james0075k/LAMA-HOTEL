@@ -7,6 +7,7 @@ const valid = {
   FRONTEND_URL: "http://localhost:3000",
   JWT_ACCESS_SECRET: "a".repeat(32),
   JWT_REFRESH_SECRET: "b".repeat(32),
+  TOTP_ENC_KEY: Buffer.alloc(32, 1).toString("base64"),
 };
 
 describe("parseEnv", () => {
@@ -32,5 +33,27 @@ describe("parseEnv", () => {
 
   it("rejects a non-postgres DATABASE_URL", () => {
     expect(() => parseEnv({ ...valid, DATABASE_URL: "mongodb://x" })).toThrow(/DATABASE_URL/);
+  });
+
+  it("needs a 32-byte TOTP encryption key", () => {
+    expect(() => parseEnv({ ...valid, TOTP_ENC_KEY: Buffer.alloc(16).toString("base64") })).toThrow(/TOTP_ENC_KEY/);
+  });
+
+  it("requires Redis and SMTP in production only", () => {
+    const { REDIS_URL: _redis, ...local } = valid;
+    const message = (() => {
+      try {
+        parseEnv({ ...local, NODE_ENV: "production" });
+        return "";
+      } catch (e) {
+        return (e as Error).message;
+      }
+    })();
+    expect(message).toContain("REDIS_URL");
+    expect(message).toContain("SMTP_URL");
+    expect(
+      parseEnv({ ...local, NODE_ENV: "production", REDIS_URL: "redis://r:6379", SMTP_URL: "smtp://s:25" }).NODE_ENV,
+    ).toBe("production");
+    expect(parseEnv(local).REDIS_URL).toBeUndefined();
   });
 });
