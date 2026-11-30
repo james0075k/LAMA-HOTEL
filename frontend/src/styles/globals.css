@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+/* Phase 1 placeholder theme. Real tokens ("mist over the tea rows") come from docs/DESIGN_SYSTEM.md in Phase 2
+   and live in src/styles/tokens.css. */
+@theme {
+  --color-ink: #1f2a24;
+  --color-paper: #f7f5ef;
+  --color-tea: #3f6b4f;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

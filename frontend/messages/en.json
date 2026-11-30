@@ -1,0 +1,42 @@
+{
+  "site": {
+    "name": "Yolmo Hotel",
+    "place": "Ilam, Nepal",
+    "tagline": "A boutique stay in the tea hills of Ilam.",
+    "skipToContent": "Skip to content",
+    "previewBanner": "Preview — not the live site"
+  },
+  "placeholder": {
+    "body": "This page is being prepared.",
+    "backHome": "Back to home"
+  },
+  "pages": {
+    "home": "Yolmo Hotel, Ilam",
+    "rooms": "Rooms & suites",
+    "roomDetail": "Room",
+    "teaLounge": "Tea lounge & tea tasting",
+    "dining": "Dining",
+    "privateDiningEvents": "Private dining & events",
+    "experiences": "Experiences in Ilam",
+    "experienceDetail": "Experience",
+    "magicOfIlam": "The magic of Ilam",
+    "offers": "Offers",
+    "giftVouchers": "Gift vouchers",
+    "journal": "Journal",
+    "journalPost": "Journal story",
+    "faq": "FAQ",
+    "about": "About us",
+    "contact": "Contact",
+    "gettingHere": "Getting here",
+    "privacy": "Privacy policy",
+    "terms": "Terms of stay",
+    "cancellation": "Cancellation policy",
+    "book": "Book your stay",
+    "myBooking": "Your booking"
+  },
+  "notFound": {
+    "title": "We couldn’t find that page",
+    "body": "It may have moved. The tea is still warm on the home page.",
+    "backHome": "Back to home"
+  }
+}

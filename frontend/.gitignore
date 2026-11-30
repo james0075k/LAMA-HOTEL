@@ -1,0 +1,4 @@
+.next/
+.lighthouseci/
+next-env.d.ts
+*.tsbuildinfo
