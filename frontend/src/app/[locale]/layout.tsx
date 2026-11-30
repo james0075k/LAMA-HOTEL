@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { PreviewBanner } from "@/components/layout/preview-banner";
 import { routing } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env";
+import { fontVariables } from "@/lib/fonts";
 import "@/styles/globals.css";
 
 export function generateStaticParams() {
@@ -24,7 +25,13 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-export const viewport: Viewport = { themeColor: "#f7f5ef", width: "device-width", initialScale: 1 };
+// token-ok: meta theme-color cannot read CSS variables; must equal --color-mist.
+export const viewport: Viewport = {
+  themeColor: "#eef2ef",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export default async function LocaleLayout({
   children,
@@ -39,17 +46,23 @@ export default async function LocaleLayout({
   const t = await getTranslations("site");
 
   return (
-    <html lang={locale}>
+    <html lang={locale} className={fontVariables}>
+      <head>
+        {/* Without JS, content revealed by Motion (MistReveal) must still be visible. */}
+        <noscript>
+          <style>{"[data-mist]{opacity:1!important;transform:none!important;filter:none!important}"}</style>
+        </noscript>
+      </head>
       <body className="min-h-dvh antialiased">
         <a
           href="#main"
-          className="focus:bg-paper sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2"
+          className="focus:bg-mist focus:text-tea-shade sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-3 focus:py-2"
         >
           {t("skipToContent")}
         </a>
         <NextIntlClientProvider>
           <PreviewBanner />
-          <main id="main">{children}</main>
+          {children}
         </NextIntlClientProvider>
       </body>
     </html>

@@ -1,23 +1,118 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
-/* Phase 1 placeholder theme. Real tokens ("mist over the tea rows") come from docs/DESIGN_SYSTEM.md in Phase 2
-   and live in src/styles/tokens.css. */
-@theme {
-  --color-ink: #1f2a24;
-  --color-paper: #f7f5ef;
-  --color-tea: #3f6b4f;
+@custom-variant reduced-motion (@media (prefers-reduced-motion: reduce));
+
+/* ── Base ─────────────────────────────────────────────── */
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.6;
+  }
+
+  html[lang="ne"] body {
+    font-family: var(--font-nepali);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-tea-shade);
+    text-wrap: balance;
+  }
+
+  html[lang="ne"] :is(h1, h2, h3, h4) {
+    /* Gloock has no Devanagari; Mukta headings keep Nepali crisp */
+    font-family: var(--font-nepali);
+    font-weight: 600;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Focus: gold ring + tea-shade inner ring. Gold alone on mist is ~2:1 (fails WCAG 1.4.11);
+     the pair stays ≥ 3:1 on light AND dark/photo backgrounds. */
+  :focus-visible {
+    outline: 2px solid var(--color-first-flush);
+    outline-offset: 4px;
+    box-shadow:
+      0 0 0 2px var(--color-mist),
+      0 0 0 4px var(--color-tea-shade);
+  }
+
+  ::selection {
+    background: var(--color-first-flush);
+    color: var(--color-ink);
+  }
 }
 
-html {
-  color-scheme: light;
+/* ── Utilities ────────────────────────────────────────── */
+@utility section-y {
+  padding-block: var(--section-y);
 }
 
-body {
-  background: var(--color-paper);
-  color: var(--color-ink);
+@utility container-site {
+  width: 100%;
+  max-width: 80rem; /* 1280 content */
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+  @media (min-width: 1024px) {
+    padding-inline: 3rem;
+  }
 }
 
+@utility measure {
+  max-width: 68ch;
+}
+
+/* Glass = mist: only over photography. Use <GlassPanel>, not this class directly. */
+@utility glass {
+  background: var(--glass-bg, var(--glass-light-bg));
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border, var(--glass-light-border));
+  box-shadow: var(--shadow-glass);
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: var(--glass-fallback);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--glass-opaque);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Text sitting on photos: subtle protection so contrast never depends on the photo alone */
+@utility on-photo {
+  color: var(--color-on-photo);
+  text-shadow: 0 1px 12px rgb(10 20 14 / 0.35);
+}
+
+/* ── Reduced motion: content and order unchanged, movement off ── */
 @media (prefers-reduced-motion: reduce) {
+  /* MistReveal content is server-rendered hidden; never keep it hidden for reduced-motion visitors. */
+  [data-mist] {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -25,5 +120,116 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ── Keyframes (state changes: steep; entrances: mist) ── */
+@keyframes mist-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes mist-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sheet-down {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-in-end {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes sheet-out-end {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+/* Fog layers in the hero drift slowly (transform only). */
+@keyframes drift {
+  from {
+    transform: translate3d(-4%, 0, 0);
+  }
+  to {
+    transform: translate3d(4%, 0, 0);
   }
 }

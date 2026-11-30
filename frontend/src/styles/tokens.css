@@ -1,0 +1,83 @@
+/*
+ * Yolmo design tokens — "Mist over the tea rows" (docs/DESIGN_SYSTEM.md §2–6).
+ * The ONLY place raw colour values may appear. Components use Tailwind theme classes or var(--…).
+ * `pnpm lint` fails if a hex colour appears in src/components or src/app (scripts/check-tokens.mjs).
+ */
+@theme {
+  /* ── Colour ─────────────────────────────────────────── */
+  --color-tea-shade: #1e3a2c; /* primary brand, footer, headings on light */
+  --color-terrace: #3f6b4e; /* secondary green, hovers, icons */
+  --color-mist: #eef2ef; /* page background — cool mist white, not cream */
+  --color-surface: #ffffff; /* cards on mist (Stitch: white containers read cleaner than mist-on-mist) */
+  --color-first-flush: #c8a15a; /* gold: fills, CTAs, prices — with ink text only */
+  --color-first-flush-deep: #b8934e; /* gold hover */
+  --color-rhododendron: #a8323e; /* rare: errors, "last 2 rooms" */
+  --color-cloud-slate: #58666b; /* secondary text */
+  --color-ink: #16211b; /* body text */
+  --color-hairline: rgb(63 107 78 / 0.2); /* 1px card/field borders instead of shadows */
+  --color-hairline-strong: rgb(63 107 78 / 0.4);
+  --color-wash: rgb(63 107 78 / 0.06); /* subtle hover wash */
+  --color-scrim: rgb(10 20 14 / 0.55); /* dialog/sheet backdrop, text-protection gradient */
+  --color-on-photo: #ffffff;
+
+  /* ── Type ───────────────────────────────────────────── */
+  --font-display: var(--font-gloock), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-nepali: var(--font-mukta), var(--font-figtree), ui-sans-serif, sans-serif;
+  /* 1.25 minor-third scale on 16px; headings clamp down on phones */
+  --text-caption: 0.8rem;
+  --text-caption--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.25rem;
+  --text-lead--line-height: 1.55;
+  --text-h4: 1.5625rem;
+  --text-h4--line-height: 1.2;
+  --text-h3: clamp(1.5625rem, 1.3rem + 1vw, 1.953rem);
+  --text-h3--line-height: 1.2;
+  --text-h2: clamp(1.953rem, 1.5rem + 1.8vw, 2.441rem);
+  --text-h2--line-height: 1.15;
+  --text-h1: clamp(2.441rem, 1.8rem + 2.6vw, 3.815rem);
+  --text-h1--line-height: 1.1;
+  --text-display: clamp(2.441rem, 1.6rem + 4vw, 4.768rem);
+  --text-display--line-height: 1.05;
+
+  /* ── Shape (hierarchical radius) ────────────────────── */
+  --radius-input: 6px; /* inputs, chips */
+  --radius-card: 14px; /* cards */
+  --radius-glass: 28px; /* glass panels, hero media */
+
+  /* ── Motion: drift, settle, steep ───────────────────── */
+  --ease-mist: cubic-bezier(0.22, 1, 0.36, 1); /* entrances */
+  --ease-steep: cubic-bezier(0.65, 0, 0.35, 1); /* state changes */
+
+  /* ── Elevation (only glass + floating) ──────────────── */
+  --shadow-glass: 0 8px 32px rgb(10 20 14 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  --shadow-float: 0 24px 48px -12px rgb(22 33 27 / 0.18);
+}
+
+:root {
+  --duration-hover: 150ms;
+  --duration-menu: 250ms;
+  --duration-sheet: 450ms;
+
+  /* Glass = mist. Only ever over photography or video (DESIGN_SYSTEM §4). */
+  --glass-light-bg: rgb(238 242 239 / 0.14);
+  --glass-light-border: rgb(255 255 255 / 0.28);
+  --glass-dark-bg: rgb(22 33 27 / 0.38);
+  --glass-dark-border: rgb(255 255 255 / 0.12);
+  /* Stitch's deeper tea glass: guarantees AA for caption text over busy photos */
+  --glass-tea-bg: rgb(30 58 44 / 0.55);
+  --glass-tea-border: rgb(255 255 255 / 0.16);
+  --glass-fallback: rgb(30 58 44 / 0.82);
+  --glass-opaque: rgb(30 58 44 / 0.92);
+
+  --header-h: 4.5rem;
+  --section-y: 3.5rem; /* 56px mobile */
+}
+
+@media (min-width: 768px) {
+  :root {
+    --section-y: 6rem; /* 96px desktop */
+  }
+}
