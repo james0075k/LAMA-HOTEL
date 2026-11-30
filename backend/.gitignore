@@ -1,1 +1,3 @@
 src/generated/
+.pgdata/
+openapi.local.json

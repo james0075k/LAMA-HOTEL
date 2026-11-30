@@ -1,2 +1,23 @@
-// Seed lands in Phase 3 (owner account with a hashed password, rooms, rates). Kept as a no-op so `pnpm db:seed` works.
-process.stdout.write("Seed: nothing to seed in Phase 1.\n");
+// `pnpm db:seed` — idempotent. Owner account from SEED_OWNER_EMAIL / SEED_OWNER_PASSWORD.
+import { parseEnv } from "../src/config/env";
+import { argon2Hasher } from "../src/lib/password";
+import { disconnectPrisma, getPrisma } from "../src/lib/prisma";
+import { PLACEHOLDER_NOTE, seed } from "../src/seed/seed";
+
+const env = parseEnv(process.env);
+const ownerEmail = process.env.SEED_OWNER_EMAIL;
+const ownerPassword = process.env.SEED_OWNER_PASSWORD;
+if (!ownerEmail || !ownerPassword) {
+  process.stderr.write("Set SEED_OWNER_EMAIL and SEED_OWNER_PASSWORD (12+ characters) first.\n");
+  process.exit(1);
+}
+
+try {
+  const report = await seed(getPrisma(env.DATABASE_URL), argon2Hasher(env.ARGON2_MEMORY_KIB), {
+    ownerEmail,
+    ownerPassword,
+  });
+  process.stdout.write(`Seed done: ${JSON.stringify(report)}\n${PLACEHOLDER_NOTE}\n`);
+} finally {
+  await disconnectPrisma();
+}

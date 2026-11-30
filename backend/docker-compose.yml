@@ -3,7 +3,7 @@ services:
   postgres:
     image: postgres:16-alpine
     environment: { POSTGRES_USER: yolmo, POSTGRES_PASSWORD: yolmo, POSTGRES_DB: yolmo }
-    ports: ["5432:5432"]
+    ports: ["5433:5432"]
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U yolmo"], interval: 5s, retries: 10 }
   redis:
