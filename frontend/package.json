@@ -51,6 +51,7 @@
     "nepali-date-converter": "^3.4.2",
     "next": "15",
     "next-intl": "^4.13.4",
+    "openapi-fetch": "^0.17.0",
     "react": "19",
     "react-day-picker": "^10.0.2",
     "react-dom": "19",
