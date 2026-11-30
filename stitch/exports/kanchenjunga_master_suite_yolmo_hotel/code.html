@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_standard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&amp;family=Plus+Jakarta+Sans:ital,wght@0,300..800;1,300..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+          "on-error": "#ffffff",
+          "surface-container": "#ebefec",
+          "outline": "#727973",
+          "error-container": "#ffdad6",
+          "on-primary": "#ffffff",
+          "on-surface": "#181d1b",
+          "surface-variant": "#dfe3e0",
+          "outline-variant": "#c2c8c2",
+          "surface-container-highest": "#dfe3e0",
+          "on-secondary": "#ffffff",
+          "inverse-primary": "#aeceba",
+          "surface-container-high": "#e5e9e6",
+          "primary-container": "#1e3a2c",
+          "on-secondary-container": "#426e50",
+          "primary-fixed-dim": "#aeceba",
+          "secondary-container": "#bdeec9",
+          "primary": "#072418",
+          "on-primary-container": "#85a492",
+          "surface-bright": "#f6faf7",
+          "inverse-surface": "#2d3130",
+          "on-primary-fixed-variant": "#304d3e",
+          "primary-fixed": "#caead6",
+          "secondary": "#3c674b",
+          "surface": "#f6faf7",
+          "tertiary-fixed-dim": "#eac076",
+          "on-tertiary-fixed": "#271900",
+          "on-error-container": "#93000a",
+          "on-secondary-fixed": "#00210f",
+          "on-surface-variant": "#424844",
+          "surface-tint": "#486555",
+          "surface-container-lowest": "#ffffff",
+          "surface-container-low": "#f1f5f1",
+          "on-tertiary-fixed-variant": "#5e4200",
+          "background": "#f6faf7",
+          "secondary-fixed": "#bdeec9",
+          "on-secondary-fixed-variant": "#234f34",
+          "on-primary-fixed": "#032014",
+          "on-tertiary-container": "#be9852",
+          "tertiary": "#2c1d00",
+          "on-tertiary": "#ffffff",
+          "inverse-on-surface": "#eef2ef",
+          "tertiary-container": "#473100",
+          "surface-dim": "#d7dbd8",
+          "error": "#ba1a1a",
+          "secondary-fixed-dim": "#a2d2ae",
+          "on-background": "#181d1b",
+          "tertiary-fixed": "#ffdea7"
+        },
+        "borderRadius": {
+          "DEFAULT": "0.25rem",
+          "lg": "0.5rem",
+          "xl": "0.75rem",
+          "full": "9999px"
+        },
+        "spacing": {
+          "margin-mobile": "1.25rem",
+          "gutter": "1.5rem",
+          "space-xs": "0.25rem",
+          "space-lg": "1.5rem",
+          "space-md": "1rem",
+          "gutter-mobile": "1rem",
+          "space-sm": "0.5rem",
+          "space-xl": "2.5rem",
+          "margin": "3rem"
+        },
+        "fontFamily": {
+          "label-lg": ["Plus Jakarta Sans"],
+          "label-sm": ["Plus Jakarta Sans"],
+          "headline-md": ["Newsreader"],
+          "label-md": ["Plus Jakarta Sans"],
+          "title-md": ["Plus Jakarta Sans"],
+          "display": ["Newsreader"],
+          "headline-lg": ["Newsreader"],
+          "body-md": ["Plus Jakarta Sans"],
+          "headline-sm": ["Newsreader"],
+          "body-sm": ["Plus Jakarta Sans"],
+          "title-lg": ["Plus Jakarta Sans"],
+          "headline-lg-mobile": ["Newsreader"],
+          "display-mobile": ["Newsreader"],
+          "body-lg": ["Plus Jakarta Sans"]
+        },
+        "fontSize": {
+          "label-lg": ["0.9375rem", {"lineHeight": "1.25rem", "fontWeight": "500"}],
+          "label-sm": ["0.75rem", {"lineHeight": "1rem", "fontWeight": "400"}],
+          "headline-md": ["1.875rem", {"lineHeight": "2.375rem", "fontWeight": "400"}],
+          "label-md": ["0.8125rem", {"lineHeight": "1.125rem", "fontWeight": "500"}],
+          "title-md": ["1.125rem", {"lineHeight": "1.625rem", "fontWeight": "500"}],
+          "display": ["3.5rem", {"lineHeight": "4rem", "letterSpacing": "-0.02em", "fontWeight": "400"}],
+          "headline-lg": ["2.5rem", {"lineHeight": "3rem", "letterSpacing": "-0.015em", "fontWeight": "400"}],
+          "body-md": ["1rem", {"lineHeight": "1.65rem", "fontWeight": "400"}],
+          "headline-sm": ["1.5rem", {"lineHeight": "2rem", "fontWeight": "400"}],
+          "body-sm": ["0.875rem", {"lineHeight": "1.4rem", "fontWeight": "400"}],
+          "title-lg": ["1.25rem", {"lineHeight": "1.75rem", "fontWeight": "500"}],
+          "headline-lg-mobile": ["2rem", {"lineHeight": "2.5rem", "fontWeight": "400"}],
+          "display-mobile": ["2.5rem", {"lineHeight": "3rem", "letterSpacing": "-0.01em", "fontWeight": "400"}],
+          "body-lg": ["1.125rem", {"lineHeight": "1.85rem", "fontWeight": "400"}]
+        }
+      }
+    }
+  }</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><header class="fixed top-0 left-0 right-0 z-50 bg-surface-container-lowest/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]"><div class="h-20 w-full px-margin flex items-center justify-between"><div class="flex items-center gap-space-lg"><a class="flex items-center gap-space-sm" data-path="story" href="#"><img alt="Brand logo. - Primary color: #1e3a2c
+- Font: newsreader
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDgXlIz0dxOUZp3HdvdwLY56EWnNZw1sd2BKkccpCqISE1kpViCAZwJ2jAjPiSNYBSZomUkqsL-TilMsQ3XkZxnSwnZFWrrRSgXVnXKunPxdcwfGas7J5dM6wmyPz0SRAyx5nqbvThp-MWQm0uYrLyc87TrN9j6Te2V25RjJPy10nEYasoA7VseWZOUqv9pozeBYtr-qpuUSKgNYOAaQeibwH0KKPhGZWAtrdtKrHM"/><span class="font-headline-sm text-headline-sm text-primary tracking-tight">Yolmo</span></a><span class="hidden xl:inline-block font-label-sm text-label-sm text-on-surface-variant pl-space-xs">Ilam, Nepal</span></div><nav class="hidden lg:flex items-center gap-space-lg" data-active-classes="text-primary font-semibold"><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="rooms-suites" href="#">Rooms &amp; Suites</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="tea-lounge" href="#">Tea Lounge</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="dining" href="#">Dining</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="experiences" href="#">Experiences</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="events" href="#">Events</a><a class="font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-200" data-path="story" href="#">Story</a></nav><div class="flex items-center gap-space-md"><div class="flex items-center bg-surface-container-low rounded-full p-space-xs"><button class="px-space-sm py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container-lowest text-on-surface shadow-[0_1px_4px_rgba(0,0,0,0.04)]" type="button">NPR</button><button class="px-space-sm py-0.5 rounded-full font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" type="button">USD</button></div><a class="h-12 px-space-lg rounded-xl bg-tertiary-fixed text-on-tertiary-fixed font-label-md text-label-md flex items-center justify-center hover:bg-tertiary-fixed-dim transition-colors duration-200" data-path="reservation" href="#">Book Your Stay</a><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="w-full pt-20 bg-surface"><div class="flex flex-col w-full">
+<!-- Breadcrumbs & Meta Bar -->
+<section class="w-full px-margin-mobile md:px-margin pt-space-lg pb-space-sm bg-surface">
+<div class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-space-sm text-on-surface-variant">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md">
+<a class="hover:text-primary transition-colors" data-path="rooms-suites" href="#">Accommodations</a>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<a class="hover:text-primary transition-colors" data-path="rooms-suites" href="#">Suites &amp; Villas</a>
+<span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+<span class="text-on-surface font-medium">Kanchenjunga Master Suite</span>
+</nav>
+<div class="flex items-center gap-space-md font-label-sm text-label-sm">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-secondary font-medium">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse"></span>
+          2,100m Sanctuary Ridge · East Wing
+        </span>
+<span class="text-outline">·</span>
+<span class="text-on-surface-variant">Sanctuary Suite 07</span>
+</div>
+</div>
+</section>
+<!-- Photo Gallery Showcase -->
+<section class="w-full px-margin-mobile md:px-margin pb-space-xl bg-surface">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Hero Primary Image (68% on Desktop) -->
+<div class="lg:col-span-8 relative group overflow-hidden rounded-2xl bg-surface-container-low shadow-sm">
+<div class="aspect-[16/10] w-full overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" data-alt="Luxurious alpine suite bedroom with expansive floor-to-ceiling glass wall framing misty rolling emerald green tea gardens and distant snowy Kanchenjunga mountain ridges. Handcrafted timber bed with crisp white down linens, exposed warm wood beam ceiling, authentic slate stone fireplace with warm glowing amber light, polished teak hardwood floors, and traditional handcrafted woolen rugs in Eastern Nepal." id="main-gallery-view" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBY4JSRqR1bM1av8gRQ90JZF_52clU3ADYvGQEygXs3ozBaJL7DwdKwLN6S3ap5jwSgI9gJZCYuuWqlGGZdI5u4TvH_oJ_WiE2eBotUpqDimn6McH46xnJOv8Q51NSYT5CK0Zh1CmKQEbKKBcbzPpqjcnK9fPhqnQADZx9pmv_3Paw-gZnZijf_6_iY8OtV4RloB-19z_0mD5tGGau0xqimhGR7cGgcNH-TdXH-1Q"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent opacity-60"></div>
+<!-- Quick Floating Tags over Hero -->
+<div class="absolute bottom-5 left-6 right-6 flex items-end justify-between pointer-events-none">
+<div class="bg-surface/90 backdrop-blur-md px-4 py-2 rounded-xl border border-white/20 text-on-surface pointer-events-auto">
+<p class="font-label-sm text-label-sm uppercase tracking-wider text-secondary font-semibold">Morning Vista</p>
+<p class="font-headline-sm text-headline-sm text-primary">Dawn over Kanchenjunga Terraces</p>
+</div>
+<button class="pointer-events-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-surface-container-lowest/90 backdrop-blur-md text-on-surface hover:bg-surface-container-lowest text-label-md font-label-md shadow-sm transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+<span>View all 18 captures</span>
+</button>
+</div>
+</div>
+</div>
+<!-- 4 Thumbnail Previews Grid (32% on Desktop) -->
+<div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-space-md">
+<div class="relative group cursor-pointer overflow-hidden rounded-xl bg-surface-container-low" onclick="previewImage(this, 'Cedar soaking tub overlooking tea ridge')">
+<div class="aspect-[16/9] lg:aspect-[2.35/1] w-full overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Japanese style natural Hinoki cedar deep soaking tub positioned beside a panoramic corner window overlooking misty green terraced tea plantations in Ilam Nepal. Soft steam rising gently from warm spring water, handcrafted brass tea cups and folded organic waffle linen towels on a low wooden bench." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDTIE7A9JhYujV93IFNmc0ZCstWj6lmXlKwww9SchMHVW5hA7VJe9LiiU5fRXpUVLJ5QLoFpM5d2diTeqkAkSdEL0M_KDpSueOz6tcQssuWOf-oFHIxJmFM8nvQm-JAWvp_tr8oKSQW9j79ZA9aEeYV4F7MoWaPVYlVGvumo4qHnpB_1g9YJMQ75Mg1Lgo_8GPEuN9h9IRx9g1QuqASV0cO17kLUV1fi3d3NXQLrA"/>
+</div>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="px-3 py-1 bg-surface/90 rounded-full font-label-sm text-label-sm text-primary backdrop-blur-md">Deep Cedar Tub</span>
+</div>
+</div>
+<div class="relative group cursor-pointer overflow-hidden rounded-xl bg-surface-container-low" onclick="previewImage(this, 'Handcrafted slate fireplace at twilight')">
+<div class="aspect-[16/9] lg:aspect-[2.35/1] w-full overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Cozy interior twilight setting of a rustic stone hearth fireplace with burning aromatic pine logs casting warm amber glow. Flanked by deep forest green woven lounge chairs, brass fire poker tools, and wool blankets in a quiet Himalayan boutique mountain lodge." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNOlWp_rOIr8DNV6TIrUEPgFwdKULRPh_XU7HKOzxrxSy7olFWKjeaypWnA-Q5S4LtyB4eijwDdSH4dkBj0W3MLYFO5U98cJmdBfW3U8_ATm2vTe6A4xfQz_Q1sP50RO3Hhb6mt2PfN3qeno6L5V4uazcdmimpj8z4CZPi-GDpKPo2GCekyf5bUpx51tpG5wO1fw9vEt7CuiD0KzOKs9ReuWAm6isVjzWUBNYvLg"/>
+</div>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="px-3 py-1 bg-surface/90 rounded-full font-label-sm text-label-sm text-primary backdrop-blur-md">Stone Hearth Fireplace</span>
+</div>
+</div>
+<div class="relative group cursor-pointer overflow-hidden rounded-xl bg-surface-container-low" onclick="previewImage(this, 'In-suite first-flush tea bar')">
+<div class="aspect-[16/9] lg:aspect-[2.35/1] w-full overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Artisanal loose leaf tea ritual bar featuring handcrafted speckled ceramic tea pot pouring pale golden first flush orthodox tea into a delicate porcelain cup. Steaming brew set upon raw dark slate tray alongside dry silver needle tips and bamboo tea scoop under soft morning window lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBgINVMgxhiwyFZeMN4sZxEjansqqC1DIgM3F2heUh1GM-euQ9_17HR-QUJHkKOXUmJHXKUwyQJ9jTEraAAwRNrU83aj8vpypOmUpVzfiTkGqGRYqn8i7JeuYqe4UlMNnqOfTC2K_kVG_wiVU2FCeKJghkyxAagQt3Z6ofALcxlq3ON-JFu40O71lrRraPa2vOSG0AtBg4vj3NqwQKwOLHyTi3MYl2q74iZ52oZUA"/>
+</div>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="px-3 py-1 bg-surface/90 rounded-full font-label-sm text-label-sm text-primary backdrop-blur-md">Tea Sommelier Bar</span>
+</div>
+</div>
+<div class="relative group cursor-pointer overflow-hidden rounded-xl bg-surface-container-low" onclick="previewImage(this, 'Private sunrise viewing deck')">
+<div class="aspect-[16/9] lg:aspect-[2.35/1] w-full overflow-hidden">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Private cantilevered teak wood veranda deck jutting out towards high altitude mountain clouds at sunrise. Two low wooden recliner chairs adorned with handwoven yak wool throws overlooking the dramatic undulating sea of clouds and lush tea plantation terraces of Ilam Nepal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZBBeeX3pkPFSoAakdjmY5Hv4Xvdhm8vqcfviSE5d8tnPdSzDaIPtRh3VmZnrHfHnYxEacnHSUq9pNycG-67m8-UubPxRh0jvL8r09X3nK4O9L9KYMc4m7k4YfZzYZGVODkJr-Q2P3WamhZLjSl5eLCvMM-WziXfQHOAw44XBM4NR3-jSGaUXTpn9oXC5gFZfFmeYEoF-2QXUivttKTBxaL3XJ63rjebBu5K7Arw"/>
+</div>
+<div class="absolute inset-0 bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+<span class="px-3 py-1 bg-surface/90 rounded-full font-label-sm text-label-sm text-primary backdrop-blur-md">Private Sunrise Deck</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Title & Key Facts Bar -->
+<section class="w-full px-margin-mobile md:px-margin pb-space-lg bg-surface">
+<div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pb-space-md border-b border-surface-container-highest">
+<div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary font-semibold">Penthouse Ridge Residence</span>
+<h1 class="font-display text-display text-primary tracking-tight mt-1">Kanchenjunga Master Suite</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-2">
+          An elevated sanctuary floating above mist-laden tea ridges, capturing unobstructed panoramic vistas of Mount Kanchenjunga and the undulating Kanyam estate.
+        </p>
+</div>
+<!-- Quick Metrics Pill Row -->
+<div class="flex items-center gap-space-sm flex-wrap text-on-surface-variant">
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] text-secondary">crop_free</span>
+<span class="font-label-md text-label-md">78 m² (840 sq ft)</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] text-secondary">bed</span>
+<span class="font-label-md text-label-md">Super King Bed</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] text-secondary">group</span>
+<span class="font-label-md text-label-md">Max 3 Guests</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] text-secondary">landscape</span>
+<span class="font-label-md text-label-md">Panoramic Ridge View</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container-low">
+<span class="material-symbols-outlined text-[18px] text-secondary">domain</span>
+<span class="font-label-md text-label-md">Floor 2 (Penthouse)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Two Column Main Body -->
+<section class="w-full px-margin-mobile md:px-margin pb-space-xl bg-surface">
+<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left / Main Column (68% width) -->
+<div class="lg:col-span-8 flex flex-col gap-space-xl">
+<!-- Poetic Room Narrative -->
+<div class="flex flex-col gap-space-md">
+<h2 class="font-headline-md text-headline-md text-primary">Stillness Above the Clouds</h2>
+<div class="prose font-body-lg text-body-lg text-on-surface-variant space-y-4">
+<p>
+              Wake to the hush of morning mist peeling back from the terraced ridges of Ilam. Within the Kanchenjunga Master Suite, natural textures of hand-hewn cedar, cold-chiseled river slate, and soft unbleached linen ground you in the quiet grandeur of Eastern Nepal. Floor-to-ceiling thermal glass dissolves the boundary between your bed and the Himalayan foothills, allowing first light to bathe your morning ritual.
+            </p>
+<p>
+              As dusk settles over the high peaks, the crackle of seasoned pine logs in the open fireplace fills the room with resinous warmth. Brew a ceremonial infusion of rare first-flush orthodox leaves on your private tea bar, steep in the hand-turned cedar soaking tub as mountain shadows lengthen, and let time surrender to the cadence of the tea gardens.
+            </p>
+</div>
+</div>
+<!-- Curated Amenities Grid -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-primary">Curated Suite Elements</h3>
+<span class="font-label-sm text-label-sm text-secondary">Artisan Appointments</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Amenity Item 1 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">bathtub</span>
+<h4 class="font-title-md text-title-md text-primary">Cedar Soaking Tub</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deep Japanese-style aromatic Hinoki tub with direct floor-to-ceiling views across the valley.</p>
+</div>
+<!-- Amenity Item 2 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">fireplace</span>
+<h4 class="font-title-md text-title-md text-primary">Timber Open Hearth</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Handcrafted slate hearth stocked daily with dry aromatic Himalayan pine embers.</p>
+</div>
+<!-- Amenity Item 3 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">emoji_food_beverage</span>
+<h4 class="font-title-md text-title-md text-primary">Orthodox Tea Bar</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">In-suite sommelier kit with vintage silver needle infusions, copper kettle, and spring dispenser.</p>
+</div>
+<!-- Amenity Item 4 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">speaker</span>
+<h4 class="font-title-md text-title-md text-primary">Acoustic Immersion</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Bang &amp; Olufsen high-fidelity speakers calibrated with customized meditative tea soundscapes.</p>
+</div>
+<!-- Amenity Item 5 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">drive_file_rename_outline</span>
+<h4 class="font-title-md text-title-md text-primary">Yak Wool &amp; Hemp</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Locally loomed yak wool duvets, wild nettle slippers, and organic raw hemp loungewear.</p>
+</div>
+<!-- Amenity Item 6 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">spa</span>
+<h4 class="font-title-md text-title-md text-primary">Alpine Apothecary</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Handmade botanical bath salts, juniper body oils, and tea-seed moisturizing creams.</p>
+</div>
+<!-- Amenity Item 7 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">window</span>
+<h4 class="font-title-md text-title-md text-primary">Thermal Panoramas</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Double-glazed anti-reflective glass maintaining ideal ambient quiet and mountain temperature.</p>
+</div>
+<!-- Amenity Item 8 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">nature_people</span>
+<h4 class="font-title-md text-title-md text-primary">Dedicated Host</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">24/7 private estate butler offering guided dawn tea plucking walks through historic bush terraces.</p>
+</div>
+<!-- Amenity Item 9 -->
+<div class="p-space-md rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[26px]">wifi</span>
+<h4 class="font-title-md text-title-md text-primary">Starlink High-Speed</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Seamless low-latency satellite connectivity across indoor lounges and outdoor verandas.</p>
+</div>
+</div>
+</div>
+<!-- Room Floor Plan & Architectural Diagram -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low flex flex-col gap-space-md">
+<div class="flex items-center justify-between flex-wrap gap-2">
+<div>
+<h3 class="font-headline-sm text-headline-sm text-primary">Architectural Layout</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">78 m² Open-Concept Penthouse with 24 m² Private Cantilevered Veranda</p>
+</div>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface text-on-surface font-label-sm text-label-sm shadow-sm hover:bg-surface-container-lowest transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">file_download</span>
+<span>Download Architectural PDF</span>
+</button>
+</div>
+<!-- Floor Plan Graphic / Visualization -->
+<div class="relative w-full aspect-[21/9] bg-surface-container-lowest rounded-xl p-6 flex items-center justify-center overflow-hidden">
+<svg class="w-full h-full text-secondary/30" fill="none" stroke="currentColor" stroke-width="1.5" viewbox="0 0 800 320">
+<!-- Outer Room Perimeter -->
+<rect height="280" rx="4" stroke="currentColor" stroke-width="2" width="760" x="20" y="20"></rect>
+<!-- Terrace Partition -->
+<line stroke-dasharray="6 6" x1="560" x2="560" y1="20" y2="300"></line>
+<!-- Glass Façade -->
+<line stroke="currentColor" stroke-width="3" x1="560" x2="780" y1="20" y2="20"></line>
+<line stroke="currentColor" stroke-width="3" x1="780" x2="780" y1="20" y2="300"></line>
+<line stroke="currentColor" stroke-width="3" x1="560" x2="780" y1="300" y2="300"></line>
+<!-- King Bed Placement -->
+<rect fill="currentColor" fill-opacity="0.05" height="180" rx="3" stroke="currentColor" width="160" x="260" y="70"></rect>
+<text fill="#181d1b" font-family="Plus Jakarta Sans" font-size="12" text-anchor="middle" x="340" y="165">Super King Bed</text>
+<rect fill="currentColor" fill-opacity="0.1" height="35" rx="2" width="60" x="270" y="80"></rect>
+<rect fill="currentColor" fill-opacity="0.1" height="35" rx="2" width="60" x="350" y="80"></rect>
+<!-- Cedar Soaking Tub -->
+<ellipse cx="670" cy="90" fill="currentColor" fill-opacity="0.08" rx="55" ry="40" stroke="currentColor"></ellipse>
+<text fill="#181d1b" font-family="Plus Jakarta Sans" font-size="11" text-anchor="middle" x="670" y="94">Hinoki Cedar Tub</text>
+<!-- Open Fireplace -->
+<rect fill="currentColor" fill-opacity="0.15" height="100" width="30" x="20" y="110"></rect>
+<text fill="#181d1b" font-family="Plus Jakarta Sans" font-size="10" text-anchor="middle" transform="rotate(-90 35 165)" x="35" y="165">Stone Fireplace</text>
+<!-- Lounge Seating -->
+<rect height="60" rx="4" stroke="currentColor" width="80" x="100" y="90"></rect>
+<rect height="60" rx="4" stroke="currentColor" width="80" x="100" y="170"></rect>
+<circle cx="140" cy="160" r="14" stroke="currentColor"></circle>
+<!-- Tea Bar -->
+<rect fill="currentColor" fill-opacity="0.05" height="40" rx="2" stroke="currentColor" width="120" x="70" y="250"></rect>
+<text fill="#181d1b" font-family="Plus Jakarta Sans" font-size="10" text-anchor="middle" x="130" y="274">Orthodox Tea Bar</text>
+<!-- Outdoor Terrace Sun Deck -->
+<text fill="#3c674b" font-family="Plus Jakarta Sans" font-size="12" font-weight="600" text-anchor="middle" x="670" y="240">Sunrise Veranda (24 m²)</text>
+<circle cx="620" cy="200" r="18" stroke="currentColor" stroke-dasharray="2 2"></circle>
+<circle cx="720" cy="200" r="18" stroke="currentColor" stroke-dasharray="2 2"></circle>
+</svg>
+<div class="absolute bottom-3 left-4 text-outline font-label-sm text-label-sm">
+              True North: Orientated 42° North-East towards Kangchenjunga range
+            </div>
+</div>
+</div>
+<!-- Interactive Rate Plans Selector List -->
+<div class="flex flex-col gap-space-md" id="rates-section">
+<div class="flex items-center justify-between">
+<div>
+<h3 class="font-headline-md text-headline-md text-primary">Tailor Your Stay Experience</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Select an estate itinerary tailored to your pace of reflection.</p>
+</div>
+<span class="font-label-sm text-label-sm text-outline">Rates in NPR · Excl. Tax</span>
+</div>
+<div class="flex flex-col gap-space-sm" id="rates-list">
+<!-- Plan 1 -->
+<label class="rate-card relative flex flex-col md:flex-row md:items-center justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md cursor-pointer transition-all duration-200">
+<div class="flex items-start gap-space-md">
+<input class="mt-1 w-5 h-5 text-primary accent-primary" data-label="Room Only — Terroir Stay" name="rate_plan" onchange="updateBookingPlan(this)" type="radio" value="28500"/>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-primary font-medium">Room Only — Terroir Stay</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Includes welcome tea ceremony in the central pavilion, unrestricted private estate grounds access, and daily botanical turndown ritual.
+                  </p>
+<span class="font-label-sm text-label-sm text-outline mt-1">Non-refundable · Modifications up to 14 days prior</span>
+</div>
+</div>
+<div class="mt-4 md:mt-0 md:text-right shrink-0">
+<span class="font-headline-sm text-headline-sm text-primary font-medium">NPR 28,500</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ night</span>
+</div>
+</label>
+<!-- Plan 2 (Recommended) -->
+<label class="rate-card active-rate relative flex flex-col md:flex-row md:items-center justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-md cursor-pointer transition-all duration-200 ring-2 ring-secondary/50">
+<div class="absolute -top-3 left-6 px-3 py-0.5 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm font-semibold tracking-wide">
+                Sanctuary Recommended
+              </div>
+<div class="flex items-start gap-space-md pt-2 md:pt-0">
+<input checked="" class="mt-1 w-5 h-5 text-primary accent-primary" data-label="Terroir Breakfast &amp; Tea Flight" name="rate_plan" onchange="updateBookingPlan(this)" type="radio" value="32500"/>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-primary font-semibold">Terroir Breakfast &amp; Tea Flight</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Daily sunlit veranda breakfast, guided private cupping flight with resident tea master, and afternoon high-tea service on your terrace.
+                  </p>
+<span class="font-label-sm text-label-sm text-secondary font-medium mt-1">Free cancellation up to 7 days before check-in</span>
+</div>
+</div>
+<div class="mt-4 md:mt-0 md:text-right shrink-0">
+<span class="font-headline-sm text-headline-sm text-primary font-medium">NPR 32,500</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ night</span>
+</div>
+</label>
+<!-- Plan 3 -->
+<label class="rate-card relative flex flex-col md:flex-row md:items-center justify-between p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm hover:shadow-md cursor-pointer transition-all duration-200">
+<div class="flex items-start gap-space-md">
+<input class="mt-1 w-5 h-5 text-primary accent-primary" data-label="All-Inclusive Sanctuary Experience" name="rate_plan" onchange="updateBookingPlan(this)" type="radio" value="39000"/>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-primary font-medium">All-Inclusive Sanctuary Experience</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Full board (ridge breakfast, garden harvest lunch, evening brazier supper), bespoke private tea hill dinner, roundtrip private 4x4 airport transfer (Bhadrapur), unlimited vintage orthodox tea infusions.
+                  </p>
+<span class="font-label-sm text-label-sm text-secondary font-medium mt-1">Fully flexible · Cancel up to 48 hours prior</span>
+</div>
+</div>
+<div class="mt-4 md:mt-0 md:text-right shrink-0">
+<span class="font-headline-sm text-headline-sm text-primary font-medium">NPR 39,000</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">/ night</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Room-Specific FAQs Accordion -->
+<div class="flex flex-col gap-space-md">
+<h3 class="font-headline-md text-headline-md text-primary">Sanctuary Details &amp; Enquiries</h3>
+<div class="flex flex-col gap-space-xs" id="faq-accordion">
+<details class="group p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<summary class="flex items-center justify-between cursor-pointer list-none font-title-md text-title-md text-primary font-medium">
+<span>What are the check-in and quiet hours?</span>
+<span class="material-symbols-outlined text-outline transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+                Sanctuary check-in begins at 14:00 with our arrival tea ceremony, and check-out is at 11:00. Given our acoustic environment, we observe silent tea garden hours between 21:30 and 06:30 to honor mountain quietude.
+              </div>
+</details>
+<details class="group p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<summary class="flex items-center justify-between cursor-pointer list-none font-title-md text-title-md text-primary font-medium">
+<span>Can an extra bed be arranged for an accompanying traveler or child?</span>
+<span class="material-symbols-outlined text-outline transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+                Yes. A plush rollaway daybed with matching yak-wool bedding can be integrated into the suite lounge alcove for an additional NPR 4,500 per night, including daily breakfast.
+              </div>
+</details>
+<details class="group p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<summary class="flex items-center justify-between cursor-pointer list-none font-title-md text-title-md text-primary font-medium">
+<span>Is the cedar tub filled with filtered mountain spring water?</span>
+<span class="material-symbols-outlined text-outline transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+                All suite water is sourced directly from a pristine high-altitude natural spring on Mount Mai Pokhari, gravity-fed and multi-stage carbon filtered before entering the cedar tub and rain showers.
+              </div>
+</details>
+<details class="group p-space-md rounded-xl bg-surface-container-lowest shadow-sm">
+<summary class="flex items-center justify-between cursor-pointer list-none font-title-md text-title-md text-primary font-medium">
+<span>How do we access Yolmo Hotel from Bhadrapur Airport?</span>
+<span class="material-symbols-outlined text-outline transition-transform duration-200 group-open:rotate-180">expand_more</span>
+</summary>
+<div class="pt-space-sm font-body-sm text-body-sm text-on-surface-variant">
+                We coordinate private chauffered 4x4 mountain SUVs from Bhadrapur Airport (BDP), a scenic 2.5-hour climb through lush sub-tropical Sal forests ascending into the cool Ilam tea hills.
+              </div>
+</details>
+</div>
+</div>
+<!-- Similar Suites & Residences Carousel / Cards -->
+<div class="flex flex-col gap-space-md pt-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-primary">Other Sanctuaries to Explore</h3>
+<div class="flex items-center gap-space-xs">
+<button class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">chevron_left</span>
+</button>
+<button class="w-10 h-10 rounded-full bg-surface-container-low hover:bg-surface-container-high flex items-center justify-center transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px] text-primary">chevron_right</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- Suite 1 -->
+<div class="rounded-2xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col group">
+<div class="aspect-[4/3] w-full overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Quiet ground floor garden suite pavilion nestled amidst lush green Camellia sinensis tea plants, featuring sliding paper screens and private zen gravel stone courtyard in Nepal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBpLuKx5d7BCRps8T8OTBgwYFnAUbZJRhPc2rPeL0OYPSxvYRsuhyh2ADwfQda14H09wx5VNamiTPfa0tlPujSdhc5RkH1Sl13yIlwcAFrHo8FPC84SCXmeW-O-qBXDRYHEd94dAGpYFthk5BzePds0ewq1_kQ6crk6aBBpEkY8Uw3obgTfeo9Z65eP3M4wA2r01CINOCV-h1_6TB5XWgiXfKgQK6FPTjLNBGFc9Q"/>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface/90 backdrop-blur-md font-label-sm text-label-sm text-primary">
+                  Ground Garden
+                </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div>
+<h4 class="font-headline-sm text-headline-sm text-primary">First Flush Garden Pavilion</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">62 m² · Steps from the active tea plucking paths with private terrace.</p>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-container-low">
+<span class="font-label-md text-label-md text-secondary font-medium">From NPR 24,000 / nt</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Explore Suite →</a>
+</div>
+</div>
+</div>
+<!-- Suite 2 -->
+<div class="rounded-2xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col group">
+<div class="aspect-[4/3] w-full overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Cozy upper floor high altitude mountain lodge suite with exposed rough timber beams, private wood burning stove, panoramic balcony hovering over rolling sea of fog in Eastern Nepal." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBXPsiqEUqD23NbmeWHCY_IZKI0R36RDvPZEBzmRdjtrMuqguKZ4ZyrPEZ92m1eG3ifWd1yMls3JhblPlZOsOVx8_8DMhFFCgoGQTLBe7GmzkRchuQQrLbR9B7yEIdT8avn_ZOsMLVSY1XypCJnoL9DjuqtH9zFTpe8iXH7eF7j72h_v1qeD9GkB_MK10OgcclNpnJ44ZAJNcJ2d1IzNrCMoBjWSTx2zxjh__Of6g"/>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface/90 backdrop-blur-md font-label-sm text-label-sm text-primary">
+                  Ridge View
+                </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Mist Ridge Lodge</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">54 m² · Intimate high-ridge hideaway featuring copper outdoor bath.</p>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-container-low">
+<span class="font-label-md text-label-md text-secondary font-medium">From NPR 21,500 / nt</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Explore Suite →</a>
+</div>
+</div>
+</div>
+<!-- Suite 3 -->
+<div class="rounded-2xl bg-surface-container-lowest overflow-hidden shadow-sm flex flex-col group">
+<div class="aspect-[4/3] w-full overflow-hidden relative">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="Expansive two-bedroom luxury sanctuary villa surrounded by evergreen Himalayan cedar trees and private tea estate rows, featuring double stone hearth and expansive wooden deck." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKMeKuhdtHQq_GkYSeDTOAAmbreEOONEedB8rr8OKEsCuYMbTa5JnlIJY9kHrG3aR_jaeX60v6poiVOnK0fEMcfw3vuFFgNSUjvRAJPURRK8sJpv3p-0JESW-H3CUm7uN6pM0_JH7UXIdEgsboGg_9nEtqX-3VEFdbKzWWYguekeJloUtxL0DF42xTWieOGwzCS65hxrEG_WQu7ZTBnGy5NL_QjXFonu99xfGN6g"/>
+<span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface/90 backdrop-blur-md font-label-sm text-label-sm text-primary">
+                  Two Bedroom
+                </span>
+</div>
+<div class="p-space-md flex flex-col flex-1 justify-between gap-space-sm">
+<div>
+<h4 class="font-headline-sm text-headline-sm text-primary">Cedar Family Villa</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">120 m² · Secluded multi-level retreat ideal for quiet private families.</p>
+</div>
+<div class="flex items-center justify-between pt-space-xs border-t border-surface-container-low">
+<span class="font-label-md text-label-md text-secondary font-medium">From NPR 48,000 / nt</span>
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Explore Suite →</a>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Right Column (32% width) — Sticky Booking Card -->
+<div class="lg:col-span-4 relative">
+<div class="sticky top-28 flex flex-col gap-space-md">
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl shadow-xl flex flex-col gap-space-md">
+<!-- Price Display Header -->
+<div class="flex items-baseline justify-between border-b border-surface-container pb-space-sm">
+<div>
+<span class="font-label-sm text-label-sm text-outline block">Selected Plan Rate</span>
+<span class="font-display text-headline-lg text-primary" id="booking-display-rate">NPR 32,500</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/ night</span>
+</div>
+<span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-sm text-label-sm font-medium">
+                Best Available
+              </span>
+</div>
+<!-- Date & Guest Selectors -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Stay Dates</label>
+<div class="grid grid-cols-2 rounded-xl bg-surface-container-low p-2 gap-2">
+<div class="flex flex-col px-2 py-1 cursor-pointer">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Check-in</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">18 Oct 2025</span>
+</div>
+<div class="flex flex-col px-2 py-1 cursor-pointer border-l border-outline-variant/40">
+<span class="font-label-sm text-[11px] text-outline uppercase tracking-wider">Check-out</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">22 Oct 2025</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-secondary font-medium">4 Nights Stay</span>
+</div>
+</div>
+<!-- Guests Picker -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant">Residency Guests</label>
+<div class="flex items-center justify-between p-3 rounded-xl bg-surface-container-low cursor-pointer">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">person</span>
+<span class="font-label-md text-label-md text-on-surface">2 Adults, 0 Children</span>
+</div>
+<span class="material-symbols-outlined text-outline text-[18px]">expand_more</span>
+</div>
+</div>
+<!-- Active Plan Indicator -->
+<div class="p-3 rounded-xl bg-surface-container-low flex items-center justify-between text-on-surface">
+<div class="flex flex-col">
+<span class="font-label-sm text-[11px] text-outline uppercase">Active Plan</span>
+<span class="font-label-md text-label-md font-medium" id="booking-plan-name">Terroir Breakfast &amp; Tea Flight</span>
+</div>
+<a class="font-label-sm text-label-sm text-secondary hover:underline" href="#rates-section">Change</a>
+</div>
+<!-- Rate Breakdown Summary -->
+<div class="flex flex-col gap-space-xs pt-space-xs border-t border-surface-container text-body-sm font-body-sm text-on-surface-variant">
+<div class="flex justify-between">
+<span id="breakdown-formula">NPR 32,500 × 4 nights</span>
+<span class="text-on-surface font-medium" id="breakdown-base">NPR 130,000</span>
+</div>
+<div class="flex justify-between">
+<span class="flex items-center gap-1">
+                  Estate Conservation &amp; Service (10%)
+                  <span class="material-symbols-outlined text-[14px] text-outline" title="Dedicated to Kanyam watershed &amp; organic tea bush renewal">info</span>
+</span>
+<span class="text-on-surface" id="breakdown-service">NPR 13,000</span>
+</div>
+<div class="flex justify-between">
+<span>Government Tourism Tax (13%)</span>
+<span class="text-on-surface" id="breakdown-tax">NPR 16,900</span>
+</div>
+<div class="flex justify-between items-baseline pt-space-xs border-t border-surface-container font-title-md text-title-md text-primary font-semibold">
+<span>Total Due</span>
+<span class="font-headline-sm text-headline-sm text-primary" id="breakdown-total">NPR 159,900</span>
+</div>
+</div>
+<!-- Primary Action CTA Button -->
+<button class="w-full h-12 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed hover:bg-tertiary-fixed-dim font-label-md text-label-md font-semibold transition-all duration-200 flex items-center justify-center gap-2 shadow-sm" type="button">
+<span>Reserve This Sanctuary</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<!-- Reassurance Badges -->
+<div class="flex flex-col gap-2 pt-space-xs">
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">check_circle</span>
+<span>No prepayment required today</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">event_available</span>
+<span>Free cancellation until Oct 11, 2025</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-secondary">card_giftcard</span>
+<span>Direct booking includes estate harvest tea tin</span>
+</div>
+</div>
+<!-- Host / Concierge Contact -->
+<div class="pt-space-sm border-t border-surface-container flex items-center justify-between">
+<div class="flex items-center gap-2.5">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-title-md">
+<span class="material-symbols-outlined text-[18px]">support_agent</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-medium">Sanctuary Concierge</span>
+<span class="font-label-sm text-[11px] text-secondary">Available 07:00 - 22:00 NPT</span>
+</div>
+</div>
+<a class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm transition-colors" href="https://wa.me/97727520188" rel="noopener" target="_blank">
+<span class="material-symbols-outlined text-[16px] text-secondary">chat</span>
+<span>Inquire</span>
+</a>
+</div>
+</div>
+<!-- High-Altitude Weather Snippet Card -->
+<div class="p-space-md rounded-2xl bg-surface-container-low flex items-center justify-between text-on-surface">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[28px]">air</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-medium">17°C · Crisp Ridge Air</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Low 9°C · Clear Himalayan Morning Vistas</span>
+</div>
+</div>
+<span class="font-label-sm text-[11px] text-secondary font-semibold uppercase">Ilam Terroir</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Interactive Script for Rates and Gallery -->
+<script>
+    function previewImage(el, title) {
+      const img = el.querySelector('img');
+      const mainImg = document.getElementById('main-gallery-view');
+      if (img && mainImg) {
+        // Subtle swap transition
+        mainImg.style.opacity = '0.5';
+        setTimeout(() => {
+          mainImg.setAttribute('src', img.getAttribute('src'));
+          mainImg.setAttribute('data-alt', img.getAttribute('data-alt'));
+          mainImg.style.opacity = '1';
+        }, 150);
+      }
+    }
+
+    function updateBookingPlan(radio) {
+      const rate = parseInt(radio.value, 10);
+      const label = radio.getAttribute('data-label');
+      const nights = 4;
+      const base = rate * nights;
+      const service = Math.round(base * 0.10);
+      const tax = Math.round(base * 0.13);
+      const total = base + service + tax;
+
+      // Update UI cards styling
+      document.querySelectorAll('.rate-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-secondary/50', 'active-rate');
+      });
+      radio.closest('.rate-card').classList.add('ring-2', 'ring-secondary/50', 'active-rate');
+
+      // Update sticky booking panel
+      document.getElementById('booking-display-rate').textContent = 'NPR ' + rate.toLocaleString();
+      document.getElementById('booking-plan-name').textContent = label;
+      document.getElementById('breakdown-formula').textContent = 'NPR ' + rate.toLocaleString() + ' × ' + nights + ' nights';
+      document.getElementById('breakdown-base').textContent = 'NPR ' + base.toLocaleString();
+      document.getElementById('breakdown-service').textContent = 'NPR ' + service.toLocaleString();
+      document.getElementById('breakdown-tax').textContent = 'NPR ' + tax.toLocaleString();
+      document.getElementById('breakdown-total').textContent = 'NPR ' + total.toLocaleString();
+    }
+  </script>
+</div></main><footer class="w-full bg-surface-container-low pt-space-xl pb-space-xl"><div class="w-full px-margin"><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-gutter mb-space-xl"><div class="lg:col-span-4 flex flex-col gap-space-sm"><div class="flex items-center gap-space-sm"><img alt="Brand logo. - Primary color: #1e3a2c
+- Font: newsreader
+- Mode: light
+- Roundness: rounded-md
+" class="h-7 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDgXlIz0dxOUZp3HdvdwLY56EWnNZw1sd2BKkccpCqISE1kpViCAZwJ2jAjPiSNYBSZomUkqsL-TilMsQ3XkZxnSwnZFWrrRSgXVnXKunPxdcwfGas7J5dM6wmyPz0SRAyx5nqbvThp-MWQm0uYrLyc87TrN9j6Te2V25RjJPy10nEYasoA7VseWZOUqv9pozeBYtr-qpuUSKgNYOAaQeibwH0KKPhGZWAtrdtKrHM"/><span class="font-headline-sm text-headline-sm text-primary">Yolmo Hotel</span></div><p class="font-body-sm text-body-sm text-on-surface-variant max-w-sm">A high-altitude boutique retreat overlooking the misty first-flush tea hills of Kanyam, Ilam. Silent luxury amidst the terraced ridges of Eastern Nepal.</p><div class="flex flex-col gap-space-xs mt-space-sm"><span class="font-label-sm text-label-sm text-secondary font-medium">Sanctuary Coordinates</span><p class="font-body-sm text-body-sm text-on-surface-variant">26°51'14"N 87°55'42"E • Elevation 1,675m ASL</p><p class="font-body-sm text-body-sm text-on-surface-variant">Kanyam Ridge, Ilam District, Koshi Province, Nepal</p></div></div><div class="lg:col-span-2 flex flex-col gap-space-sm"><span class="font-title-md text-title-md text-primary">The Sanctuary</span><div class="flex flex-col gap-space-xs"><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="rooms-suites" href="#">Rooms &amp; Suites</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="tea-lounge" href="#">Tea Lounge &amp; Ceremony</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="dining" href="#">Ridge Dining</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="experiences" href="#">High-Altitude Treks</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="events" href="#">Private Gatherings</a></div></div><div class="lg:col-span-2 flex flex-col gap-space-sm"><span class="font-title-md text-title-md text-primary">Curations</span><div class="flex flex-col gap-space-xs"><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="story" href="#">Our Heritage &amp; Craft</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="experiences" href="#">Tea Sommelier Sessions</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="reservation" href="#">Bespoke Itineraries</a><a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Travel Logistics &amp; Transfers</a></div></div><div class="lg:col-span-4 flex flex-col gap-space-md"><span class="font-title-md text-title-md text-primary">The Morning Gazette</span><p class="font-body-sm text-body-sm text-on-surface-variant">Receive quiet reflections, seasonal harvest notes, and private retreat invitations from our Himalayan tea gardens.</p><form class="flex items-center gap-space-xs"><input class="h-12 flex-1 px-space-md rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-secondary" placeholder="Your email address" type="email"/><button class="h-12 px-space-lg rounded-xl bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors" type="submit">Subscribe</button></form><span class="font-label-sm text-label-sm text-on-surface-variant">Concierge Desk: +977 27 520 188 • reservations@yolmohotel.com</span></div></div><div class="pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant">© 2025 Yolmo Hotel Ilam. All rights reserved. Quiet luxury amidst the clouds.</span><div class="flex items-center gap-space-lg"><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Privacy Policy</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Terms of Residency</a><a class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-colors" href="#">Accessibility</a></div></div></div></footer></body></html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><title>Yolmo Hotel — Admin</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary-fixed":"#caead6","tertiary-fixed-dim":"#eac076","surface-container-highest":"#dfe3e0","on-secondary-fixed-variant":"#234f34","on-secondary":"#ffffff","primary-container":"#1e3a2c","on-tertiary-container":"#be9852","on-tertiary":"#ffffff","on-error-container":"#93000a","error-container":"#ffdad6","on-error":"#ffffff","error":"#ba1a1a","surface":"#f6faf7","surface-tint":"#486555","on-primary-container":"#85a492","tertiary-fixed":"#ffdea7","on-primary":"#ffffff","on-secondary-fixed":"#00210f","secondary":"#3c674b","on-surface-variant":"#424844","background":"#f6faf7","inverse-surface":"#2d3130","secondary-container":"#bdeec9","surface-container-high":"#e5e9e6","inverse-on-surface":"#eef2ef","surface-container":"#ebefec","primary-fixed-dim":"#aeceba","on-secondary-container":"#426e50","outline-variant":"#c2c8c2","outline":"#727973","on-primary-fixed-variant":"#304d3e","tertiary-container":"#473100","on-background":"#181d1b","secondary-fixed-dim":"#a2d2ae","inverse-primary":"#aeceba","tertiary":"#2c1d00","surface-container-lowest":"#ffffff","primary":"#072418","on-tertiary-fixed-variant":"#5e4200","on-tertiary-fixed":"#271900","secondary-fixed":"#bdeec9","surface-bright":"#f6faf7","on-primary-fixed":"#032014","surface-variant":"#dfe3e0","surface-container-low":"#f1f5f1","surface-dim":"#d7dbd8","on-surface":"#181d1b"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"margin-mobile":"1.25rem","space-md":"1rem","gutter-mobile":"1rem","gutter":"1.5rem","space-lg":"1.5rem","space-xl":"2.5rem","space-xs":"0.25rem","margin":"3rem","space-sm":"0.5rem"},"fontFamily":{"label-sm":["Plus Jakarta Sans"],"headline-md":["Newsreader"],"body-md":["Plus Jakarta Sans"],"display-mobile":["Newsreader"],"headline-lg":["Newsreader"],"body-lg":["Plus Jakarta Sans"],"label-md":["Plus Jakarta Sans"],"headline-sm":["Newsreader"],"display":["Newsreader"],"label-lg":["Plus Jakarta Sans"],"body-sm":["Plus Jakarta Sans"],"title-lg":["Plus Jakarta Sans"],"headline-lg-mobile":["Newsreader"],"title-md":["Plus Jakarta Sans"]},"fontSize":{"label-sm":["0.75rem",{"lineHeight":"1rem","fontWeight":"400"}],"headline-md":["1.875rem",{"lineHeight":"2.375rem","fontWeight":"400"}],"body-md":["1rem",{"lineHeight":"1.65rem","fontWeight":"400"}],"display-mobile":["2.5rem",{"lineHeight":"3rem","letterSpacing":"-0.01em","fontWeight":"400"}],"headline-lg":["2.5rem",{"lineHeight":"3rem","letterSpacing":"-0.015em","fontWeight":"400"}],"body-lg":["1.125rem",{"lineHeight":"1.85rem","fontWeight":"400"}],"label-md":["0.8125rem",{"lineHeight":"1.125rem","fontWeight":"500"}],"headline-sm":["1.5rem",{"lineHeight":"2rem","fontWeight":"400"}],"display":["3.5rem",{"lineHeight":"4rem","letterSpacing":"-0.02em","fontWeight":"400"}],"label-lg":["0.9375rem",{"lineHeight":"1.25rem","fontWeight":"500"}],"body-sm":["0.875rem",{"lineHeight":"1.4rem","fontWeight":"400"}],"title-lg":["1.25rem",{"lineHeight":"1.75rem","fontWeight":"500"}],"headline-lg-mobile":["2rem",{"lineHeight":"2.5rem","fontWeight":"400"}],"title-md":["1.125rem",{"lineHeight":"1.625rem","fontWeight":"500"}]}}}}</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-primary-container z-50 flex flex-col py-space-lg"><div class="px-space-lg mb-space-lg flex items-center gap-space-sm"><span class="font-headline-sm text-headline-sm text-on-primary">Yolmo Hotel</span></div><nav class="flex-1 px-space-md space-y-space-xs overflow-y-auto" data-active-classes="bg-primary text-on-primary font-medium rounded-lg"><a aria-current="page" class="flex items-center px-space-md py-space-sm transition-colors bg-primary text-on-primary font-medium rounded-lg" data-path="dashboard" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Dashboard</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="bookings" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">book_online</span>Bookings</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="calendar" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">calendar_month</span>Calendar</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="rooms" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">bed</span>Rooms</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="rates" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">payments</span>Rates</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="experiences" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">hiking</span>Experiences</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="dining" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">restaurant</span>Dining</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="events" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">event</span>Events</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="guests" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">group</span>Guests</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="reviews" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">reviews</span>Reviews</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="content" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">article</span>Content</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="media" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">perm_media</span>Media</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="offers" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">local_offer</span>Offers</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">settings</span>Settings</a><a class="flex items-center px-space-md py-space-sm rounded-lg font-label-lg text-label-lg text-on-primary-container hover:bg-primary hover:text-on-primary transition-colors" data-path="users" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">manage_accounts</span>Users</a></nav></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40"><div class="h-16 w-full px-space-lg flex items-center justify-between"><div class="flex items-center gap-space-md"><img alt="Brand logo. - Primary color: #1e3a2c
+- Font: newsreader
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrDgXlIz0dxOUZp3HdvdwLY56EWnNZw1sd2BKkccpCqISE1kpViCAZwJ2jAjPiSNYBSZomUkqsL-TilMsQ3XkZxnSwnZFWrrRSgXVnXKunPxdcwfGas7J5dM6wmyPz0SRAyx5nqbvThp-MWQm0uYrLyc87TrN9j6Te2V25RjJPy10nEYasoA7VseWZOUqv9pozeBYtr-qpuUSKgNYOAaQeibwH0KKPhGZWAtrdtKrHM"/><span class="font-label-md text-label-md text-on-surface-variant">Ilam, Nepal</span></div><div class="flex items-center gap-space-lg"><div class="flex items-center bg-surface-container-lowest rounded-lg px-space-md py-space-xs w-64"><span class="material-symbols-outlined text-on-surface-variant text-[18px] mr-2">search</span><input class="bg-transparent font-body-sm text-body-sm text-on-surface placeholder-on-surface-variant focus:outline-none w-full" placeholder="Search bookings, guests..." type="text"/></div><div class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">calendar_today</span><span>Today</span></div><div class="flex items-center gap-space-sm"><span class="font-label-md text-label-md text-on-surface">Staff</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></div></header><main class="relative pt-16 bg-surface w-full px-space-lg"><div class="flex flex-col w-full gap-space-xl py-space-lg">
+<!-- Top Header Bar / Context Strip -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-secondary">Ilam Estate · 1,650m</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Estate operations</h2>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="inline-flex items-center gap-space-xs px-space-md py-space-xs rounded-full bg-surface-container-low font-label-md text-label-md text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+        First flush season
+      </span>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" id="refresh-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+<span>Sync estate</span>
+</button>
+<button class="inline-flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-tertiary-fixed-dim text-on-tertiary-fixed font-label-md text-label-md hover:bg-tertiary-fixed transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>New booking</span>
+</button>
+</div>
+</div>
+<!-- 1. Top KPI Stat Cards (4-column grid) -->
+<section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<!-- Occupancy Today -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Occupancy today</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">87.5%</span>
+</div>
+<div class="w-12 h-12 flex items-center justify-center text-secondary">
+<svg class="w-12 h-12 -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="none" r="15" stroke="currentColor" stroke-opacity="0.15" stroke-width="3"></circle>
+<circle cx="18" cy="18" fill="none" r="15" stroke="currentColor" stroke-dasharray="82.5 100" stroke-linecap="round" stroke-width="3"></circle>
+</svg>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-space-sm rounded-b-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant">7 of 8 suites occupied</span>
+<span class="font-label-sm text-label-sm text-secondary">1 available</span>
+</div>
+</div>
+<!-- Arrivals Today -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Arrivals today</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">3</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-[20px]">luggage</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-space-sm rounded-b-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant">3 guests arriving</span>
+<span class="font-label-sm text-label-sm text-on-tertiary-fixed-variant bg-tertiary-fixed px-space-sm py-space-xs rounded-full">1 VIP</span>
+</div>
+</div>
+<!-- Departures Today -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface-variant">Departures today</span>
+<span class="font-headline-lg text-headline-lg text-on-surface">2</span>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">flight_takeoff</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-space-sm rounded-b-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant">2 guests checking out</span>
+<span class="font-label-sm text-label-sm text-secondary">Folios settled</span>
+</div>
+</div>
+<!-- Revenue This Month -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-space-xs min-w-0">
+<span class="font-label-md text-label-md text-on-surface-variant">Revenue this month</span>
+<span class="font-headline-md text-headline-md text-on-surface truncate">NPR 1,485,000</span>
+</div>
+<div class="w-16 h-10 flex items-end text-secondary shrink-0">
+<svg class="w-full h-full overflow-visible" viewbox="0 0 64 32">
+<polyline fill="none" points="2,26 14,22 26,24 38,14 50,16 62,4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></polyline>
+</svg>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-sm bg-surface-container-low/50 -mx-space-lg -mb-space-lg px-space-lg py-space-sm rounded-b-xl">
+<span class="font-body-sm text-body-sm text-on-surface-variant">vs last month</span>
+<span class="font-label-sm text-label-sm text-secondary font-medium">+14.2%</span>
+</div>
+</div>
+</section>
+<!-- 2. Room Calendar Grid (Rooms × Next 14 Days) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-lg flex flex-col gap-space-lg">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Suite availability matrix</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Next 14 days across sanctuary suites and villas</p>
+</div>
+<!-- Clear Legend -->
+<div class="flex flex-wrap items-center gap-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Confirmed / Occupied</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded bg-tertiary-fixed-dim"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Pending / Hold</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded bg-error"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Maintenance</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded bg-surface-container-low"></span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Available</span>
+</div>
+</div>
+</div>
+<!-- Scrollable Matrix for Tablet/Desktop -->
+<div class="w-full overflow-x-auto">
+<div class="min-w-[880px] flex flex-col gap-space-xs" id="calendar-matrix">
+<!-- Days Header -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs pb-space-xs">
+<div class="font-label-md text-label-md text-on-surface-variant flex items-end">Suite / Villa</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface bg-surface-container-low rounded py-space-xs">May 14</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">15</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">16</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">17</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">18</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">19</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">20</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">21</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">22</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">23</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">24</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">25</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">26</div>
+<div class="text-center font-label-sm text-label-sm text-on-surface-variant py-space-xs">27</div>
+</div>
+<!-- Row 1: Kanchenjunga Master Suite -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">Kanchenjunga Master Suite</div>
+<div class="h-8 rounded bg-secondary" title="Occupied: A. Sherpa"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: A. Sherpa"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: A. Sherpa"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending: R. Kapoor"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending: R. Kapoor"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: E. Vance"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: E. Vance"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: E. Vance"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: E. Vance"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: M. Takahashi"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: M. Takahashi"></div>
+</div>
+<!-- Row 2: First Flush Garden Pavilion -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">First Flush Garden Pavilion</div>
+<div class="h-8 rounded bg-secondary" title="Occupied: S. Gurung"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: S. Gurung"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: L. Meyer"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: L. Meyer"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: L. Meyer"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending: K. Pradhan"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending: K. Pradhan"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: D. Thapa"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: D. Thapa"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+</div>
+<!-- Row 3: Mist Ridge Lodge -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">Mist Ridge Lodge</div>
+<div class="h-8 rounded bg-secondary" title="Occupied: J. Thorne"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: J. Thorne"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: J. Thorne"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied: J. Thorne"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-error" title="Maintenance: Timber deck oiling"></div>
+<div class="h-8 rounded bg-error" title="Maintenance: Timber deck oiling"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: P. Rai"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: P. Rai"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed: P. Rai"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+</div>
+<!-- Row 4: Terrace Suite 01 -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">Terrace Suite 01</div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending: Arrival today"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+</div>
+<!-- Row 5: Terrace Suite 02 -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">Terrace Suite 02</div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+</div>
+<!-- Row 6: Cedar Villa -->
+<div class="grid grid-cols-[220px_repeat(14,minmax(0,1fr))] gap-space-xs items-center">
+<div class="pr-space-sm truncate font-label-md text-label-md text-on-surface">Cedar Villa</div>
+<div class="h-8 rounded bg-secondary" title="Occupied"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied"></div>
+<div class="h-8 rounded bg-secondary" title="Occupied"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-surface-container-low" title="Available"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-secondary" title="Confirmed"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending"></div>
+<div class="h-8 rounded bg-tertiary-fixed-dim" title="Pending"></div>
+</div>
+</div>
+</div>
+</section>
+<!-- 3. Bottom 2-Column Split -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Left (wider): Today's Arrivals Table -->
+<div class="lg:col-span-8 bg-surface-container-lowest rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Today's arrivals</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">3 scheduled check-ins for May 14</p>
+</div>
+<span class="font-label-md text-label-md text-secondary">All rooms inspected</span>
+</div>
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant rounded-l-lg">Guest</th>
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant">Suite</th>
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant">Nights</th>
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant">ETA</th>
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant">Status</th>
+<th class="py-space-sm px-space-md font-label-md text-label-md text-on-surface-variant text-right rounded-r-lg">Action</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface">
+<tr>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Ananya Sharma</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Kathmandu · Direct</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">Kanchenjunga Master Suite</td>
+<td class="py-space-md px-space-md">3</td>
+<td class="py-space-md px-space-md">14:30</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-space-sm py-space-xs rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">VIP</span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<button class="px-space-md py-space-xs rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" onclick="handleCheckIn(this)" type="button">Check in</button>
+</td>
+</tr>
+<tr class="bg-surface-container-low/40">
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Julian &amp; Claire Vance</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">London · Tea Trail</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">Terrace Suite 01</td>
+<td class="py-space-md px-space-md">4</td>
+<td class="py-space-md px-space-md">16:00</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-space-sm py-space-xs rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Pending</span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<button class="px-space-md py-space-xs rounded-lg bg-primary text-on-primary font-label-md text-label-md hover:bg-primary-container transition-colors" onclick="handleCheckIn(this)" type="button">Check in</button>
+</td>
+</tr>
+<tr>
+<td class="py-space-md px-space-md">
+<div class="flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface">Dr. Bikram Limbu</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Dharan · Returning guest</span>
+</div>
+</td>
+<td class="py-space-md px-space-md">First Flush Garden Pavilion</td>
+<td class="py-space-md px-space-md">2</td>
+<td class="py-space-md px-space-md">12:15</td>
+<td class="py-space-md px-space-md">
+<span class="inline-flex items-center px-space-sm py-space-xs rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">Checked in</span>
+</td>
+<td class="py-space-md px-space-md text-right">
+<button class="px-space-md py-space-xs rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors" type="button">View folio</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Right: Pending Enquiries List -->
+<div class="lg:col-span-4 bg-surface-container-lowest rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Pending enquiries</h3>
+<span class="px-space-sm py-space-xs rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">3 open</span>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Enquiry 1 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface">Private Tea Garden Dinner</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">May 15</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Ananya Sharma · 2 guests · Sunset terrace setup</p>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 py-space-xs px-space-md rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-primary transition-colors" onclick="handleApprove(this)" type="button">Approve</button>
+<button class="py-space-xs px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">Reply</button>
+</div>
+</div>
+<!-- Enquiry 2 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface">Bhadrapur Airport Pickup</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">May 16</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Julian &amp; Claire Vance · Flight U4-905 · 4x4 Land Cruiser</p>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 py-space-xs px-space-md rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-primary transition-colors" onclick="handleApprove(this)" type="button">Approve</button>
+<button class="py-space-xs px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">Reply</button>
+</div>
+</div>
+<!-- Enquiry 3 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-start justify-between gap-space-sm">
+<span class="font-label-lg text-label-lg text-on-surface">Tea Tasting Masterclass</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant shrink-0">May 17</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Dr. Bikram Limbu · First-flush orthodox session</p>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="flex-1 py-space-xs px-space-md rounded-lg bg-secondary text-on-secondary font-label-md text-label-md hover:bg-primary transition-colors" onclick="handleApprove(this)" type="button">Approve</button>
+<button class="py-space-xs px-space-md rounded-lg bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">Reply</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  function handleCheckIn(btn) {
+    const row = btn.closest('tr');
+    const statusCell = row.querySelector('td:nth-child(5) span');
+    statusCell.textContent = 'Checked in';
+    statusCell.className = 'inline-flex items-center px-space-sm py-space-xs rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm';
+    btn.textContent = 'View folio';
+    btn.className = 'px-space-md py-space-xs rounded-lg bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-colors';
+    btn.onclick = null;
+  }
+
+  function handleApprove(btn) {
+    const card = btn.closest('div.bg-surface-container-low');
+    btn.textContent = 'Approved';
+    btn.className = 'flex-1 py-space-xs px-space-md rounded-lg bg-secondary-container text-on-secondary-container font-label-md text-label-md cursor-default';
+    btn.disabled = true;
+  }
+</script></main></div></body></html>
