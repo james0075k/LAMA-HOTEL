@@ -25,7 +25,7 @@ Claude Code updates this table (and `docs/PROGRESS.md`) at the end of every phas
 |---|---|---|---|
 | 0 | Discovery, brief, architecture, skills, prompts (this kit) | ✅ Done | Kit files in repo |
 | 1 | Scaffolding, tooling, CI, staging + Vercel preview pipeline | 🟡 Code done, server setup pending | `pnpm check` green, staging + preview URLs live |
-| 2 | Design system + motion system from Stitch | ⬜ | Tokens, components, motion primitives, icons on `/styleguide` |
+| 2 | Design system + motion system from Stitch | 🟡 Code done, merge after Phase 1 deploy | Tokens, components, motion primitives, icons on `/styleguide` |
 | 3 | Backend foundation (DB, auth, core APIs) | ⬜ | Schema migrated, seeded, API tests ≥ 85% |
 | 4 | Public website pages | ⬜ | All pages built, responsive 360→1920px |
 | 5 | Booking engine + payments | ⬜ | End-to-end booking in sandbox for all 3 gateways |

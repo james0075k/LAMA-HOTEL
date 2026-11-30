@@ -119,3 +119,39 @@ Admin: DataTable, StatCard, Calendar grid (rooms × dates), FormLayout, ImageUpl
 ## 9. Responsive
 Design mobile first at 360px; check 390, 768, 1024, 1280, 1440, 1920. Touch targets ≥ 44px.
 Mobile: bottom sticky "Check rates" glass bar, full-screen sheet booking, swipe galleries.
+
+## 10. Phase 2 build decisions (2026-11-30)
+**Design plan (as built):**
+1. Palette = §2 tokens, unchanged; plus `--color-surface` (white) for cards and hairline tokens (terrace at 20% / 40%).
+2. Type = Gloock (headlines) · Figtree (text/UI) · Mukta (Nepali, not preloaded); minor-third scale with `clamp()` for h1–display.
+3. Layout = 1280 container, 12-col thinking, 56/96px section rhythm (`section-y`), mobile first at 360.
+4. Signature moment = the hero: full-bleed photo, two drifting fog layers (CSS transform only), glass on the photo only.
+5. Glass = three tones: light, dark, and **tea** (deeper tint) for any glass that carries body text.
+6. Shape = 6 inputs/chips · 14 cards · 28 glass/hero · pill buttons.
+7. Motion language = drift (fog, entrances), settle (springs without overshoot), steep (state changes); one reveal per section max.
+8. Motion stack = Motion (`LazyMotion strict`, `m.*`) · Lenis (single RAF loop, handed to `gsap.ticker` only while a GSAP scene lives) ·
+   GSAP loaded lazily per section · dotLottie lazy.
+9. Icons = Lucide 1.5px only; amenity map in one file; 7 hover-animated icons written in the lucide-animated pattern.
+10. Proof = `/styleguide` (noindex, 404 on production) with every component, state, motion demo and a reduced-motion toggle.
+
+**Stitch vs this document — conflicts and how they were resolved**
+| Topic | Stitch | Decision | Why |
+|---|---|---|---|
+| Fonts | Newsreader + Plus Jakarta Sans | **Gloock + Figtree + Mukta** (this doc) | Phase prompt and brand decision; Gloock gives the tea-label character; Mukta covers Devanagari |
+| Card surface | white containers | **Adopted** (`--color-surface`) | Stitch is clearly better: white on mist separates cards without shadows |
+| Input height | 48px | **Adopted** | Better touch target than the 44px minimum |
+| Button radius | 10px | **Pill** (this doc) | Hierarchy: 6 / 14 / 28 / pill keeps controls distinct from cards |
+| Glass opacity | 45–60% tints | **Kept 14% / 38% + added Stitch's 55% "tea" tone** | Light glass looks like mist; the tea tone guarantees AA where glass carries text |
+| Bottom tab bar (Explore / Suites / …) | app-style nav | **Not used** → sticky "Check rates" bar | Duplicates the header menu; the one bottom action should convert |
+| Invented facts (altitude, helipad, USD prices, staff names) | placeholder copy | **Dropped** | Content voice: never invent facts → `[[TODO: fact]]` |
+| Focus ring | — (this doc: 2px gold) | **Gold + inner tea-shade ring** | Gold alone on mist is ~2:1 and fails WCAG 1.4.11; accessibility wins |
+
+**Engineering notes learned in Phase 2**
+- `cn()` uses `extendTailwindMerge` with our tokens. Plain tailwind-merge treats `text-body` (size) and `text-mist` (colour) as
+  one group and drops one — that made dark button labels invisible. Regression test in `tests/unit/cn.test.ts`.
+- Components that react to reduced motion must render the **same element type** in both modes; swapping elements after
+  hydration remounts the content (caught by E2E). `[data-mist]` is forced visible by CSS for reduced motion and `<noscript>`.
+- The transparent header is only allowed on routes that really have a hero (`overlayRoutes`); axe caught white-on-mist on `/`.
+- Raw colours are blocked by `scripts/check-tokens.mjs` (part of `pnpm lint`); unavoidable literals need a `token-ok:` comment.
+- Admin DataTable, Calendar grid (rooms × dates), ImageUploader and RichTextEditor (Tiptap) are built in **Phase 6**
+  with real data; Phase 2 ships StatCard and FormLayout.

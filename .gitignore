@@ -10,3 +10,6 @@ test-results/
 *.log
 .DS_Store
 .vercel
+
+# PR media (attach to the pull request; too large for git)
+docs/media/*.webm
