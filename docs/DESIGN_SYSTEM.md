@@ -1,0 +1,121 @@
+# Design System — "Mist over the tea rows"
+
+## 1. Idea
+Ilam mornings: fog rolling off emerald tea terraces, a cup of golden first-flush, rhododendron
+red on the ridgelines, Kanchenjunga showing through for ten minutes at dawn.
+The site should feel like that morning: **calm, layered, misty, warm-gold light.**
+
+The client asked for **glassmorphism**. We use it with intent: glass = mist. Frosted panels only
+ever sit **on top of photography or video**, never on flat colour, so the blur always has something
+real to soften. That's what will make it look premium instead of "template glass".
+
+**Signature moment (spend boldness here only):** the home hero — full-bleed slow video of the tea
+terraces, a soft fog layer drifting across (CSS/WebGL-free, two blurred PNG layers with a slow
+transform), and the glass booking bar resting on it. Everything below is quieter and disciplined.
+
+What we take from Four Seasons Maldives (structure, not look): collection slider with large
+image cards; "The Magic of …" destination story; "Things to do" grid; FAQ accordion with
+"What makes … unique?"; sticky check-rates button; generous whitespace; minimal nav.
+
+## 2. Colour tokens
+| Token | Hex | Use |
+|---|---|---|
+| `--tea-shade` | `#1E3A2C` | Primary brand, footer, headings on light |
+| `--terrace` | `#3F6B4E` | Secondary green, hovers, icons |
+| `--mist` | `#EEF2EF` | Page background (cool mist white, not cream) |
+| `--first-flush` | `#C8A15A` | Accent: CTAs, prices, focus ring, small details only |
+| `--rhododendron` | `#A8323E` | Rare: "last 2 rooms", sale tags, errors |
+| `--cloud-slate` | `#58666B` | Body text secondary |
+| `--ink` | `#16211B` | Body text |
+| Glass light | `rgba(238,242,239,0.14)` + border `rgba(255,255,255,0.28)` | Panels over photos |
+| Glass dark | `rgba(22,33,27,0.38)` + border `rgba(255,255,255,0.12)` | Panels over bright photos |
+
+All text/background pairs must pass WCAG AA (4.5:1 body, 3:1 large). Gold on mist fails for small
+text → gold is for fills with `--ink` text, never for body copy.
+
+## 3. Typography
+- **Display:** *Gloock* (Google Fonts) — sharp, high-contrast, tea-label feel. Headlines only.
+- **Text/UI:** *Figtree* — warm, very legible on phones.
+- **Nepali (Devanagari):** *Mukta* — loaded only on `/ne` routes.
+- Scale (1.25 minor third, 16px base): 12.8 · 16 · 20 · 25 · 31.25 · 39 · 48.8 · 61 · 76 (hero, clamp()).
+- Body line-height 1.6, headings 1.1–1.2, measure 60–72ch. Sentence case everywhere.
+  No all-caps eyebrow labels, no single italic word in headlines, no "→" on every button.
+- `next/font` with `display: swap`, subset latin + devanagari.
+
+## 4. Glass rules (the "mist" component)
+```css
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px rgba(10, 20, 14, 0.18), inset 0 1px 0 rgba(255,255,255,0.18);
+}
+@supports not (backdrop-filter: blur(1px)) { .glass { background: rgba(30,58,44,0.82); } }
+@media (prefers-reduced-transparency: reduce) { .glass { background: rgba(30,58,44,0.92); backdrop-filter: none; } }
+```
+Where glass is allowed: header over hero, booking bar, collection-slider captions, room-gallery
+overlay, experience card captions over photos, mobile bottom "Check rates" bar, admin login over photo.
+Where it's NOT: body sections, forms on flat backgrounds, admin tables, text-heavy content.
+Max 3 glass surfaces visible at once. Never stack glass on glass.
+
+## 5. Shape, space, elevation
+- Radius scale is **hierarchical**: 6px (inputs, chips) · 14px (cards) · 28px (glass panels, hero media) · full (pills).
+- Spacing 4px base: 4 8 12 16 24 32 48 64 96 128. Section padding: 96px desktop / 56px mobile.
+- Grid: 12 col, 1280 max content, 24px gutters; full-bleed media breaks out of the grid.
+- Shadows only on glass and floating elements; cards on mist use a 1px `--terrace` 12% border instead.
+
+## 6. Motion & icons
+Full rules and code patterns: `.claude/skills/yolmo-motion-icons`. Summary:
+
+**Motion language: "drift, settle, steep."** Things drift in like fog, settle softly, and nothing bounces or spins.
+- Easing tokens: `--ease-mist: cubic-bezier(0.22, 1, 0.36, 1)` (out-quint) for entrances; `--ease-steep: cubic-bezier(0.65, 0, 0.35, 1)`
+  for transitions between states. Springs (Motion): `{ type: "spring", stiffness: 260, damping: 30 }` — no visible overshoot.
+- Durations: 150ms (hover/press) · 250ms (menus, accordions) · 450ms (sheets, page transitions) · 900–1400ms (hero only).
+
+**Where motion lives**
+| Moment | Library | Effect |
+|---|---|---|
+| Home hero load | GSAP timeline | Fog layers drift across, headline lines rise and unblur, glass booking bar settles last |
+| Scroll through hero | GSAP ScrollTrigger (scrub) | Video scales 1→1.08, fog thickens, header turns solid |
+| "The Magic of Ilam" | GSAP ScrollTrigger (pin, 3 steps) | Pinned photo crossfades: tea culture → waterfall walk → Buddha park cycling |
+| Collections slider | Embla + Motion | Drag with momentum, active card scales 1.0 / others 0.94, caption glass fades in |
+| Page transitions | Motion `AnimatePresence` | 200ms mist crossfade (opacity + 4px blur) |
+| Menus, sheets, dialogs, accordions, tabs | Motion / Radix | Response motion only |
+| Room gallery | Motion `layoutId` | Thumbnail expands into lightbox (shared element) |
+| Prices, totals | Motion | Number rolls when dates change |
+| Booking confirmed | dotLottie | Tea steam rising from a cup, plays once |
+| Whole public site | Lenis | Smooth, slightly weighted scroll (`lerp: 0.1`); disabled on touch-heavy sliders, modals, admin |
+
+Rules: one orchestrated moment per page at most; no fade-up on every section; animate only `transform`, `opacity`,
+`filter`; never animate layout-affecting properties in scroll handlers; reduced motion = video poster, static fog,
+no Lenis, no pinning, instant transitions (content and order unchanged).
+
+**Icons:** Lucide only, 1.5px stroke, sizes 16 / 20 / 24 / 32, `currentColor`, always `aria-hidden` with a visible or
+`sr-only` label. Hover-animated icons (lucide-animated) only on: nav items, primary CTAs, amenity chips on hover,
+copy/share buttons, success states. Amenity icons map lives in `src/components/icons/amenities.ts` (wifi → Wifi,
+mountain view → Mountain, tea → CupSoda/Coffee, heater → Heater, balcony → Fence, parking → SquareParking …).
+
+## 7. Core components (build in Phase 2, show on `/styleguide`)
+Button (primary gold / secondary outline / ghost / glass), IconButton, Link, Input, Select, DateRangePicker
+(Nepali BS calendar toggle!), GuestStepper, Chip, Badge, Accordion (FAQ), Tabs, Dialog, Sheet (mobile),
+Toast, Tooltip, Skeleton, GlassPanel, MediaCard, CollectionSlider, RoomCard, ExperienceCard, PriceTag
+(NPR/USD/INR switch), RatingStars, ReviewCard, Header (transparent→solid on scroll), MobileNav,
+StickyBookBar, Footer, Breadcrumbs, SectionIntro, MapEmbed, WeatherChip (live Ilam temp), Gallery/Lightbox.
+Admin: DataTable, StatCard, Calendar grid (rooms × dates), FormLayout, ImageUploader, RichTextEditor (Tiptap).
+
+## 8. Page section map (from the client PDF)
+| Client note | Section / page |
+|---|---|
+| "Yolmo Hotel Collections — Room types / Tea lounge & tasting / Private dining & event" + "image sliding" | Home `CollectionSlider` (3 large swipeable cards) |
+| "Room types" | `/rooms` + `/rooms/[slug]` (gallery, size, bed, view, amenities, rate plans, book) |
+| "Tea testing" (= tasting) | `/tea-lounge` — House of Ilam tea lounge, masterclass booking with slots |
+| "The Magic of the Ilam" | Home band + `/magic-of-ilam` — tea culture, waterfall & forest walks, cycling to Buddha park, tea & cheese factories |
+| "Things to do in Ilam" | `/experiences` grid: tea tasting, masterclass, cheese tasting, tea factory, cheese factory, waterfall, tea garden, Buddha park |
+| "Dining" | `/dining`: breakfast, lunch & dinner, open BBQ |
+| "Fax" (= FAQ) | `/faq` + FAQ block on home, with FAQPage schema |
+
+## 9. Responsive
+Design mobile first at 360px; check 390, 768, 1024, 1280, 1440, 1920. Touch targets ≥ 44px.
+Mobile: bottom sticky "Check rates" glass bar, full-screen sheet booking, swipe galleries.
