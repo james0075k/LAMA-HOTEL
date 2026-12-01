@@ -16,7 +16,7 @@ const STATE: Record<Night["state"] | "free" | "out", { label: string; cell: stri
   free: { label: "Free", cell: "bg-surface" },
   hold: {
     label: "Held online (unpaid)",
-    cell: "bg-first-flush/25 [background-image:repeating-linear-gradient(45deg,transparent_0_6px,var(--hairline-strong)_6px_8px)]",
+    cell: "bg-first-flush/25 [background-image:repeating-linear-gradient(45deg,transparent_0_6px,var(--color-hairline-strong)_6px_8px)]",
   },
   confirmed: { label: "Confirmed", cell: "bg-terrace/25" },
   "checked-in": { label: "In house", cell: "bg-tea-shade text-mist" },

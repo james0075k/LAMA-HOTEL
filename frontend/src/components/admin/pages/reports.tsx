@@ -8,7 +8,7 @@ import { addDays, dayShort, npr, todayNepal } from "@/lib/admin/format";
 import { AdminPage, Card, ErrorBox, Loading, useUrlParams } from "../kit";
 
 /* Token colours via CSS variables (no raw hex in components). */
-const C = { bar: "var(--terrace)", bar2: "var(--tea-shade)", grid: "var(--hairline)", text: "var(--cloud-slate)" };
+const C = { bar: "var(--color-terrace)", bar2: "var(--color-tea-shade)", grid: "var(--color-hairline)", text: "var(--color-cloud-slate)" };
 
 function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
