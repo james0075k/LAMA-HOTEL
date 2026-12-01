@@ -16,6 +16,10 @@ try {
   const report = await seed(getPrisma(env.DATABASE_URL), argon2Hasher(env.ARGON2_MEMORY_KIB), {
     ownerEmail,
     ownerPassword,
+    // Demo experience sessions for local dev / E2E only (refused in production).
+    ...(process.env.SEED_DEMO_SLOTS === "true" && env.NODE_ENV !== "production"
+      ? { demoSlots: { from: new Date(), days: 60 } }
+      : {}),
   });
   process.stdout.write(`Seed done: ${JSON.stringify(report)}\n${PLACEHOLDER_NOTE}\n`);
 } finally {

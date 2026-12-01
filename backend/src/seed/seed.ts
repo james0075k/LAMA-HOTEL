@@ -160,12 +160,23 @@ const faqs = [
 
 /** Approved signature lines (yolmo-content-voice). */
 const content = [
-  { page: "home", key: "hero.title", value: L("Wake up above the tea gardens of Ilam.", "इलामका चिया बगानमाथि ब्युँझनुहोस्।") },
-  { page: "tea-lounge", key: "intro.title", value: L("Taste the hills, one flush at a time.", "एक फ्लसपछि अर्को, पहाडको स्वाद।") },
+  {
+    page: "home",
+    key: "hero.title",
+    value: L("Wake up above the tea gardens of Ilam.", "इलामका चिया बगानमाथि ब्युँझनुहोस्।"),
+  },
+  {
+    page: "tea-lounge",
+    key: "intro.title",
+    value: L("Taste the hills, one flush at a time.", "एक फ्लसपछि अर्को, पहाडको स्वाद।"),
+  },
   {
     page: "magic-of-ilam",
     key: "intro.title",
-    value: L("Mist in the morning, tea by noon, Kanchenjunga if you're lucky.", "बिहान हुस्सु, दिउँसो चिया, भाग्य भए कञ्चनजङ्घा।"),
+    value: L(
+      "Mist in the morning, tea by noon, Kanchenjunga if you're lucky.",
+      "बिहान हुस्सु, दिउँसो चिया, भाग्य भए कञ्चनजङ्घा।",
+    ),
   },
 ];
 
@@ -173,6 +184,11 @@ export interface SeedOptions {
   ownerEmail: string;
   ownerPassword: string;
   ownerName?: string;
+  /**
+   * Local dev / E2E only: daily demo sessions for every experience over the next `days` days (10:00 and 15:00 Nepal
+   * time, 8 places). Real session times come from staff in /admin — never seeded in production.
+   */
+  demoSlots?: { from: Date; days: number };
 }
 
 export interface SeedReport {
@@ -181,6 +197,7 @@ export interface SeedReport {
   experiences: number;
   faqs: number;
   ownerCreated: boolean;
+  demoSlots: number;
 }
 
 export async function seed(prisma: PrismaClient, hasher: PasswordHasher, opts: SeedOptions): Promise<SeedReport> {
@@ -249,7 +266,25 @@ export async function seed(prisma: PrismaClient, hasher: PasswordHasher, opts: S
     });
   }
 
+  let demoSlots = 0;
+  if (opts.demoSlots) {
+    const all = await prisma.experience.findMany({ select: { id: true } });
+    const startDay = opts.demoSlots.from.toISOString().slice(0, 10);
+    for (let d = 0; d < opts.demoSlots.days; d++) {
+      const day = new Date(Date.parse(`${startDay}T00:00:00Z`) + d * 86_400_000).toISOString().slice(0, 10);
+      for (const time of ["10:00", "15:00"]) {
+        const startsAt = new Date(`${day}T${time}:00+05:45`);
+        const r = await prisma.experienceSlot.createMany({
+          data: all.map((e) => ({ experienceId: e.id, startsAt, capacity: 8 })),
+          skipDuplicates: true,
+        });
+        demoSlots += r.count;
+      }
+    }
+  }
+
   return {
+    demoSlots,
     roomTypes: roomTypes.length,
     rooms,
     experiences: experiences.length,

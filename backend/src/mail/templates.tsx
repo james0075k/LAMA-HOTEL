@@ -220,3 +220,129 @@ export function DiningAlert({ data }: { locale: Locale; data: DiningData }) {
     </Layout>
   );
 }
+
+/* ───────── Bookings (Phase 5) ───────── */
+
+export interface BookingMailData {
+  ref: string;
+  guestName: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  /** "Garden Room × 2 · Flexible, breakfast included", or null for experience-only bookings. */
+  room: string | null;
+  experiences: { name: string; when: string; guests: number }[];
+  total: string;
+  refund: string | null;
+  /** ISO date-time; null = non-refundable. */
+  freeCancellationUntil: string | null;
+  manageUrl: string;
+  adminUrl: string;
+}
+
+function bookingRows(data: BookingMailData, ne: boolean): [string, string][] {
+  const rows: [string, string][] = [[ne ? "बुकिङ नम्बर" : "Booking reference", data.ref]];
+  if (data.room) {
+    rows.push(
+      [ne ? "कोठा" : "Room", data.room],
+      [ne ? "चेक-इन" : "Check-in", data.checkIn],
+      [ne ? "चेक-आउट" : "Check-out", data.checkOut],
+      [ne ? "रात" : "Nights", String(data.nights)],
+    );
+  }
+  for (const e of data.experiences) {
+    rows.push([
+      e.name,
+      `${e.when} (Nepal time) · ${String(e.guests)} ${ne ? "जना" : e.guests === 1 ? "guest" : "guests"}`,
+    ]);
+  }
+  rows.push([ne ? "जम्मा" : "Total", data.total]);
+  return rows;
+}
+
+function cancellationLine(data: BookingMailData, ne: boolean): string {
+  if (!data.freeCancellationUntil) {
+    return ne ? "यो बुकिङ फिर्ता नहुने दरमा छ।" : "This booking is non-refundable.";
+  }
+  const until = new Date(data.freeCancellationUntil).toLocaleString("en-GB", {
+    timeZone: "Asia/Kathmandu",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return ne ? `${until} (नेपाल समय) सम्म रद्द गर्दा पूरा रकम फिर्ता हुन्छ।` : `Free cancellation until ${until} (Nepal time).`;
+}
+
+export function BookingConfirmed({ locale, data }: { locale: Locale; data: BookingMailData }) {
+  const ne = locale === "ne";
+  return (
+    <Layout
+      locale={locale}
+      preview={ne ? `तपाईंको बुकिङ पक्का भयो — ${data.ref}` : `Your booking is confirmed — ${data.ref}`}
+    >
+      <p>{ne ? `नमस्ते ${data.guestName},` : `Namaste ${data.guestName},`}</p>
+      <p>
+        {ne
+          ? "तपाईंको भुक्तानी प्राप्त भयो र बुकिङ पक्का भयो। इलाममा तपाईंलाई स्वागत गर्न हामी उत्सुक छौं।"
+          : "We've received your payment and your booking is confirmed. We look forward to welcoming you to Ilam."}
+      </p>
+      <Facts rows={bookingRows(data, ne)} />
+      <p>{cancellationLine(data, ne)}</p>
+      <p>
+        <Button href={data.manageUrl}>{ne ? "बुकिङ हेर्नुहोस्" : "View or manage your booking"}</Button>
+      </p>
+    </Layout>
+  );
+}
+
+export function BookingCancelled({ locale, data }: { locale: Locale; data: BookingMailData }) {
+  const ne = locale === "ne";
+  return (
+    <Layout locale={locale} preview={ne ? `बुकिङ रद्द भयो — ${data.ref}` : `Booking cancelled — ${data.ref}`}>
+      <p>{ne ? `नमस्ते ${data.guestName},` : `Namaste ${data.guestName},`}</p>
+      <p>{ne ? `बुकिङ ${data.ref} रद्द गरिएको छ।` : `Booking ${data.ref} has been cancelled.`}</p>
+      <p>
+        {data.refund
+          ? ne
+            ? `${data.refund} फिर्ता हुनेछ — तपाईंले तिर्नुभएको माध्यमबाटै, सामान्यतया ५–१० कार्य दिनभित्र।`
+            : `We'll refund ${data.refund} to the way you paid, usually within 5–10 working days.`
+          : ne
+            ? "यो रद्दमा फिर्ता रकम छैन।"
+            : "No refund is due for this cancellation."}
+      </p>
+      <Facts rows={bookingRows(data, ne)} />
+    </Layout>
+  );
+}
+
+export type BookingAlertData = BookingMailData & {
+  reason: "new" | "cancelled" | "duplicate-payment" | "needs-attention";
+};
+
+const alertTitle: Record<BookingAlertData["reason"], string> = {
+  new: "New booking",
+  cancelled: "Booking cancelled by the guest",
+  "duplicate-payment": "Second payment for an already confirmed booking — refund one",
+  "needs-attention": "Paid, but the rooms/seats were gone when payment arrived — contact the guest",
+};
+
+export function BookingAlert({ data }: { locale: Locale; data: BookingAlertData }) {
+  return (
+    <Layout locale="en" preview={`${alertTitle[data.reason]}: ${data.ref}`}>
+      <p>
+        <strong>{alertTitle[data.reason]}</strong> — {data.guestName}
+      </p>
+      <Facts
+        rows={[
+          ...bookingRows(data, false),
+          ...(data.refund ? ([["Refund due", data.refund]] as [string, string][]) : []),
+        ]}
+      />
+      <p>
+        <Button href={data.adminUrl}>Open in admin</Button>
+      </p>
+    </Layout>
+  );
+}

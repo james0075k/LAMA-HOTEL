@@ -1,5 +1,7 @@
-// Background worker (PM2 "worker"): BullMQ consumers. Mail now; expire-holds and reports join in Phase 5.
+// Background worker (PM2 "worker"): BullMQ consumers — mail, and the every-minute expire-holds job.
+import { buildContext } from "./bootstrap";
 import { parseEnv } from "./config/env";
+import { startMaintenanceWorker } from "./jobs/maintenance";
 import { logger } from "./lib/logger";
 import { RELEASE_SHA } from "./lib/release";
 import { logMailer, smtpMailer, startMailWorker } from "./mail/mail";
@@ -15,7 +17,9 @@ if (env.REDIS_URL) {
   const mailer = env.SMTP_URL ? smtpMailer(env.SMTP_URL, env.MAIL_FROM) : logMailer;
   const mail = startMailWorker(connection, prefix, mailer);
   closers.push(() => mail.close());
-  logger.info({ release: RELEASE_SHA, queues: ["mail"] }, "Worker ready");
+  const maintenance = await startMaintenanceWorker(buildContext(env), connection, prefix);
+  closers.push(() => maintenance.close());
+  logger.info({ release: RELEASE_SHA, queues: ["mail", "maintenance"] }, "Worker ready");
 } else {
   logger.info({ release: RELEASE_SHA }, "Worker idle: no REDIS_URL (the API sends mail inline in this mode)");
 }

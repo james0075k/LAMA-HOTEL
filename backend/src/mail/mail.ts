@@ -5,11 +5,16 @@ import { createElement } from "react";
 import type { Locale } from "../lib/i18n";
 import { logger } from "../lib/logger";
 import {
+  BookingAlert,
+  BookingCancelled,
+  BookingConfirmed,
   DiningAlert,
   DiningReceived,
   InquiryAlert,
   InquiryReceived,
   NewsletterConfirm,
+  type BookingAlertData,
+  type BookingMailData,
   type DiningData,
   type InquiryData,
   type NewsletterConfirmData,
@@ -19,7 +24,9 @@ import {
 export type MailJob =
   | { template: "newsletterConfirm"; to: string; locale: Locale; data: NewsletterConfirmData }
   | { template: "inquiryReceived" | "inquiryAlert"; to: string; locale: Locale; data: InquiryData }
-  | { template: "diningReceived" | "diningAlert"; to: string; locale: Locale; data: DiningData };
+  | { template: "diningReceived" | "diningAlert"; to: string; locale: Locale; data: DiningData }
+  | { template: "bookingConfirmed" | "bookingCancelled"; to: string; locale: Locale; data: BookingMailData }
+  | { template: "bookingAlert"; to: string; locale: Locale; data: BookingAlertData };
 
 const subjects: Record<MailJob["template"], (job: MailJob) => string> = {
   newsletterConfirm: (j) => (j.locale === "ne" ? "आफ्नो सदस्यता पुष्टि गर्नुहोस्" : "Confirm your Yolmo newsletter"),
@@ -27,6 +34,24 @@ const subjects: Record<MailJob["template"], (job: MailJob) => string> = {
   inquiryAlert: (j) => `New enquiry: ${(j.data as InquiryData).type} — ${(j.data as InquiryData).name}`,
   diningReceived: (j) => (j.locale === "ne" ? "तपाईंको टेबल अनुरोध प्राप्त भयो" : "We have your table request"),
   diningAlert: (j) => `Table request: ${(j.data as DiningData).meal} on ${(j.data as DiningData).date}`,
+  bookingConfirmed: (j) =>
+    j.locale === "ne"
+      ? `बुकिङ पक्का भयो — ${(j.data as BookingMailData).ref}`
+      : `Your Yolmo booking is confirmed — ${(j.data as BookingMailData).ref}`,
+  bookingCancelled: (j) =>
+    j.locale === "ne"
+      ? `बुकिङ रद्द भयो — ${(j.data as BookingMailData).ref}`
+      : `Booking cancelled — ${(j.data as BookingMailData).ref}`,
+  bookingAlert: (j) => {
+    const d = j.data as BookingAlertData;
+    const what = {
+      new: "New booking",
+      cancelled: "Cancelled",
+      "duplicate-payment": "ACTION: duplicate payment",
+      "needs-attention": "ACTION: paid, no inventory",
+    }[d.reason];
+    return `${what}: ${d.ref} — ${d.guestName}`;
+  },
 };
 
 function element(job: MailJob) {
@@ -41,6 +66,12 @@ function element(job: MailJob) {
       return createElement(DiningReceived, { locale: job.locale, data: job.data });
     case "diningAlert":
       return createElement(DiningAlert, { locale: job.locale, data: job.data });
+    case "bookingConfirmed":
+      return createElement(BookingConfirmed, { locale: job.locale, data: job.data });
+    case "bookingCancelled":
+      return createElement(BookingCancelled, { locale: job.locale, data: job.data });
+    case "bookingAlert":
+      return createElement(BookingAlert, { locale: job.locale, data: job.data });
   }
 }
 

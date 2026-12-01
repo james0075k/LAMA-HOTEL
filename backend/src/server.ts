@@ -1,6 +1,7 @@
 import { createApp } from "./app";
 import { buildContext } from "./bootstrap";
 import { parseEnv } from "./config/env";
+import { startMaintenanceInterval } from "./jobs/maintenance";
 import { logger } from "./lib/logger";
 import { disconnectPrisma } from "./lib/prisma";
 import { disconnectRedis, getRedis } from "./lib/redis";
@@ -26,6 +27,9 @@ const app = createApp(ctx, {
     : {}),
 });
 
+// Without Redis there is no worker process: expire holds from here (with Redis the worker's BullMQ job does it).
+const stopMaintenance = env.REDIS_URL ? undefined : startMaintenanceInterval(ctx);
+
 const server = app.listen(env.PORT, () => {
   logger.info({ port: env.PORT, release: RELEASE_SHA, env: env.NODE_ENV, redis: Boolean(redis) }, "API listening");
 });
@@ -36,6 +40,7 @@ function shutdown(signal: string): void {
   if (shuttingDown) return;
   shuttingDown = true;
   logger.info({ signal }, "Shutting down");
+  stopMaintenance?.();
   const force = setTimeout(() => process.exit(1), 7000);
   force.unref();
   server.close(() => {

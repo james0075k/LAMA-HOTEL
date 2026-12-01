@@ -164,6 +164,7 @@ model Room {
 }
 
 /// Inventory lock row. The unique (roomId, date) pair makes double bookings impossible (ARCHITECTURE §5).
+/// Held: bookingId set + holdExpiresAt in the future. Confirmed: holdExpiresAt null. Expired holds are deleted.
 model RoomNight {
   id            String    @id @default(cuid())
   roomId        String
@@ -263,7 +264,8 @@ model Booking {
   id            String        @id @default(cuid())
   /// YLM- + 5 Crockford base32 chars
   ref           String        @unique
-  guestId       String
+  /// Null while the hold is placed; the guest fills in details at checkout.
+  guestId       String?
   status        BookingStatus
   checkIn       DateTime      @db.Date
   checkOut      DateTime      @db.Date
@@ -276,10 +278,19 @@ model Booking {
   promoCodeId   String?
   source        String        @default("direct")
   notes         String?
+  /// Language the guest booked in — emails and the manage page use it.
+  locale        String        @default("en")
+  /// Server-computed price lines (pricing.ts) — what the guest saw and paid.
+  breakdown     Json?
+  /// While HOLD / PENDING_PAYMENT: when the inventory is released.
+  holdExpiresAt DateTime?
+  /// Idempotency-Key of the hold request: a retried request returns the same booking.
+  holdKey       String?       @unique
+  cancelledAt   DateTime?
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  guest     Guest         @relation(fields: [guestId], references: [id], onDelete: Restrict)
+  guest     Guest?        @relation(fields: [guestId], references: [id], onDelete: Restrict)
   promoCode PromoCode?    @relation(fields: [promoCodeId], references: [id], onDelete: SetNull)
   items     BookingItem[]
   payments  Payment[]
@@ -288,6 +299,7 @@ model Booking {
   @@index([status])
   @@index([checkIn])
   @@index([guestId])
+  @@index([status, holdExpiresAt])
 }
 
 model BookingItem {

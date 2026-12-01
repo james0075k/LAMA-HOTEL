@@ -14,7 +14,9 @@ const opts = { ownerEmail: "Owner@YolmoHotel.test", ownerPassword: "a real owner
 describe("seed", () => {
   it("fills a fresh database and the public API serves it", async () => {
     const report = await seed(t.ctx.prisma, t.ctx.hasher, opts);
-    expect(report).toEqual({ roomTypes: 3, rooms: 9, experiences: 8, faqs: 5, ownerCreated: true });
+    expect(report).toEqual({ roomTypes: 3, rooms: 9, experiences: 8, faqs: 5, ownerCreated: true, demoSlots: 0 });
+    // No experience sessions unless explicitly asked for (real times come from staff).
+    expect(await t.ctx.prisma.experienceSlot.count()).toBe(0);
     expect(
       (json(await request(t.app).get("/v1/rooms")) as { data: { slug: string }[] }).data.map((r) => r.slug),
     ).toEqual(["garden-room", "terrace-room", "kanchenjunga-suite"]);
@@ -39,6 +41,14 @@ describe("seed", () => {
     expect(await t.ctx.prisma.room.count()).toBe(9);
     expect(await t.ctx.prisma.faq.count()).toBe(5);
     expect(await t.ctx.prisma.ratePlan.count()).toBe(3);
+  });
+
+  it("creates demo sessions only when asked (dev/E2E), twice a day, without duplicates", async () => {
+    const demo = { ...opts, demoSlots: { from: new Date("2026-03-15T00:00:00Z"), days: 3 } };
+    expect((await seed(t.ctx.prisma, t.ctx.hasher, demo)).demoSlots).toBe(8 * 3 * 2);
+    expect((await seed(t.ctx.prisma, t.ctx.hasher, demo)).demoSlots).toBe(0);
+    const first = await t.ctx.prisma.experienceSlot.findFirstOrThrow({ orderBy: { startsAt: "asc" } });
+    expect(first.startsAt.toISOString()).toBe("2026-03-15T04:15:00.000Z"); // 10:00 Nepal time
   });
 
   it("never invents facts: unconfirmed text is marked [[TODO]]", async () => {

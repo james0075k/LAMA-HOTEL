@@ -58,6 +58,25 @@ export const envSchema = z
     MAIL_FROM: z.string().default("Yolmo Hotel <stay@yolmohotel.com>"),
     /** Where new enquiries/reservations are announced. */
     STAFF_NOTIFY_EMAIL: optional.pipe(z.email().optional()),
+    /**
+     * Payments (ARCHITECTURE §5). "sandbox" uses the gateways' test servers; "live" must be set explicitly in
+     * production. A provider is offered to guests only when its keys are set.
+     */
+    PAYMENTS_MODE: z.enum(["sandbox", "live"]).default("sandbox"),
+    /** Khalti ePayment v2 secret key ("live_secret_key_…" or the sandbox key from test-admin.khalti.com). */
+    KHALTI_SECRET_KEY: optional,
+    /** Override the Khalti API base (mock gateway in tests). Default: sandbox dev.khalti.com, live khalti.com. */
+    KHALTI_BASE_URL: optional.pipe(z.url().optional()),
+    /** eSewa ePay v2 merchant (product) code and secret. Sandbox: EPAYTEST + eSewa's published test secret. */
+    ESEWA_PRODUCT_CODE: optional,
+    ESEWA_SECRET_KEY: optional,
+    /** Override eSewa endpoints (mock gateway in tests). */
+    ESEWA_FORM_URL: optional.pipe(z.url().optional()),
+    ESEWA_STATUS_URL: optional.pipe(z.url().optional()),
+    /** International cards. "mock" = the local mock gateway (dev/CI only) until the real gateway is chosen. */
+    CARD_GATEWAY: optional.pipe(z.enum(["mock"]).optional()),
+    /** Base URL of the mock gateway (scripts/mock-gateway.ts) for CARD_GATEWAY=mock. */
+    MOCK_GATEWAY_URL: optional.pipe(z.url().optional()),
     /** cloudinary://api_key:api_secret@cloud_name — signed admin uploads only. */
     CLOUDINARY_URL: optional.pipe(
       z
@@ -67,6 +86,16 @@ export const envSchema = z
     ),
   })
   .superRefine((env, ctx) => {
+    if (env.CARD_GATEWAY === "mock" && !env.MOCK_GATEWAY_URL) {
+      ctx.addIssue({ code: "custom", path: ["MOCK_GATEWAY_URL"], message: "required when CARD_GATEWAY=mock" });
+    }
+    if (env.PAYMENTS_MODE === "live" && env.CARD_GATEWAY === "mock") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CARD_GATEWAY"],
+        message: "the mock card gateway can't be used with live payments",
+      });
+    }
     if (env.NODE_ENV !== "production") return;
     if (!env.REDIS_URL) ctx.addIssue({ code: "custom", path: ["REDIS_URL"], message: "required in production" });
     if (!env.SMTP_URL) ctx.addIssue({ code: "custom", path: ["SMTP_URL"], message: "required in production" });

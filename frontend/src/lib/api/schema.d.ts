@@ -4188,6 +4188,473 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Free rooms per room type for the dates, with every rate plan priced (VAT + service charge included). Never cached. */
+        get: {
+            parameters: {
+                query: {
+                    adults?: number;
+                    checkIn: string;
+                    checkOut: string;
+                    children?: number | null;
+                    locale?: "en" | "ne";
+                    promo?: string;
+                    rooms?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Availability"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A booking, for the guest holding its link token. */
+        get: {
+            parameters: {
+                query: {
+                    locale?: "en" | "ne";
+                    token: string;
+                };
+                header?: never;
+                path: {
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookingView"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel per the rate plan policy (full refund before the deadline, none after). Also releases an unpaid hold. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BookingTokenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookingView"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}/checkout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Guest details + payment method → where to send the browser (redirect or form POST). Idempotency-Key header required (double clicks return the same payment page). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CheckoutRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentRedirect"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/{ref}/recheck": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask the gateway again about a pending payment (confirmation page polling). */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    ref: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BookingTokenRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookingView"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/bookings/hold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hold rooms and/or experience places for a few minutes (Idempotency-Key header required: retries return the same booking). 409 ROOM_UNAVAILABLE / SLOT_FULL when sold out. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HoldRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BookingView"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/content/{page}": {
         parameters: {
             query?: never;
@@ -4570,6 +5037,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/experiences/{slug}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bookable sessions of an experience with places left (from 2 hours ahead). */
+        get: {
+            parameters: {
+                query?: {
+                    days?: number;
+                    from?: string;
+                };
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExperienceSlot"][];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/faqs": {
         parameters: {
             query?: never;
@@ -4886,6 +5430,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/payments/card/return/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    paymentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect to the booking confirmation page */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/esewa/failed/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    paymentId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect to the booking confirmation page */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/esewa/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect to the booking confirmation page */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/khalti/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Redirect to the booking confirmation page */
+                303: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/payments/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Payment methods guests can choose (only gateways with keys configured). */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PaymentProviders"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/posts": {
         parameters: {
             query?: never;
@@ -5032,6 +5788,82 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/promo/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Check a promo code before booking. */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["PromoValidateRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PromoValidateResult"];
+                    };
+                };
+                /** @description Error */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Error */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -5587,6 +6419,96 @@ export interface components {
             data: components["schemas"]["AuditEntry"][];
             nextCursor: string | null;
         };
+        Availability: {
+            adults: number;
+            checkIn: string;
+            checkOut: string;
+            children: number;
+            nights: number;
+            offers: components["schemas"]["RoomOffer"][];
+            promo: {
+                code: string;
+                message: string;
+                valid: boolean;
+            } | null;
+            rooms: number;
+        };
+        BookingTokenRequest: {
+            token: string;
+        };
+        BookingView: {
+            adults: number;
+            cancellation: {
+                allowed: boolean;
+                freeUntil: string | null;
+                refundable: boolean;
+            };
+            /** Format: date-time */
+            cancelledAt: string | null;
+            checkIn: string;
+            checkOut: string;
+            children: number;
+            experiences: {
+                guests: number;
+                name: string;
+                slug: string;
+                /** Format: date-time */
+                startsAt: string;
+                unitPaisa: number;
+            }[];
+            guest: {
+                email: string;
+                name: string;
+                phone: string | null;
+            } | null;
+            /** Format: date-time */
+            holdExpiresAt: string | null;
+            locale: string;
+            nights: number;
+            paidPaisa: number;
+            payments: {
+                amountPaisa: number;
+                /** @enum {string} */
+                provider: "KHALTI" | "ESEWA" | "CARD" | "CASH";
+                /** @enum {string} */
+                status: "PENDING" | "PAID" | "FAILED" | "REFUNDED" | "CANCELLED";
+            }[];
+            price: components["schemas"]["PriceBreakdown"];
+            ref: string;
+            refundPaisa: number;
+            /** @enum {string} */
+            status: "HOLD" | "PENDING_PAYMENT" | "CONFIRMED" | "CHECKED_IN" | "CHECKED_OUT" | "CANCELLED" | "NO_SHOW" | "EXPIRED" | "NEEDS_ATTENTION";
+            stay: {
+                ratePlan: {
+                    breakfastIncluded: boolean;
+                    cancellationDays: number;
+                    code: string;
+                    name: string;
+                    refundable: boolean;
+                };
+                rooms: number;
+                roomType: {
+                    name: string;
+                    slug: string;
+                };
+            } | null;
+            token: string;
+            totalPaisa: number;
+        };
+        CheckoutRequest: {
+            guest: {
+                country?: string;
+                email: string;
+                name: string;
+                phone: string;
+            };
+            /** @default false */
+            marketingOptIn: boolean;
+            notes?: string;
+            /** @enum {string} */
+            provider: "KHALTI" | "ESEWA" | "CARD";
+            token: string;
+        };
         ContentBlockValue: {
             en?: unknown;
             ne?: unknown;
@@ -5630,7 +6552,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "BAD_REQUEST" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOTP_REQUIRED" | "TOTP_INVALID" | "CSRF_FAILED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL";
+                code: "BAD_REQUEST" | "VALIDATION_FAILED" | "UNAUTHENTICATED" | "INVALID_CREDENTIALS" | "TOTP_REQUIRED" | "TOTP_INVALID" | "CSRF_FAILED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLICT" | "ROOM_UNAVAILABLE" | "SLOT_FULL" | "HOLD_EXPIRED" | "PROMO_INVALID" | "PAYMENT_UNAVAILABLE" | "NOT_CANCELLABLE" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "SERVICE_UNAVAILABLE" | "INTERNAL";
                 details?: unknown;
                 message: string;
                 requestId: string;
@@ -5690,6 +6612,13 @@ export interface components {
         ExperienceList: {
             data: components["schemas"]["Experience"][];
         };
+        ExperienceSlot: {
+            capacity: number;
+            id: string;
+            left: number;
+            /** Format: date-time */
+            startsAt: string;
+        };
         ExperienceUpdate: {
             body?: components["schemas"]["LocalizedText"];
             /** @enum {string} */
@@ -5732,6 +6661,30 @@ export interface components {
             question?: components["schemas"]["LocalizedText"];
             /** @default 0 */
             sortOrder: number;
+        };
+        HoldRequest: {
+            /** @default [] */
+            experiences: {
+                guests: number;
+                slotId: string;
+            }[];
+            /**
+             * @default en
+             * @enum {string}
+             */
+            locale: "en" | "ne";
+            promo?: string;
+            stay?: {
+                adults: number;
+                /** Format: date */
+                checkIn: string;
+                /** Format: date */
+                checkOut: string;
+                children: number;
+                ratePlan: string;
+                rooms: number;
+                roomType: string;
+            };
         };
         Image: {
             alt: string;
@@ -5782,6 +6735,24 @@ export interface components {
             data: components["schemas"]["Media"][];
             nextCursor: string | null;
         };
+        PaymentProviders: {
+            providers: ("KHALTI" | "ESEWA" | "CARD")[];
+        };
+        PaymentRedirect: {
+            /** @enum {string} */
+            kind: "redirect";
+            url: string;
+        } | {
+            action: string;
+            fields: {
+                [key: string]: string;
+            };
+            /** @enum {string} */
+            kind: "form";
+        } | {
+            /** @enum {string} */
+            kind: "confirmed";
+        };
         Post: {
             authorName: string;
             body: {
@@ -5829,6 +6800,32 @@ export interface components {
             slug?: string;
             title?: components["schemas"]["LocalizedText"];
         };
+        PriceBreakdown: {
+            addOnsPaisa: number;
+            discountPaisa: number;
+            lines: {
+                amountPaisa: number;
+                /** @enum {string} */
+                kind: "rooms" | "extraGuests" | "promo" | "addOn" | "serviceCharge" | "vat" | "voucher";
+                label: string;
+            }[];
+            roomsPaisa: number;
+            serviceChargePaisa: number;
+            subtotalPaisa: number;
+            totalPaisa: number;
+            vatPaisa: number;
+            voucherPaisa: number;
+        };
+        PromoValidateRequest: {
+            code: string;
+        };
+        PromoValidateResult: {
+            amountOffPaisa: number | null;
+            code: string;
+            message: string;
+            percentOff: number | null;
+            valid: boolean;
+        };
         PublicSettings: {
             dining: {
                 bbqNights: number[];
@@ -5860,6 +6857,18 @@ export interface components {
                 serviceChargePercent: number;
                 vatPercent: number;
             };
+        };
+        RatePlanOffer: {
+            breakfastIncluded: boolean;
+            cancellationDays: number;
+            code: string;
+            freeCancellationUntil: string | null;
+            minNights: number;
+            name: string;
+            nightlyPaisa: number[];
+            price: components["schemas"]["PriceBreakdown"];
+            refundable: boolean;
+            unavailableReason: string | null;
         };
         Received: {
             /** @enum {boolean} */
@@ -5939,6 +6948,18 @@ export interface components {
              * @enum {string}
              */
             status: "ACTIVE" | "OUT_OF_ORDER" | "RETIRED";
+        };
+        RoomOffer: {
+            fits: boolean;
+            plans: components["schemas"]["RatePlanOffer"][];
+            roomsLeft: number;
+            roomType: {
+                id: string;
+                maxAdults: number;
+                maxChildren: number;
+                name: string;
+                slug: string;
+            };
         };
         RoomType: {
             amenities: string[];

@@ -103,6 +103,12 @@
                   "FORBIDDEN",
                   "NOT_FOUND",
                   "CONFLICT",
+                  "ROOM_UNAVAILABLE",
+                  "SLOT_FULL",
+                  "HOLD_EXPIRED",
+                  "PROMO_INVALID",
+                  "PAYMENT_UNAVAILABLE",
+                  "NOT_CANCELLABLE",
                   "PAYLOAD_TOO_LARGE",
                   "RATE_LIMITED",
                   "SERVICE_UNAVAILABLE",
@@ -3004,6 +3010,815 @@
           "height",
           "bytes",
           "format"
+        ]
+      },
+      "Availability": {
+        "type": "object",
+        "properties": {
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "rooms": {
+            "type": "integer"
+          },
+          "adults": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "promo": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "valid": {
+                "type": "boolean"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "valid",
+              "message"
+            ]
+          },
+          "offers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RoomOffer"
+            }
+          }
+        },
+        "required": [
+          "checkIn",
+          "checkOut",
+          "nights",
+          "rooms",
+          "adults",
+          "children",
+          "promo",
+          "offers"
+        ]
+      },
+      "RoomOffer": {
+        "type": "object",
+        "properties": {
+          "roomType": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "maxAdults": {
+                "type": "number"
+              },
+              "maxChildren": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "slug",
+              "name",
+              "maxAdults",
+              "maxChildren"
+            ]
+          },
+          "roomsLeft": {
+            "type": "integer"
+          },
+          "fits": {
+            "type": "boolean"
+          },
+          "plans": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RatePlanOffer"
+            }
+          }
+        },
+        "required": [
+          "roomType",
+          "roomsLeft",
+          "fits",
+          "plans"
+        ]
+      },
+      "RatePlanOffer": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "refundable": {
+            "type": "boolean"
+          },
+          "breakfastIncluded": {
+            "type": "boolean"
+          },
+          "cancellationDays": {
+            "type": "integer"
+          },
+          "freeCancellationUntil": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "minNights": {
+            "type": "integer"
+          },
+          "unavailableReason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nightlyPaisa": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceBreakdown"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "refundable",
+          "breakfastIncluded",
+          "cancellationDays",
+          "freeCancellationUntil",
+          "minNights",
+          "unavailableReason",
+          "nightlyPaisa",
+          "price"
+        ]
+      },
+      "PriceBreakdown": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "rooms",
+                    "extraGuests",
+                    "promo",
+                    "addOn",
+                    "serviceCharge",
+                    "vat",
+                    "voucher"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "amountPaisa": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "kind",
+                "label",
+                "amountPaisa"
+              ]
+            }
+          },
+          "roomsPaisa": {
+            "type": "integer"
+          },
+          "discountPaisa": {
+            "type": "integer"
+          },
+          "addOnsPaisa": {
+            "type": "integer"
+          },
+          "subtotalPaisa": {
+            "type": "integer"
+          },
+          "serviceChargePaisa": {
+            "type": "integer"
+          },
+          "vatPaisa": {
+            "type": "integer"
+          },
+          "voucherPaisa": {
+            "type": "integer"
+          },
+          "totalPaisa": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "lines",
+          "roomsPaisa",
+          "discountPaisa",
+          "addOnsPaisa",
+          "subtotalPaisa",
+          "serviceChargePaisa",
+          "vatPaisa",
+          "voucherPaisa",
+          "totalPaisa"
+        ]
+      },
+      "ExperienceSlot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capacity": {
+            "type": "integer"
+          },
+          "left": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "capacity",
+          "left"
+        ]
+      },
+      "PaymentProviders": {
+        "type": "object",
+        "properties": {
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "KHALTI",
+                "ESEWA",
+                "CARD"
+              ]
+            }
+          }
+        },
+        "required": [
+          "providers"
+        ]
+      },
+      "PromoValidateResult": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "string"
+          },
+          "percentOff": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "amountOffPaisa": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "valid",
+          "code",
+          "percentOff",
+          "amountOffPaisa",
+          "message"
+        ]
+      },
+      "PromoValidateRequest": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "BookingView": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "HOLD",
+              "PENDING_PAYMENT",
+              "CONFIRMED",
+              "CHECKED_IN",
+              "CHECKED_OUT",
+              "CANCELLED",
+              "NO_SHOW",
+              "EXPIRED",
+              "NEEDS_ATTENTION"
+            ]
+          },
+          "locale": {
+            "type": "string"
+          },
+          "holdExpiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "checkIn": {
+            "type": "string"
+          },
+          "checkOut": {
+            "type": "string"
+          },
+          "nights": {
+            "type": "integer"
+          },
+          "adults": {
+            "type": "integer"
+          },
+          "children": {
+            "type": "integer"
+          },
+          "stay": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "roomType": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "name"
+                ]
+              },
+              "rooms": {
+                "type": "integer"
+              },
+              "ratePlan": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "refundable": {
+                    "type": "boolean"
+                  },
+                  "breakfastIncluded": {
+                    "type": "boolean"
+                  },
+                  "cancellationDays": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "code",
+                  "name",
+                  "refundable",
+                  "breakfastIncluded",
+                  "cancellationDays"
+                ]
+              }
+            },
+            "required": [
+              "roomType",
+              "rooms",
+              "ratePlan"
+            ]
+          },
+          "experiences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slug": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "guests": {
+                  "type": "integer"
+                },
+                "unitPaisa": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "slug",
+                "name",
+                "startsAt",
+                "guests",
+                "unitPaisa"
+              ]
+            }
+          },
+          "price": {
+            "$ref": "#/components/schemas/PriceBreakdown"
+          },
+          "totalPaisa": {
+            "type": "integer"
+          },
+          "paidPaisa": {
+            "type": "integer"
+          },
+          "refundPaisa": {
+            "type": "integer"
+          },
+          "guest": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "phone"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "provider": {
+                  "type": "string",
+                  "enum": [
+                    "KHALTI",
+                    "ESEWA",
+                    "CARD",
+                    "CASH"
+                  ]
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "PENDING",
+                    "PAID",
+                    "FAILED",
+                    "REFUNDED",
+                    "CANCELLED"
+                  ]
+                },
+                "amountPaisa": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "provider",
+                "status",
+                "amountPaisa"
+              ]
+            }
+          },
+          "cancellation": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "refundable": {
+                "type": "boolean"
+              },
+              "freeUntil": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "allowed",
+              "refundable",
+              "freeUntil"
+            ]
+          },
+          "cancelledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ref",
+          "token",
+          "status",
+          "locale",
+          "holdExpiresAt",
+          "checkIn",
+          "checkOut",
+          "nights",
+          "adults",
+          "children",
+          "stay",
+          "experiences",
+          "price",
+          "totalPaisa",
+          "paidPaisa",
+          "refundPaisa",
+          "guest",
+          "payments",
+          "cancellation",
+          "cancelledAt"
+        ]
+      },
+      "HoldRequest": {
+        "type": "object",
+        "properties": {
+          "stay": {
+            "type": "object",
+            "properties": {
+              "checkIn": {
+                "type": "string",
+                "format": "date"
+              },
+              "checkOut": {
+                "type": "string",
+                "format": "date"
+              },
+              "adults": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 40
+              },
+              "children": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 40
+              },
+              "rooms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20
+              },
+              "roomType": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 80,
+                "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+              },
+              "ratePlan": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            },
+            "required": [
+              "checkIn",
+              "checkOut",
+              "adults",
+              "children",
+              "rooms",
+              "roomType",
+              "ratePlan"
+            ]
+          },
+          "experiences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slotId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "guests": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 40
+                }
+              },
+              "required": [
+                "slotId",
+                "guests"
+              ]
+            },
+            "maxItems": 6,
+            "default": []
+          },
+          "promo": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne"
+            ],
+            "default": "en"
+          }
+        }
+      },
+      "PaymentRedirect": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "redirect"
+                ]
+              },
+              "url": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "url"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "form"
+                ]
+              },
+              "action": {
+                "type": "string"
+              },
+              "fields": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "action",
+              "fields"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "confirmed"
+                ]
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        ]
+      },
+      "CheckoutRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 100
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "KHALTI",
+              "ESEWA",
+              "CARD"
+            ]
+          },
+          "guest": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 120
+              },
+              "email": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string",
+                "pattern": "^\\+?[0-9 ()-]{7,20}$"
+              },
+              "country": {
+                "type": "string",
+                "maxLength": 60
+              }
+            },
+            "required": [
+              "name",
+              "email",
+              "phone"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "marketingOptIn": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "token",
+          "provider",
+          "guest"
+        ]
+      },
+      "BookingTokenRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
         ]
       }
     },
@@ -8990,6 +9805,849 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/v1/availability": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Free rooms per room type for the dates, with every rate plan priced (VAT + service charge included). Never cached.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "checkIn",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": true,
+            "name": "checkOut",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 40,
+              "default": 2
+            },
+            "required": false,
+            "name": "adults",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 40,
+              "default": 0
+            },
+            "required": false,
+            "name": "children",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 1
+            },
+            "required": false,
+            "name": "rooms",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "required": false,
+            "name": "promo",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ne"
+              ],
+              "default": "en"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/experiences/{slug}/slots": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Bookable sessions of an experience with places left (from 2 hours ahead).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            },
+            "required": true,
+            "name": "slug",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "required": false,
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 60,
+              "default": 14
+            },
+            "required": false,
+            "name": "days",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ExperienceSlot"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/providers": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Payment methods guests can choose (only gateways with keys configured).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentProviders"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/promo/validate": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Check a promo code before booking.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PromoValidateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PromoValidateResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/hold": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Hold rooms and/or experience places for a few minutes (Idempotency-Key header required: retries return the same booking). 409 ROOM_UNAVAILABLE / SLOT_FULL when sold out.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HoldRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{ref}": {
+      "get": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "A booking, for the guest holding its link token.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^YLM-[2-9A-HJ-NP-Z]{5}$"
+            },
+            "required": true,
+            "name": "ref",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 10,
+              "maxLength": 100
+            },
+            "required": true,
+            "name": "token",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "ne"
+              ],
+              "default": "en"
+            },
+            "required": false,
+            "name": "locale",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{ref}/checkout": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Guest details + payment method → where to send the browser (redirect or form POST). Idempotency-Key header required (double clicks return the same payment page).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^YLM-[2-9A-HJ-NP-Z]{5}$"
+            },
+            "required": true,
+            "name": "ref",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentRedirect"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{ref}/recheck": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Ask the gateway again about a pending payment (confirmation page polling).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^YLM-[2-9A-HJ-NP-Z]{5}$"
+            },
+            "required": true,
+            "name": "ref",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/bookings/{ref}/cancel": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "summary": "Cancel per the rate plan policy (full refund before the deadline, none after). Also releases an unpaid hold.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^YLM-[2-9A-HJ-NP-Z]{5}$"
+            },
+            "required": true,
+            "name": "ref",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingTokenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/khalti/return": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation.",
+        "responses": {
+          "303": {
+            "description": "Redirect to the booking confirmation page"
+          }
+        }
+      }
+    },
+    "/v1/payments/esewa/return": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation.",
+        "responses": {
+          "303": {
+            "description": "Redirect to the booking confirmation page"
+          }
+        }
+      }
+    },
+    "/v1/payments/esewa/failed/{paymentId}": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect to the booking confirmation page"
+          }
+        }
+      }
+    },
+    "/v1/payments/card/return/{paymentId}": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "summary": "Gateway return URL: verifies the payment with the gateway, then redirects to /book/confirmation.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "paymentId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Redirect to the booking confirmation page"
           }
         }
       }

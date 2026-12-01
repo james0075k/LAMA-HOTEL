@@ -14,6 +14,7 @@ import { errorHandler, notFound } from "./middleware/error-handler";
 import { genRequestId } from "./middleware/request-id";
 import { auditRoutes } from "./modules/audit/routes";
 import { authRoutes } from "./modules/auth/routes";
+import { bookingsRoutes } from "./modules/bookings/routes";
 import { contentRoutes } from "./modules/content/routes";
 import { diningRoutes } from "./modules/dining/routes";
 import { eventsRoutes } from "./modules/events/routes";
@@ -44,6 +45,7 @@ export const modules = [
   diningRoutes,
   newsletterRoutes,
   mediaRoutes,
+  bookingsRoutes,
 ] as const;
 
 /** Builds the Express app. Dependencies are injected so tests use memory cache/queues and a test DB. */
