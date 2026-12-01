@@ -1,77 +1,50 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { MenuIcon } from "@/components/icons/animated";
-import { buttonVariants } from "@/components/ui/button";
-import { Sheet, SheetClose } from "@/components/ui/sheet";
-import { Link, usePathname } from "@/i18n/navigation";
+import dynamic from "next/dynamic";
+import { useRef, useState } from "react";
+import { MenuIcon } from "@/components/icons/animated/css-icons";
 import { cn } from "@/lib/utils";
-import { LanguageSwitch } from "./language-switch";
-import { primaryNav, secondaryNav } from "./nav-items";
 
-/** Full-height menu sheet for < 1024px. Lenis stops while open (Sheet). Closes on navigation. */
+const loadSheet = () => import("./mobile-nav-sheet");
+const MobileNavSheet = dynamic(loadSheet, { ssr: false });
+
+/**
+ * Menu button for < 1024px. The button is server-rendered; the sheet (Radix Dialog) downloads on the first sign of
+ * intent (hover, focus, touch) so it is ready by the time the click lands, and is never in the first-load bundle.
+ */
 export function MobileNav({ onPhoto }: { onPhoto: boolean }) {
   const t = useTranslations("nav");
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [wanted, setWanted] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const warm = () => {
+    void loadSheet();
+  };
 
   return (
-    <Sheet
-      side="end"
-      title={t("menu")}
-      hideTitle
-      open={open}
-      onOpenChange={setOpen}
-      trigger={
-        <button
-          type="button"
-          aria-label={t("openMenu")}
-          className={cn(
-            "inline-flex size-11 items-center justify-center rounded-full lg:hidden",
-            onPhoto ? "text-on-photo hover:bg-white/10" : "text-tea-shade hover:bg-wash",
-          )}
-        >
-          <MenuIcon active={open} size={24} />
-        </button>
-      }
-    >
-      <nav aria-label={t("primary")} className="flex h-full flex-col">
-        <ul className="flex flex-col">
-          {primaryNav.map((item) => (
-            <li key={item.key}>
-              <SheetClose asChild>
-                <Link
-                  href={item.href}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  className="font-display text-h3 text-tea-shade aria-[current=page]:text-terrace flex min-h-14 items-center"
-                >
-                  {t(item.key)}
-                </Link>
-              </SheetClose>
-            </li>
-          ))}
-        </ul>
-        <ul className="border-hairline mt-6 grid grid-cols-2 gap-x-4 border-t pt-6">
-          {secondaryNav.map((item) => (
-            <li key={item.key}>
-              <SheetClose asChild>
-                <Link href={item.href} className="text-cloud-slate hover:text-tea-shade flex min-h-11 items-center">
-                  {t(item.key)}
-                </Link>
-              </SheetClose>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-auto flex items-center justify-between gap-4 pt-8">
-          <LanguageSwitch className="text-tea-shade -ms-3" />
-          <SheetClose asChild>
-            <Link href="/book" className={buttonVariants({ variant: "primary" })}>
-              {t("checkRates")}
-            </Link>
-          </SheetClose>
-        </div>
-      </nav>
-    </Sheet>
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-label={t("openMenu")}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPointerEnter={warm}
+        onPointerDown={warm}
+        onFocus={warm}
+        onClick={() => {
+          setWanted(true);
+          setOpen(true);
+        }}
+        className={cn(
+          "inline-flex size-11 items-center justify-center rounded-full lg:hidden",
+          onPhoto ? "text-on-photo hover:bg-white/10" : "text-tea-shade hover:bg-wash",
+        )}
+      >
+        <MenuIcon active={open} size={24} />
+      </button>
+      {wanted && <MobileNavSheet open={open} onOpenChange={setOpen} returnFocusRef={buttonRef} />}
+    </>
   );
 }

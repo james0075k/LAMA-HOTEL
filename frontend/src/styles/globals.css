@@ -151,6 +151,25 @@ html.lenis body {
     filter: none;
   }
 }
+/* Route change crossfade (PageTransition). No fill-mode: the wrapper keeps no filter/transform afterwards, so it
+   never becomes a containing block for position:fixed content inside pages. */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+/* Home hero intro (CSS so it plays with the first paint; transforms only → no CLS). */
+@keyframes fog-part {
+  from {
+    transform: translateX(-8%);
+  }
+}
+@keyframes settle-up {
+  from {
+    transform: translateY(12px);
+  }
+}
 @keyframes mist-out {
   from {
     opacity: 1;

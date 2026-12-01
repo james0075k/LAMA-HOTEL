@@ -13,19 +13,18 @@ import { cn } from "@/lib/utils";
 
 /**
  * The signature moment (DESIGN_SYSTEM §1): photo (video slot ready for real footage), drifting fog,
- * GSAP intro (fog parts → headline rises out of the blur → glass booking bar settles last) and a scroll scrub
- * (photo eases to 1.08, fog thickens). Everything is visible without JS and with reduced motion.
+ * CSS intro (fog parts → glass booking bar settles last) and, from 768px, a GSAP scroll scrub (photo eases to 1.08,
+ * fog thickens). Everything is visible without JS and with reduced motion.
  */
-function heroScene({ gsap, root, mm }: GsapSceneContext) {
-  const q = gsap.utils.selector(root);
-  // GSAP arrives after first paint, so nothing that is already visible may disappear: the headline (LCP element)
-  // never animates; the fog parts and the booking bar settles a few pixels — content stays readable throughout.
-  const intro = gsap.timeline({ defaults: { ease: "expo.out" } });
-  intro
-    .from(q("[data-fog]"), { xPercent: -8, duration: 1.6, stagger: 0.15 })
-    .from(q("[data-hero-bar]"), { y: 12, duration: 0.9 }, 0.3);
+const HERO_SCRUB_MEDIA = "(min-width: 768px)";
 
-  mm.add("(min-width: 768px)", () => {
+function heroScene({ gsap, root, mm }: GsapSceneContext) {
+  // Desktop/tablet scroll scrub only (GsapSection media query): phones never download GSAP. The intro (fog parts,
+  // booking bar settles) is CSS so it plays with the first paint instead of whenever GSAP arrives. The headline (LCP
+  // element) never animates.
+  const q = gsap.utils.selector(root);
+  // Same query as the section's `media`, so the scrub also reverts if the window narrows after loading.
+  mm.add(HERO_SCRUB_MEDIA, () => {
     gsap.to(q("[data-hero-media]"), {
       scale: 1.08,
       ease: "none",
@@ -45,7 +44,7 @@ export function HomeHero({ title, lead, image }: { title: string; lead: string; 
   const [fogPaused, setFogPaused] = useState(false);
 
   return (
-    <GsapSection scene={heroScene} className="-mt-(--header-h)" aria-labelledby="home-title">
+    <GsapSection scene={heroScene} media={HERO_SCRUB_MEDIA} className="-mt-(--header-h)" aria-labelledby="home-title">
       <div className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
         <div data-hero-media className="absolute inset-0 -z-20 will-change-transform">
           <Image
@@ -60,10 +59,16 @@ export function HomeHero({ title, lead, image }: { title: string; lead: string; 
         </div>
         <div className={cn("absolute inset-0 -z-10", fogPaused && "[&_*]:[animation-play-state:paused]")}>
           <Drift seconds={48} className="absolute -inset-x-1/4 top-1/4 h-1/2">
-            <div data-fog className="from-mist/45 size-full bg-radial to-transparent to-70% blur-2xl" />
+            <div
+              data-fog
+              className="from-mist/45 size-full animate-[fog-part_1.6s_var(--ease-mist)] bg-radial to-transparent to-70% blur-2xl"
+            />
           </Drift>
           <Drift seconds={64} reverse className="absolute -inset-x-1/4 top-0 h-1/3">
-            <div data-fog className="from-mist/30 size-full bg-radial to-transparent to-70% blur-3xl" />
+            <div
+              data-fog
+              className="from-mist/30 size-full animate-[fog-part_1.6s_var(--ease-mist)_150ms_backwards] bg-radial to-transparent to-70% blur-3xl"
+            />
           </Drift>
         </div>
         <div aria-hidden className="from-ink/75 via-ink/20 absolute inset-0 -z-10 bg-linear-to-t to-transparent" />
@@ -83,7 +88,7 @@ export function HomeHero({ title, lead, image }: { title: string; lead: string; 
             </h1>
             <p className="text-lead measure">{lead}</p>
           </div>
-          <div data-hero-bar>
+          <div data-hero-bar className="animate-[settle-up_900ms_var(--ease-mist)_300ms_backwards]">
             <BookingBar onPhoto />
           </div>
         </div>

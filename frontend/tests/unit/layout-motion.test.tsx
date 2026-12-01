@@ -1,17 +1,16 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LazyMotion, domAnimation } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/layout/header";
 import { StickyBookBar } from "@/components/layout/sticky-book-bar";
-import { attachGsapTicker, attachLenis, tickerState } from "@/components/motion/lenis-ticker";
+import { attachGsapTicker, attachLenis, getLenis, subscribeLenis, tickerState } from "@/components/motion/lenis-ticker";
 import { MistReveal, NumberRoll } from "@/components/motion/primitives";
 import { ReducedMotionOverride, usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { pathname } from "./navigation-mock";
 import { renderIntl } from "./test-utils";
 
 vi.mock("@/i18n/navigation", async () => (await import("./navigation-mock")).navigationMock);
-vi.mock("lenis/react", () => ({ useLenis: () => undefined }));
 
 function setScroll(y: number) {
   Object.defineProperty(window, "scrollY", { value: y, configurable: true });
@@ -61,34 +60,48 @@ describe("Header", () => {
 
   it("opens the mobile menu sheet with every primary link", async () => {
     renderIntl(<Header />);
-    await userEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    const dialog = screen.getByRole("dialog", { name: "Menu" });
+    const button = screen.getByRole("button", { name: "Open menu" });
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(button);
+    // The sheet is loaded on demand (not in the first-load bundle).
+    const dialog = await screen.findByRole("dialog", { name: "Menu" });
     expect(dialog).toHaveTextContent("Magic of Ilam");
     expect(dialog).toHaveTextContent("FAQ");
+    expect(button).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("returns focus to the menu button when the sheet closes", async () => {
+    renderIntl(<Header />);
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await userEvent.click(button);
+    await screen.findByRole("dialog", { name: "Menu" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+    expect(button).toHaveFocus();
   });
 });
 
 describe("StickyBookBar", () => {
   it("appears after the first screen and never inside the booking flow", () => {
     pathname.current = "/rooms";
-    const { unmount } = renderIntl(
-      <LazyMotion features={domAnimation}>
-        <StickyBookBar />
-      </LazyMotion>,
-    );
-    expect(screen.queryByText("Plan your stay in Ilam")).not.toBeInTheDocument();
+    const { container, unmount } = renderIntl(<StickyBookBar />);
+    const bar = container.firstElementChild;
+    // Off-screen until the first screen is scrolled past: not focusable, not announced.
+    expect(bar).toHaveAttribute("data-state", "hidden");
+    expect(bar).toHaveAttribute("inert");
+    expect(bar).toHaveAttribute("aria-hidden", "true");
     act(() => {
       setScroll(800);
     });
-    expect(screen.getByText("Plan your stay in Ilam")).toBeInTheDocument();
+    expect(bar).toHaveAttribute("data-state", "shown");
+    expect(bar).not.toHaveAttribute("inert");
+    expect(screen.getByRole("link", { name: "Check rates" })).toHaveAttribute("href", "/book");
     unmount();
 
     pathname.current = "/book";
-    renderIntl(
-      <LazyMotion features={domAnimation}>
-        <StickyBookBar />
-      </LazyMotion>,
-    );
+    renderIntl(<StickyBookBar />);
     act(() => {
       setScroll(800);
     });
@@ -161,5 +174,28 @@ describe("lenis ticker: exactly one animation loop", () => {
 
     detachLenis();
     expect(tickerState().raf).toBe(false);
+  });
+
+  it("wires a GSAP scene's scroll listener to Lenis even when Lenis loads after the scene (deferred Lenis)", () => {
+    const ticker = { add: vi.fn(), remove: vi.fn(), lagSmoothing: vi.fn() };
+    const onScroll = vi.fn();
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 7);
+    const detachScene = attachGsapTicker(ticker, onScroll);
+    expect(getLenis()).toBeUndefined();
+
+    const lenis = { raf: vi.fn(), on: vi.fn(), off: vi.fn() };
+    const changed = vi.fn();
+    const unsubscribe = subscribeLenis(changed);
+    const detachLenis = attachLenis(lenis as never);
+    expect(lenis.on).toHaveBeenCalledWith("scroll", onScroll);
+    expect(getLenis()).toBe(lenis);
+    expect(changed).toHaveBeenCalledTimes(1);
+
+    detachScene();
+    expect(lenis.off).toHaveBeenCalledWith("scroll", onScroll);
+    detachLenis();
+    expect(getLenis()).toBeUndefined();
+    expect(changed).toHaveBeenCalledTimes(2);
+    unsubscribe();
   });
 });

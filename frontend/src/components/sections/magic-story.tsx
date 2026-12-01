@@ -17,8 +17,10 @@ export interface MagicStep {
  * "The Magic of Ilam" — pinned 3-step story on desktop: the photo crossfades as each step scrolls past.
  * Phones and reduced motion get the same content stacked in reading order (no pinning).
  */
+const STORY_MEDIA = "(min-width: 1024px)";
+
 function storyScene({ gsap, root, mm }: GsapSceneContext) {
-  mm.add("(min-width: 1024px)", () => {
+  mm.add(STORY_MEDIA, () => {
     const q = gsap.utils.selector(root);
     const photos = q("[data-step-photo]");
     const steps = q("[data-step]");
@@ -62,7 +64,12 @@ export function MagicStory({
   cta?: { href: string; label: string };
 }) {
   return (
-    <GsapSection scene={storyScene} className="bg-tea-shade text-mist" aria-labelledby="magic-title">
+    <GsapSection
+      scene={storyScene}
+      media={STORY_MEDIA}
+      className="bg-tea-shade text-mist"
+      aria-labelledby="magic-title"
+    >
       <div data-pin className="container-site section-y grid gap-10 lg:min-h-svh lg:grid-cols-2 lg:items-center">
         <div className="rounded-glass relative aspect-[4/5] overflow-hidden lg:order-2">
           {steps.map((s, i) => (

@@ -6,73 +6,14 @@
  * `active` comes from the parent (useHoverActive). Reduced motion → static Lucide geometry.
  */
 import { m, type Variants } from "motion/react";
-import type { ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { duration, ease } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { Svg, type AnimatedIconProps } from "./svg";
 
-interface AnimatedIconProps {
-  active?: boolean;
-  size?: 16 | 20 | 24 | 32;
-  className?: string;
-}
-
-function Svg({ size = 20, className, children }: { size?: number; className?: string; children: ReactNode }) {
-  return (
-    <svg
-      aria-hidden
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={cn("shrink-0 overflow-visible", className)}
-    >
-      {children}
-    </svg>
-  );
-}
+// CSS-only icons (used by the site header — must not pull Motion into the first-load bundle).
+export { ArrowRightIcon, MenuIcon } from "./css-icons";
 
 const t = { duration: duration.menu, ease: ease.steep };
-
-/** Primary CTAs: the arrow nudges forward. */
-export function ArrowRightIcon({ active = false, size, className }: AnimatedIconProps) {
-  const reduce = usePrefersReducedMotion();
-  return (
-    <Svg size={size} className={className}>
-      <m.g animate={{ x: active && !reduce ? 3 : 0 }} transition={t}>
-        <path d="M5 12h14" />
-        <path d="m12 5 7 7-7 7" />
-      </m.g>
-    </Svg>
-  );
-}
-
-/** Mobile menu: three lines settle into an X when open. */
-export function MenuIcon({ active = false, size, className }: AnimatedIconProps) {
-  const reduce = usePrefersReducedMotion();
-  const tr = reduce ? { duration: 0 } : t;
-  return (
-    <Svg size={size} className={className}>
-      <m.path
-        d="M4 6h16"
-        animate={active ? { rotate: 45, y: 6 } : { rotate: 0, y: 0 }}
-        style={{ originX: "50%", originY: "50%" }}
-        transition={tr}
-      />
-      <m.path d="M4 12h16" animate={{ opacity: active ? 0 : 1 }} transition={tr} />
-      <m.path
-        d="M4 18h16"
-        animate={active ? { rotate: -45, y: -6 } : { rotate: 0, y: 0 }}
-        style={{ originX: "50%", originY: "50%" }}
-        transition={tr}
-      />
-    </Svg>
-  );
-}
 
 /** Copy/share buttons: copy glyph turns into a check once `active` (copied). */
 export function CopyCheckIcon({ active = false, size, className }: AnimatedIconProps) {

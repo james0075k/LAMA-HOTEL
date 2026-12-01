@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ArrowRightIcon } from "@/components/icons/animated";
+import { ArrowRightIcon } from "@/components/icons/animated/css-icons";
 import { buttonVariants } from "@/components/ui/button";
 import { useHoverActive } from "@/hooks/use-hover-active";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";

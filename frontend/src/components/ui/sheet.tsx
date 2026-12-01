@@ -3,7 +3,7 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type RefObject } from "react";
 import { useLenisLock } from "@/hooks/use-lenis-lock";
 import { cn } from "@/lib/utils";
 import { overlayClasses } from "./dialog";
@@ -26,6 +26,8 @@ interface SheetProps {
   children: ReactNode;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Without a `trigger` (controlled, opened by an outside button): where focus returns on close. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -39,6 +41,7 @@ export function Sheet({
   children,
   open,
   onOpenChange,
+  returnFocusRef,
   className,
 }: SheetProps) {
   const t = useTranslations("ui");
@@ -55,6 +58,14 @@ export function Sheet({
         <DialogPrimitive.Content
           className={cn("bg-mist shadow-float fixed z-50 flex flex-col overflow-y-auto p-6", sides[side], className)}
           data-lenis-prevent
+          {...(returnFocusRef
+            ? {
+                onCloseAutoFocus: (e: Event) => {
+                  e.preventDefault();
+                  returnFocusRef.current?.focus();
+                },
+              }
+            : {})}
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className="flex items-start justify-between gap-4">

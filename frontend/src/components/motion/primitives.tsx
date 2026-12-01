@@ -1,7 +1,9 @@
 "use client";
 
+// PageTransition lives in ./page-transition (CSS only) so the site template does not pull Motion into every page.
+
 import { animate, m, useInView, useMotionValue, useTransform } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
 import { duration, ease, mistIn } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -105,32 +107,5 @@ export function NumberRoll({
       <m.span aria-hidden>{text}</m.span>
       <span className="sr-only">{format(value)}</span>
     </span>
-  );
-}
-
-/** Set after the first page mounts; later template re-mounts are client-side navigations. */
-let hasNavigated = false;
-
-/**
- * PageTransition — 200 ms mist crossfade on route change (used from app/[locale]/(site)/template.tsx,
- * which re-mounts per navigation). Enter-only: the App Router has no stable exit hook.
- */
-export function PageTransition({ children }: { children: ReactNode }) {
-  const reduce = usePrefersReducedMotion();
-  // First load: server HTML must be visible as-is (no JS needed, LCP not gated on hydration) → no enter animation.
-  // Later mounts are client navigations → mist crossfade. Server and hydration both see `false`, so no mismatch.
-  const [animateIn] = useState(() => hasNavigated);
-  useEffect(() => {
-    hasNavigated = true;
-  }, []);
-  // Always the same wrapper: switching to a fragment after hydration would remount the entire page.
-  return (
-    <m.div
-      initial={reduce || !animateIn ? false : { opacity: 0, filter: "blur(4px)" }}
-      animate={{ opacity: 1, filter: "blur(0px)" }}
-      transition={reduce ? { duration: 0 } : { duration: 0.2, ease: ease.mist }}
-    >
-      {children}
-    </m.div>
   );
 }

@@ -1,48 +1,48 @@
 "use client";
 
-import { ReactLenis, useLenis } from "lenis/react";
-import { LazyMotion, MotionConfig, domAnimation } from "motion/react";
-import { useEffect, useMemo, type ReactNode } from "react";
-import { Toaster } from "@/components/ui/toast";
-import { usePrefersReducedMotion } from "@/hooks/use-prefers-reduced-motion";
+import { LazyMotion, MotionConfig } from "motion/react";
+import dynamic from "next/dynamic";
+import { useEffect, useState, type ReactNode } from "react";
 import { spring } from "@/lib/motion";
-import { attachLenis } from "./lenis-ticker";
+import { afterIdleOrInteraction } from "@/lib/when-idle";
+import { DeferredLenis } from "./deferred-lenis";
 
-/** Hands the Lenis instance to the single animation loop once ReactLenis has created it. */
-function LenisLoop() {
-  const lenis = useLenis();
-  useEffect(() => (lenis ? attachLenis(lenis) : undefined), [lenis]);
-  return null;
+// Toasts are only ever shown after an interaction → Sonner is not in the first-load bundle.
+const Toaster = dynamic(() => import("@/components/ui/toast").then((m) => m.Toaster), { ssr: false });
+
+/** Motion's animation engine (domAnimation, ~22 KB gz): after idle or the first interaction, never during load. */
+const loadFeatures = () =>
+  new Promise<void>((resolve) => {
+    afterIdleOrInteraction(resolve);
+  }).then(() => import("./motion-features").then((m) => m.default));
+
+/** Mounts the toaster after idle or on the first interaction, so it is in place before any toast can fire. */
+function LazyToaster() {
+  const [ready, setReady] = useState(false);
+  useEffect(
+    () =>
+      afterIdleOrInteraction(() => {
+        setReady(true);
+      }),
+    [],
+  );
+  return ready ? <Toaster /> : null;
 }
 
 /**
- * Public-site providers: Motion (LazyMotion strict → use `m.*` only), reduced-motion aware config,
- * Lenis smooth scroll, toasts.
+ * Public-site providers: Motion (LazyMotion strict → use `m.*` only; `m` elements render their initial state until
+ * the engine arrives), reduced-motion aware config, Lenis smooth scroll (after idle, never with reduced motion),
+ * toasts (lazy).
  *
- * Lenis stays mounted in both modes; with reduced motion it is configured as plain native scrolling.
+ * Performance (Phase 7): nothing here is on the critical path to first paint — see docs/SEO_GEO_AEO.md "Performance".
  */
 export function SiteProviders({ children }: { children: ReactNode }) {
-  const reduce = usePrefersReducedMotion();
-  const options = useMemo(
-    () =>
-      reduce
-        ? { autoRaf: false, smoothWheel: false, syncTouch: false, lerp: 1 }
-        : { autoRaf: false, smoothWheel: true, lerp: 0.1 },
-    [reduce],
-  );
-
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
-      <LazyMotion features={domAnimation} strict>
-        {/*
-          Root Lenis is a childless sibling, NOT a wrapper: it sets its context state in an effect on mount, and a
-          context change above a still-streaming Suspense boundary (loading.tsx) makes React throw away the server
-          HTML and client-render the whole page. useLenis() reads the root store, so consumers still work.
-        */}
-        <ReactLenis root options={options} />
-        <LenisLoop />
+      <LazyMotion features={loadFeatures} strict>
+        <DeferredLenis />
         {children}
-        <Toaster />
+        <LazyToaster />
       </LazyMotion>
     </MotionConfig>
   );
