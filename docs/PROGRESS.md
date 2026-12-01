@@ -1,12 +1,51 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 3 — Backend foundation (code done) · Phases 1–2 merge waits for server setup
+## Current phase: 4 — Public website pages (code done) · Phases 1–4 merge waits for server setup
 **Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts): run Phase 1 step 5–6, merge
-Phases 1→2→3 into develop, `/phase-review`. Code-wise, Phase 4 (public pages) can start on the typed API client.
+Phases 1→2→3→4 into develop, run Lighthouse CI on staging, `/phase-review`. Code-wise, Phase 5 (booking engine) can start.
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
 (rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
 Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-12-01 — Phase 4: public website pages (branch feature/phase-4-public-site)
+- Done:
+  - All ARCHITECTURE §2 public pages, EN + NE, on the typed API client with ISR (5 min + tag revalidation; tags match the
+    backend's cache-bust tags). API down → calm fallback with WhatsApp, never a crash. `release.sh` refreshes every ISR tag
+    after a successful deploy.
+  - Home: hero with GSAP fog + glass booking bar (headline never animated: it is the LCP), collections slider, pinned
+    Magic of Ilam story (≥ 1024px), things to do, dining, reviews, FAQ, journal teaser, newsletter (double opt-in).
+  - Rooms list + comparison table, room detail with Motion `layoutId` gallery, tea lounge, dining (table request form checked
+    against meal hours by the API), private dining & events (enquiry form), experiences list + detail, Magic of Ilam, FAQ,
+    about, contact (map, WhatsApp, Viber, call, email), getting here, journal list + article, privacy / terms / cancellation,
+    newsletter confirm, 404 + error page. book / my-booking / offers / gift vouchers stay noindex placeholders for Phase 5.
+  - Every page: answer-first intro, `pageMetadata` (canonical + en/ne alternates; NE noindex until reviewed —
+    `NEXT_PUBLIC_NE_INDEXABLE`), JSON-LD helpers that skip [[TODO]] facts and never invent ratings, `error.tsx`, and
+    `loading.tsx` on list/content pages (not above `[slug]` pages: that turned `notFound()` into a soft 404 with status 200).
+  - Messages: 467 keys EN = NE (unit-tested parity, no "testing"/"fax"); Nepali drafts flagged `_review`.
+  - Backend: `FORM_RATE_LIMIT_PER_HOUR` (default 10, unchanged behaviour) so E2E can raise it; post `cover` is now
+    correctly nullable in OpenAPI; seed signature lines have Nepali values.
+- Bugs found and fixed:
+  - Whole page invisible until JS: the page-transition wrapper rendered `opacity:0` in server HTML → now only animates on
+    client navigations (home LCP 5.1 s → 1.1 s in Lighthouse; works without JS again).
+  - Pages under `loading.tsx` were client-rendered instead of hydrated (duplicate form for a moment → flaky E2E): ReactLenis
+    set context above the streaming boundary → it is now a childless sibling (root store).
+  - Every page downloaded the home page's JS (forms, Zod, GSAP): `CurrencyProvider` shared a file with page components, so
+    Next listed the home chunk set for the layout → own module. /faq JS ≈ 282 → 227 KB gz.
+  - Calendar (react-day-picker + BS converter) now loads on first open; client forms use `zod/mini`; only the 11 message
+    namespaces client components use are sent to the browser (guard test).
+  - Hydration mismatch on NE pages from `Intl` ne-NP differences (Node vs Chrome) → deterministic NPR formatting (lakh
+    grouping, Devanagari digits). DYNAMIC_SERVER_USAGE on NE pages (missing `setRequestLocale`). 1px overflow at 360px.
+    Magic story contrast. axe scrollable-region on mobile tables (`ScrollRegion`). Functions passed to client components.
+- Tests: frontend 90 unit · Playwright 100/100 (desktop + Pixel 7: every page EN + NE, one h1, no console errors, axe 0
+  serious/critical, 404s, forms against the seeded API) · backend 120 passed + 2 Redis (CI) · both `pnpm check` green.
+- Lighthouse (local, mobile simulation, production build; this laptop is noisy ±15): perf 87–100 on home, rooms, room,
+  dining, FAQ, contact, /ne; /experiences 87–88 and /ne/experiences 79 still under 90. A11y 98–100, best practices 96–100,
+  CLS ≤ 0.09. SEO 58–61 locally only because non-production is deliberately noindex. **Exit item "Lighthouse ≥ 90" is not
+  proven yet** → re-measure with `pnpm lhci` on staging (stable machine); Phase 7 targets ≥ 95.
+- Not done (blocked): merge to develop + staging / Vercel preview check (domain, VPS, Vercel answers pending).
+- Next: Phase 5 — booking engine + payments.
 
 ---
 ### 2026-11-30 — Phase 3: backend foundation (branch feature/phase-3-backend)

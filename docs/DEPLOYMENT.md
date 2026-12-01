@@ -83,11 +83,15 @@ Lower TTL to 300 a day before go-live.
    extract to `releases/<sha>` → link `shared/*.env` → `pnpm install --prod --frozen-lockfile` + `prisma generate` (backend) →
    `prisma migrate deploy` → atomically switch `current` symlink → `pm2 startOrReload` (zero-downtime cluster reload) →
    smoke test (`/v1/healthz` must report the **new SHA**, homepage 200, `/v1/readyz` 200) → on failure switch back to the previous
-   release and reload → keep the last 5 releases.
+   release and reload → keep the last 5 releases → after a successful smoke test, POST every ISR tag to the new frontend's
+   `/api/revalidate` (secret from `shared/frontend.env`) so cached pages pick up content that changed meanwhile.
 3. Production job uses the GitHub `production` environment with **required reviewer** (you approve the deploy).
 
 GitHub secrets: `VPS_HOST`, `VPS_USER` (deploy), `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS`, plus build-time vars per environment
 (`NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_GA_ID`, `NEXT_PUBLIC_CLOUDINARY_CLOUD`, `SENTRY_AUTH_TOKEN`…).
+
+Phase 4 env additions: backend `FORM_RATE_LIMIT_PER_HOUR` (public form posts per IP per hour, default 10 — raise only in
+CI/E2E); frontend `NEXT_PUBLIC_NE_INDEXABLE` (default unset → Nepali pages noindex until a native speaker has reviewed them).
 
 Migrations must be backwards-compatible (expand → migrate → contract) so a code rollback never breaks on the new schema.
 
