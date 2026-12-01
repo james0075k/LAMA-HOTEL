@@ -1,4 +1,5 @@
 import type { ExperienceCategory, PrismaClient } from "../generated/prisma/client";
+import { FAQS, POSTS } from "./editorial";
 import type { PasswordHasher } from "../lib/password";
 
 /*
@@ -147,17 +148,6 @@ const experiences: {
   },
 ];
 
-const faqs = [
-  { q: L("What makes Yolmo Hotel unique?", "योल्मो होटललाई के कुराले विशेष बनाउँछ?"), category: "stay" },
-  {
-    q: L("What are the best experiences at Yolmo Hotel?", "योल्मो होटलमा सबैभन्दा राम्रा अनुभवहरू के हुन्?"),
-    category: "experiences",
-  },
-  { q: L("What time are check-in and check-out?"), category: "stay" },
-  { q: L("How do I get to Ilam?"), category: "getting-here" },
-  { q: L("Do you serve vegetarian food?"), category: "dining" },
-];
-
 /** Approved signature lines (yolmo-content-voice). */
 const content = [
   {
@@ -251,10 +241,44 @@ export async function seed(prisma: PrismaClient, hasher: PasswordHasher, opts: S
     });
   }
 
-  const existingFaqs = await prisma.faq.count();
-  if (existingFaqs === 0) {
+  // FAQs: add the ones that don't exist yet (by English question) — never touch questions staff have edited.
+  const existing = await prisma.faq.findMany({ select: { id: true, question: true, answer: true } });
+  const have = new Set(existing.map((f) => (f.question as { en?: string }).en));
+  // A question whose answer is still the seeded placeholder gets the written answer — nobody has written one yet,
+  // so nothing staff typed is replaced.
+  for (const f of existing) {
+    const seeded = FAQS.find((s) => s.q.en === (f.question as { en?: string }).en);
+    const stillPlaceholder = JSON.stringify(f.answer).includes("[[TODO");
+    if (seeded && stillPlaceholder && !seeded.a.en.includes("[[TODO")) {
+      await prisma.faq.update({ where: { id: f.id }, data: { answer: seeded.a } });
+    }
+  }
+  const missingFaqs = FAQS.filter((f) => !have.has(f.q.en));
+  if (missingFaqs.length) {
     await prisma.faq.createMany({
-      data: faqs.map((f, i) => ({ question: f.q, answer: L(T("owner's answer")), category: f.category, sortOrder: i })),
+      data: missingFaqs.map((f) => ({
+        question: f.q,
+        answer: f.a,
+        category: f.category,
+        sortOrder: (FAQS.indexOf(f) + 1) * 10,
+      })),
+    });
+  }
+  const existingFaqs = existing.length;
+
+  // Cornerstone guides as DRAFTS: the owner reviews and publishes them (never overwritten once they exist).
+  for (const post of POSTS) {
+    await prisma.post.upsert({
+      where: { slug: post.slug },
+      create: {
+        slug: post.slug,
+        title: post.title,
+        excerpt: post.excerpt,
+        body: post.body,
+        authorName: "Yolmo Hotel",
+        publishedAt: null,
+      },
+      update: {},
     });
   }
 
@@ -288,7 +312,7 @@ export async function seed(prisma: PrismaClient, hasher: PasswordHasher, opts: S
     roomTypes: roomTypes.length,
     rooms,
     experiences: experiences.length,
-    faqs: Math.max(existingFaqs, faqs.length),
+    faqs: existingFaqs + missingFaqs.length,
     ownerCreated: !existingOwner,
   };
 }

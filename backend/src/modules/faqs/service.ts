@@ -29,12 +29,15 @@ export function faqsService(ctx: AppContext) {
   return {
     publicList: (locale: Locale, category?: string) =>
       ctx.cache.wrap(`faqs:${category ?? "all"}:${locale}`, PUBLIC_TTL, TAGS, async () => ({
-        data: (await faqsRepo.published(prisma, category)).map((f) => ({
-          id: f.id,
-          question: pick(f.question, locale),
-          answer: pick(f.answer, locale),
-          category: f.category,
-        })),
+        // Questions whose answer is still a placeholder ([[TODO]]) stay in admin only — guests see real answers.
+        data: (await faqsRepo.published(prisma, category))
+          .map((f) => ({
+            id: f.id,
+            question: pick(f.question, locale),
+            answer: pick(f.answer, locale),
+            category: f.category,
+          }))
+          .filter((f) => !f.answer.includes("[[TODO")),
       })),
     adminList: async () => ({ data: (await faqsRepo.all(prisma)).map(toAdmin) }),
 

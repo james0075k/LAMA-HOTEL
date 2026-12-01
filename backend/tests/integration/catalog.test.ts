@@ -321,7 +321,11 @@ describe("faqs, content, posts, reviews", () => {
     const q = await agent
       .post("/v1/admin/faqs")
       .set("x-csrf-token", csrf)
-      .send({ question: L("What makes Yolmo Hotel unique?"), answer: L("[[TODO]]"), category: "stay" });
+      .send({
+        question: L("What makes Yolmo Hotel unique?"),
+        answer: L("The tea gardens are the view."),
+        category: "stay",
+      });
     expect(q.status).toBe(201);
     await agent
       .post("/v1/admin/faqs")
