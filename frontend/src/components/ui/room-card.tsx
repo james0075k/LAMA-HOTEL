@@ -16,6 +16,8 @@ export interface RoomCardProps {
   amenities: { key: AmenityKey; label: string }[];
   fromPaisa: number;
   labels: { from: string; perNight: string; priceNote: string; view: string; checkRates: string };
+  /** Above-the-fold card: load its photo eagerly (it is usually the LCP element). */
+  priority?: boolean;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function RoomCard({
   amenities,
   fromPaisa,
   labels,
+  priority = false,
   className,
 }: RoomCardProps) {
   return (
@@ -36,7 +39,14 @@ export function RoomCard({
       className={cn("rounded-card border-hairline bg-surface flex h-full flex-col overflow-hidden border", className)}
     >
       <div className="relative aspect-[3/2]">
-        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          priority={priority}
+          sizes="(min-width: 1024px) 33vw, 100vw"
+          className="object-cover"
+        />
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6">
         <div>

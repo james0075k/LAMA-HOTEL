@@ -16,6 +16,8 @@ export interface ExperienceCardProps {
   capacity: string;
   pricePaisa: number;
   labels: { perPerson: string; book: string };
+  /** Above-the-fold card: load its photo eagerly (it is usually the LCP element). */
+  priority?: boolean;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function ExperienceCard({
   capacity,
   pricePaisa,
   labels,
+  priority = false,
   className,
 }: ExperienceCardProps) {
   return (
@@ -36,7 +39,14 @@ export function ExperienceCard({
       className={cn("rounded-card border-hairline bg-surface flex h-full flex-col overflow-hidden border", className)}
     >
       <div className="relative aspect-[4/3]">
-        <Image src={image.src} alt={image.alt} fill sizes="(min-width: 1024px) 33vw, 100vw" className="object-cover" />
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          priority={priority}
+          sizes="(min-width: 1024px) 33vw, 100vw"
+          className="object-cover"
+        />
         <p className="glass rounded-input on-photo absolute start-3 bottom-3 flex items-center gap-1.5 px-3 py-1.5 text-sm shadow-none [--glass-bg:var(--glass-tea-bg)] [--glass-border:var(--glass-tea-border)]">
           <Clock aria-hidden className="size-4" strokeWidth={1.5} />
           {schedule}
@@ -53,7 +63,7 @@ export function ExperienceCard({
           <Users aria-hidden className="text-terrace size-4" strokeWidth={1.5} />
           {capacity}
         </p>
-        <div className="mt-auto flex items-end justify-between gap-4 pt-2">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-4 pt-2">
           <PriceTag amountPaisa={pricePaisa} unit={labels.perPerson} />
           <Link href={`/experiences/${slug}#book`} className={buttonVariants({ variant: "primary", size: "sm" })}>
             {labels.book}

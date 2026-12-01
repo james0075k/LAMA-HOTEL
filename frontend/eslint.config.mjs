@@ -24,7 +24,16 @@ export default tseslint.config(
   },
   ...compat.extends("next/core-web-vitals"),
   // jsx-a11y: Next registers the plugin; we turn on the full strict rule set.
-  { rules: jsxA11y.flatConfigs.strict.rules },
+  {
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // Focusable scroll regions are the WCAG-recommended fix for wide tables on phones (components/ui/scroll-region.tsx).
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { tags: [], roles: ["tabpanel", "region"], allowExpressionValues: true },
+      ],
+    },
+  },
   {
     files: ["**/*.{ts,tsx}"],
     extends: [...tseslint.configs.strictTypeChecked, ...tseslint.configs.stylisticTypeChecked],

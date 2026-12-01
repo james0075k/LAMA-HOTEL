@@ -25,7 +25,8 @@ test.describe("@smoke", () => {
   test("Nepali home page renders in Nepali", async ({ page }) => {
     await page.goto("/ne");
     await expect(page.locator("html")).toHaveAttribute("lang", "ne");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("योल्मो");
+    // Nepali copy (Devanagari) — the hero headline comes from content/messages, so check the script, not a word.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/[ऀ-ॿ]/);
   });
 
   test("robots header matches the environment", async ({ request }) => {

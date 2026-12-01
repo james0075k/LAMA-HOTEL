@@ -20,8 +20,14 @@ export const secondaryNav = [
 /**
  * Routes whose first section is a full-bleed photo/video: the header starts transparent over it.
  * Only list a route once its hero exists — white header text on a plain page fails contrast (axe caught this).
- * Phase 4: add "/" when the home hero ships.
  */
-export const overlayRoutes = new Set<string>(["/styleguide"]);
+export const overlayRoutes = new Set<string>([
+  "/",
+  "/tea-lounge",
+  "/dining",
+  "/private-dining-events",
+  "/magic-of-ilam",
+  "/styleguide",
+]);
 
 export type NavKey = (typeof primaryNav)[number]["key"] | (typeof secondaryNav)[number]["key"];

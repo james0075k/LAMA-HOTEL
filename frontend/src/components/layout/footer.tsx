@@ -1,12 +1,13 @@
 import { Mail, MapPin, Phone } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/lib/locale";
 import { primaryNav, secondaryNav } from "./nav-items";
 
 /** Footer on deep tea. Contact facts come from OPEN_QUESTIONS; until answered they show [[TODO]] markers. */
-export async function Footer() {
-  const t = await getTranslations("footer");
-  const nav = await getTranslations("nav");
+export async function Footer({ locale }: { locale: Locale }) {
+  const t = await getTranslations({ locale, namespace: "footer" });
+  const nav = await getTranslations({ locale, namespace: "nav" });
   const year = new Date().getFullYear();
   const link = "text-mist/80 hover:text-mist inline-flex min-h-10 items-center underline-offset-4 hover:underline";
 

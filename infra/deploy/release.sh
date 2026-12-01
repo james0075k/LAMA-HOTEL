@@ -32,6 +32,11 @@ echo "▶ Switching to $SHA and reloading"
 switch_to "$REL"; reload
 if smoke "$SHA"; then
   echo "✅ $ENV is running $SHA"
+  # Pages built in CI couldn't reach the API: refresh every ISR tag now that the new release is live.
+  REVALIDATE_SECRET=$(grep -E "^REVALIDATE_SECRET=" "$BASE/shared/frontend.env" | cut -d= -f2- || true)
+  if [ -n "$REVALIDATE_SECRET" ]; then
+    curl -fsS -X POST "http://127.0.0.1:$WEB/api/revalidate" -H "content-type: application/json" \n      -d "{\"secret\":\"$REVALIDATE_SECRET\",\"tags\":[\"rooms\",\"experiences\",\"faqs\",\"posts\",\"reviews\",\"settings\",\"content:home\",\"content:tea-lounge\",\"content:dining\",\"content:private-dining-events\",\"content:magic-of-ilam\",\"content:about\",\"content:getting-here\",\"content:legal-privacy\",\"content:legal-terms\",\"content:legal-cancellation\"]}" \n      -o /dev/null && echo "▶ ISR caches refreshed" || echo "⚠ ISR refresh failed (pages refresh within 5 minutes anyway)"
+  fi
   ls -1dt "$BASE"/releases/* | tail -n +6 | xargs -r rm -rf   # keep last 5
 else
   echo "❌ Smoke test failed — rolling back"

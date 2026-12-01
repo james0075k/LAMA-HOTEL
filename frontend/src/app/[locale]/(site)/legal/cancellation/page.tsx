@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { PagePlaceholder } from "@/components/layout/page-placeholder";
+import { LegalPage, legalMetadata } from "@/components/sections/legal-page";
+import { asLocale, type LocaleParams } from "@/lib/locale";
 
-// TODO(Phase 4): Cancellation policy. See docs/ARCHITECTURE.md §2.
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
-  const { locale } = await params;
+export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
+  return legalMetadata(asLocale((await params).locale), "cancellation");
+}
+
+export default async function Page({ params }: { params: LocaleParams }) {
+  const locale = asLocale((await params).locale);
   setRequestLocale(locale);
-  return <PagePlaceholder pageKey="cancellation" />;
+  return <LegalPage locale={locale} doc="cancellation" />;
 }

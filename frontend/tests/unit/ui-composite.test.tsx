@@ -123,7 +123,7 @@ describe("CollectionSlider", () => {
     renderIntl(
       <CollectionSlider
         label="Yolmo collections"
-        labels={{ previous: "Previous", next: "Next", slide: (n, t) => `${String(n)} of ${String(t)}` }}
+        labels={{ previous: "Previous", next: "Next", slide: "{n} of {total}" }}
         items={[
           { id: "1", title: "Rooms", image: { src: "/a.webp", alt: "Room" }, href: "/rooms" },
           { id: "2", title: "Tea lounge", image: { src: "/b.webp", alt: "Tea" }, href: "/tea-lounge" },

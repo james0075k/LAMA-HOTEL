@@ -18,6 +18,13 @@ describe("formatNPR", () => {
     expect(formatNPR(12_500_000, "ne")).toBe("रु १,२५,०००");
   });
 
+  it("groups crores and keeps paisa in Nepali, identically on server and browser (no Intl)", () => {
+    expect(formatNPR(1_234_567_850, "ne")).toBe("रु १,२३,४५,६७८.५०");
+    expect(formatNPR(50_000, "ne")).toBe("रु ५००");
+    expect(formatNPR(123_456_789_00)).toBe("NPR 123,456,789");
+    expect(formatNPR(-1_050)).toBe("NPR -10.50");
+  });
+
   it("refuses non-integer paisa (money is never a float)", () => {
     expect(() => formatNPR(12.5)).toThrow(RangeError);
   });

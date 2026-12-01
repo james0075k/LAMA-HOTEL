@@ -1,0 +1,55 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JSON-LD > Hotel: omits unknown facts, never invents a rating 1`] = `
+{
+  "@context": "https://schema.org",
+  "@id": "http://localhost:3000/#hotel",
+  "@type": "Hotel",
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "NP",
+    "addressLocality": "Ilam",
+    "addressRegion": "Koshi Province",
+  },
+  "checkinTime": "14:00",
+  "checkoutTime": "11:00",
+  "currenciesAccepted": "NPR",
+  "email": "stay@yolmohotel.com",
+  "name": "Yolmo Hotel",
+  "url": "http://localhost:3000/",
+}
+`;
+
+exports[`JSON-LD > HotelRoom with an NPR offer in rupees 1`] = `
+{
+  "@context": "https://schema.org",
+  "@type": "HotelRoom",
+  "bed": "King",
+  "containedInPlace": {
+    "@id": "http://localhost:3000/#hotel",
+  },
+  "description": "Over the tea rows",
+  "floorSize": {
+    "@type": "QuantitativeValue",
+    "unitCode": "MTK",
+    "value": 28,
+  },
+  "name": "Garden room",
+  "occupancy": {
+    "@type": "QuantitativeValue",
+    "maxValue": 3,
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "12500.00",
+    "priceCurrency": "NPR",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "12500.00",
+      "priceCurrency": "NPR",
+      "unitText": "night",
+    },
+  },
+  "url": "http://localhost:3000/rooms/garden-room",
+}
+`;

@@ -14,6 +14,8 @@ export const publicEnvSchema = z.object({
   NEXT_PUBLIC_ENV: appEnvSchema.default("local"),
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
   NEXT_PUBLIC_RELEASE: z.string().default("dev"),
+  /** "true" once a native speaker has reviewed the Nepali copy; until then /ne pages are noindex. */
+  NEXT_PUBLIC_NE_INDEXABLE: z.enum(["true", "false"]).default("false"),
 });
 
 export const serverEnvSchema = z.object({
@@ -56,6 +58,8 @@ export const publicEnv: PublicEnv = parsePublicEnv({
   NEXT_PUBLIC_ENV: process.env.NEXT_PUBLIC_ENV,
   NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
   NEXT_PUBLIC_RELEASE: process.env.NEXT_PUBLIC_RELEASE,
+  NEXT_PUBLIC_NE_INDEXABLE:
+    process.env.NEXT_PUBLIC_NE_INDEXABLE === "" ? undefined : process.env.NEXT_PUBLIC_NE_INDEXABLE,
 });
 
 /** preview and staging must never be indexed and show the "not the live site" banner. */

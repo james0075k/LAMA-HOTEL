@@ -12,7 +12,8 @@ interface CollectionSliderProps {
   /** Accessible name, e.g. "Yolmo collections" */
   label: string;
   /** Translated strings */
-  labels: { previous: string; next: string; slide: (n: number, total: number) => string };
+  /** `slide` is a template with {n} and {total}, e.g. "{n} of {total}" (plain strings cross the server/client boundary). */
+  labels: { previous: string; next: string; slide: string };
   className?: string;
 }
 
@@ -67,7 +68,7 @@ export function CollectionSlider({ items, label, labels, className }: Collection
             <li
               key={item.id}
               aria-roledescription="slide"
-              aria-label={labels.slide(i + 1, items.length)}
+              aria-label={labels.slide.replace("{n}", String(i + 1)).replace("{total}", String(items.length))}
               data-index={i}
               className="min-w-0 shrink-0 grow-0 basis-[85%] ps-4 sm:basis-[60%] lg:basis-[40%]"
             >

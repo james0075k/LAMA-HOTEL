@@ -9,6 +9,12 @@ describe("parsePublicEnv", () => {
   it("rejects an unknown environment name", () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_ENV: "prod" })).toThrow(/NEXT_PUBLIC_ENV/);
   });
+
+  it("keeps Nepali pages noindex unless explicitly enabled", () => {
+    expect(parsePublicEnv({}).NEXT_PUBLIC_NE_INDEXABLE).toBe("false");
+    expect(parsePublicEnv({ NEXT_PUBLIC_NE_INDEXABLE: "true" }).NEXT_PUBLIC_NE_INDEXABLE).toBe("true");
+    expect(() => parsePublicEnv({ NEXT_PUBLIC_NE_INDEXABLE: "yes" })).toThrow(/NEXT_PUBLIC_NE_INDEXABLE/);
+  });
 });
 
 describe("parseServerEnv", () => {
