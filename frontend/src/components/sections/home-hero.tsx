@@ -48,7 +48,15 @@ export function HomeHero({ title, lead, image }: { title: string; lead: string; 
     <GsapSection scene={heroScene} className="-mt-(--header-h)" aria-labelledby="home-title">
       <div className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
         <div data-hero-media className="absolute inset-0 -z-20 will-change-transform">
-          <Image src={image.url} alt={image.alt} fill priority sizes="100vw" className="object-cover" />
+          <Image
+            src={image.url}
+            alt={image.alt}
+            fill
+            priority
+            fetchPriority="high"
+            sizes="100vw"
+            className="object-cover"
+          />
         </div>
         <div className={cn("absolute inset-0 -z-10", fogPaused && "[&_*]:[animation-play-state:paused]")}>
           <Drift seconds={48} className="absolute -inset-x-1/4 top-1/4 h-1/2">

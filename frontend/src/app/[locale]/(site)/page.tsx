@@ -16,7 +16,7 @@ import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
 import { placeholder } from "@/lib/placeholder-images";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { faqPageSchema, hotelSchema } from "@/lib/seo/schema";
+import { faqPageSchema, reviewSchemas } from "@/lib/seo/schema";
 import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
@@ -37,12 +37,11 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
   const t = await getTranslations("home");
   const ui = await getTranslations("ui");
 
-  const [content, settings, experiences, reviews, summary, faqs, posts] = await Promise.all([
+  const [content, settings, experiences, reviews, faqs, posts] = await Promise.all([
     api.content("home", locale),
     api.settings(),
     api.experiences(locale),
     api.reviews(3),
-    api.reviewSummary(),
     api.faqs(locale),
     api.posts(locale, 3),
   ]);
@@ -50,7 +49,8 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
 
   return (
     <>
-      <JsonLd data={[hotelSchema(settings, locale, summary), faqPageSchema(homeFaqs)]} />
+      {/* Hotel + Organization come from the site layout; here: the FAQ teaser and the reviews shown. */}
+      <JsonLd data={[faqPageSchema(homeFaqs), ...reviewSchemas(reviews?.data ?? [])]} />
 
       <HomeHero
         title={block(content, "hero.title", t("heroTitle"))}

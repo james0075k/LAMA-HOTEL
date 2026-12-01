@@ -320,7 +320,8 @@
     "todo": "[[TODO: confirm with the hotel]]",
     "breadcrumb": "Breadcrumb",
     "home": "Home",
-    "loading": "Loading"
+    "loading": "Loading",
+    "planTitle": "Plan your stay"
   },
   "booking": {
     "label": "Check availability",
@@ -412,7 +413,8 @@
     "colView": "View",
     "colFrom": "From",
     "view": "View room",
-    "empty": "Room details are on their way. Message us on WhatsApp for rates in the meantime."
+    "empty": "Room details are on their way. Message us on WhatsApp for rates in the meantime.",
+    "listHeading": "Our rooms"
   },
   "room": {
     "inRoom": "In the room",
@@ -427,7 +429,8 @@
     "nextPhoto": "Next photo",
     "otherRooms": "Other rooms",
     "ctaTitle": "Ready to stay?",
-    "ctaBody": "Pick your dates to see live prices for this room."
+    "ctaBody": "Pick your dates to see live prices for this room.",
+    "metaFallback": "{name} at Yolmo Hotel in Ilam: {size} m², sleeps up to {guests}. From {price} per night before taxes."
   },
   "teaLounge": {
     "metaDescription": "Tea tasting and a tea masterclass at Yolmo Hotel in Ilam, Nepal's tea district — taste first and second flush teas from local gardens.",
@@ -487,7 +490,8 @@
     "enquire": "Ask about this experience",
     "empty": "Experiences are being added. Message us on WhatsApp to plan your days in Ilam.",
     "related": "More things to do",
-    "askFirst": "Questions first? Message us and we'll help."
+    "askFirst": "Questions first? Message us and we'll help.",
+    "metaFallback": "{name} in Ilam with Yolmo Hotel: about {minutes} minutes, {price} per person. Book online."
   },
   "magic": {
     "metaDescription": "The magic of Ilam: tea culture, waterfall and forest walks, cycling to the Buddha park — a guide to Nepal's tea district from Yolmo Hotel.",
@@ -506,7 +510,8 @@
       "experiences": "Experiences",
       "getting-here": "Getting here",
       "policies": "Policies",
-      "other": "Other questions"
+      "other": "Other questions",
+      "weather": "Weather and seasons"
     },
     "empty": "Questions and answers are being written. Message us with yours."
   },

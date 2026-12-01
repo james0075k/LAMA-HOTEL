@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ContactLinks } from "@/components/sections/contact-links";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { ScrollRegion } from "@/components/ui/scroll-region";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
@@ -90,6 +91,7 @@ export default async function GettingHerePage({ params }: { params: LocaleParams
         />
         <ContactLinks hotel={settings?.hotel ?? null} />
       </div>
+      <RelatedLinks pages={["rooms", "magicOfIlam", "faq", "contact"]} />
     </>
   );
 }

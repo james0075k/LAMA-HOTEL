@@ -24,7 +24,8 @@
     "check": "npm-run-all --print-label lint typecheck test build",
     "start:standalone": "node scripts/start-standalone.mjs",
     "lint:tokens": "node scripts/check-tokens.mjs",
-    "analyze": "cross-env ANALYZE=true next build"
+    "analyze": "cross-env ANALYZE=true next build",
+    "nepali:review": "node scripts/nepali-review.mjs"
   },
   "dependencies": {
     "@fortedigital/nextjs-cache-handler": "^2.5.3",

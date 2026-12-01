@@ -38,6 +38,7 @@ export function MediaCard({
         fill
         sizes={sizes}
         priority={priority}
+        fetchPriority={priority ? "high" : "auto"}
         className="-z-10 object-cover transition-transform duration-[900ms] ease-(--ease-mist) group-hover:scale-[1.03]"
       />
       {badge && <div className="absolute start-4 top-4">{badge}</div>}

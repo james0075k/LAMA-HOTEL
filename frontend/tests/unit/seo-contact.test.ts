@@ -1,7 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 import { mailtoHref, telHref, viberHref, whatsappHref } from "@/lib/contact";
-import { localePath, pageMetadata } from "@/lib/seo/metadata";
-import { faqPageSchema, hotelRoomSchema, hotelSchema } from "@/lib/seo/schema";
+import { localePath, metaText, pageMetadata } from "@/lib/seo/metadata";
+import {
+  articleSchema,
+  bbqEventSchema,
+  breadcrumbSchema,
+  faqPageSchema,
+  hotelRoomSchema,
+  hotelSchema,
+  organizationSchema,
+  restaurantSchema,
+  reviewSchemas,
+  touristAttractionSchema,
+} from "@/lib/seo/schema";
 
 describe("contact links", () => {
   it("builds WhatsApp, Viber, tel and mailto links from settings", () => {
@@ -84,7 +95,7 @@ const settings = {
 
 describe("JSON-LD", () => {
   it("Hotel: omits unknown facts, never invents a rating", () => {
-    const h = hotelSchema(settings, "en", { count: 0, average: null });
+    const h = hotelSchema(settings, "en", { rating: { count: 0, average: null } });
     expect(h).toMatchSnapshot();
     expect(h).not.toHaveProperty("telephone");
     expect(h).not.toHaveProperty("aggregateRating");
@@ -92,7 +103,7 @@ describe("JSON-LD", () => {
   });
 
   it("Hotel: adds aggregateRating only from real published reviews", () => {
-    expect(hotelSchema(settings, "en", { count: 12, average: 4.8 }).aggregateRating).toEqual({
+    expect(hotelSchema(settings, "en", { rating: { count: 12, average: 4.8 } }).aggregateRating).toEqual({
       "@type": "AggregateRating",
       ratingValue: 4.8,
       reviewCount: 12,
@@ -101,25 +112,126 @@ describe("JSON-LD", () => {
   });
 
   it("HotelRoom with an NPR offer in rupees", () => {
-    const room = {
-      slug: "garden-room",
-      name: "Garden room",
-      summary: "Over the tea rows",
-      description: "",
-      sizeM2: 28,
-      maxAdults: 2,
-      maxChildren: 1,
-      bedType: "King",
-      view: "Tea garden",
-      amenities: [],
-      fromPaisa: 1_250_000,
-      images: [],
-    };
     expect(hotelRoomSchema(room, "en")).toMatchSnapshot();
   });
 
-  it("FAQPage skips placeholder answers and returns null when none are real", () => {
+  it("Hotel: price range and rooms from real room data", () => {
+    const h = hotelSchema(settings, "en", {
+      rooms: [room, { ...room, slug: "suite", name: "Suite", fromPaisa: 2_400_000 }],
+    });
+    expect(h.priceRange).toBe("NPR 12,500–24,000 per night");
+    expect(h.containsPlace).toEqual([
+      { "@type": "HotelRoom", name: "Garden room", url: "http://localhost:3000/rooms/garden-room" },
+      { "@type": "HotelRoom", name: "Suite", url: "http://localhost:3000/rooms/suite" },
+    ]);
+  });
+
+  it("Organization + WebSite (no placeholder contacts)", () => {
+    expect(organizationSchema(settings)).toMatchSnapshot();
+  });
+
+  it("Restaurant with opening hours from the dining settings", () => {
+    expect(restaurantSchema(settings, "ne")).toMatchSnapshot();
+  });
+
+  it("BBQ nights as a weekly Event, none when there are no BBQ nights", () => {
+    expect(bbqEventSchema(settings, "en", "Open BBQ", "Fridays and Saturdays")).toMatchSnapshot();
+    expect(bbqEventSchema({ ...settings, dining: { ...settings.dining, bbqNights: [] } }, "en", "x", "y")).toBeNull();
+  });
+
+  it("Reviews: one Review per published guest review, rated out of 5", () => {
+    expect(
+      reviewSchemas([
+        {
+          id: "r1",
+          author: "Asha",
+          body: "Lovely mornings.",
+          country: "NP",
+          rating: 5,
+          source: "DIRECT",
+          stayedAt: "2026-03-01T00:00:00.000Z",
+          title: "Calm",
+        },
+      ]),
+    ).toMatchSnapshot();
+  });
+
+  it("TouristAttraction, Article and BreadcrumbList", () => {
+    expect(
+      touristAttractionSchema(
+        {
+          slug: "tea-tasting",
+          name: "Tea tasting",
+          summary: "Taste four flushes",
+          body: "",
+          category: "TEA",
+          durationMin: 90,
+          pricePaisa: 150_000,
+          maxGuests: 8,
+          isHotelRun: true,
+          images: [],
+        },
+        "en",
+      ),
+    ).toMatchSnapshot();
+    expect(
+      articleSchema(
+        {
+          slug: "ilam-tea-seasons",
+          title: "Ilam tea seasons",
+          excerpt: "When to come",
+          publishedAt: "2026-03-01T00:00:00.000Z",
+          authorName: "Yolmo Hotel",
+          cover: null,
+        },
+        "en",
+      ),
+    ).toMatchSnapshot();
+    const crumbs = breadcrumbSchema(
+      [{ name: "Home", path: "/" }, { name: "Rooms", path: "/rooms" }, { name: "Garden room" }],
+      "ne",
+    );
+    expect(crumbs).toMatchSnapshot();
+    // The current page has no URL (Google uses the page's own).
+    expect((crumbs.itemListElement as { item?: string }[])[2]?.item).toBeUndefined();
+  });
+});
+
+const room = {
+  slug: "garden-room",
+  name: "Garden room",
+  summary: "Over the tea rows",
+  description: "",
+  sizeM2: 28,
+  maxAdults: 2,
+  maxChildren: 1,
+  bedType: "King",
+  view: "Tea garden",
+  amenities: [],
+  fromPaisa: 1_250_000,
+  images: [],
+};
+
+describe("FAQPage", () => {
+  it("skips placeholder answers and returns null when none are real", () => {
     expect(faqPageSchema([{ question: "Q?", answer: "[[TODO: owner's answer]]" }])).toBeNull();
     expect(faqPageSchema([{ question: "Q?", answer: "Yes." }])?.mainEntity).toHaveLength(1);
+  });
+});
+
+describe("metaText", () => {
+  it("removes placeholder fragments and keeps the rest of the text intact", () => {
+    expect(metaText("Windows over the tea rows. [[TODO: confirm view]]", "Garden room at Yolmo Hotel in Ilam.")).toBe(
+      "Windows over the tea rows. Garden room at Yolmo Hotel in Ilam.",
+    );
+  });
+  it("uses the factual fallback when the text is only a placeholder", () => {
+    expect(metaText("[[TODO: one-line summary]]", "Tea tasting in Ilam with Yolmo Hotel.")).toBe(
+      "Tea tasting in Ilam with Yolmo Hotel.",
+    );
+  });
+  it("keeps a real description of 50+ characters as it is", () => {
+    const real = "Wake up above the tea gardens of Ilam in a quiet room with a view.";
+    expect(metaText(real, "fallback")).toBe(real);
   });
 });

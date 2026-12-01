@@ -44,6 +44,7 @@ export function ExperienceCard({
           alt={image.alt}
           fill
           priority={priority}
+          fetchPriority={priority ? "high" : "auto"}
           sizes="(min-width: 1024px) 33vw, 100vw"
           className="object-cover"
         />

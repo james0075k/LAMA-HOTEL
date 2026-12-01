@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DiningForm } from "@/components/forms/dining-form";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
+import { JsonLd } from "@/components/seo/json-ld";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
 import { placeholder } from "@/lib/placeholder-images";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { bbqEventSchema, restaurantSchema } from "@/lib/seo/schema";
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const locale = asLocale((await params).locale);
@@ -28,6 +31,17 @@ export default async function DiningPage({ params }: { params: LocaleParams }) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          restaurantSchema(settings, locale),
+          bbqEventSchema(
+            settings,
+            locale,
+            t("bbq"),
+            d && d.bbqNights.length > 0 ? t("bbqNights", { days: d.bbqNights.map(dayName).join(", ") }) : "",
+          ),
+        ]}
+      />
       <PageHeader
         title={p("dining")}
         intro={block(content, "intro.body", t("intro"))}
@@ -66,6 +80,7 @@ export default async function DiningPage({ params }: { params: LocaleParams }) {
           <DiningForm />
         </section>
       </div>
+      <RelatedLinks pages={["privateDiningEvents", "teaLounge", "rooms", "faq"]} />
     </>
   );
 }

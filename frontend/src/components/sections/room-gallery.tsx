@@ -54,6 +54,7 @@ export function RoomGallery({ images, labels }: { images: Img[]; labels: Labels 
                   alt=""
                   fill
                   priority={i === 0}
+                  fetchPriority={i === 0 ? "high" : "auto"}
                   sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
                   className="object-cover transition-transform duration-[900ms] ease-(--ease-mist) group-hover:scale-[1.03]"
                 />

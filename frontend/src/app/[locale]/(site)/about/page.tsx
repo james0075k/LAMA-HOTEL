@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { TextLink } from "@/components/ui/text-link";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
@@ -39,6 +40,7 @@ export default async function AboutPage({ params }: { params: LocaleParams }) {
           <TextLink href="/contact">{n("contact")}</TextLink>
         </nav>
       </div>
+      <RelatedLinks pages={["rooms", "teaLounge", "magicOfIlam", "contact"]} />
     </>
   );
 }

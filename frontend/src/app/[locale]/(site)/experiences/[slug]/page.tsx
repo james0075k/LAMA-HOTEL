@@ -14,8 +14,9 @@ import { whatsappHref } from "@/lib/contact";
 import { todayInNepal } from "@/lib/booking/today";
 import { asLocale } from "@/lib/locale";
 import { categoryPlaceholder, firstImage } from "@/lib/placeholder-images";
-import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbSchema, touristAttractionSchema } from "@/lib/seo/schema";
+import { formatNPR } from "@/lib/money";
+import { metaText, pageMetadata } from "@/lib/seo/metadata";
+import { touristAttractionSchema } from "@/lib/seo/schema";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -28,7 +29,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const locale = asLocale(l);
   const exp = await api.experience(slug, locale);
   if (!exp) return {};
-  return pageMetadata({ locale, path: `/experiences/${slug}`, title: `${exp.name} in Ilam`, description: exp.summary });
+  const t = await getTranslations({ locale, namespace: "experiences" });
+  const fallback = t("metaFallback", {
+    name: exp.name,
+    minutes: exp.durationMin,
+    price: formatNPR(exp.pricePaisa, locale),
+  });
+  return pageMetadata({
+    locale,
+    path: `/experiences/${slug}`,
+    title: `${exp.name} in Ilam`,
+    description: metaText(exp.summary, fallback),
+  });
 }
 
 export default async function ExperiencePage({ params }: { params: Params }) {
@@ -51,19 +63,7 @@ export default async function ExperiencePage({ params }: { params: Params }) {
 
   return (
     <>
-      <JsonLd
-        data={[
-          touristAttractionSchema(exp, locale),
-          breadcrumbSchema(
-            [
-              { name: c("home"), path: "/" },
-              { name: t("title"), path: "/experiences" },
-              { name: exp.name, path: `/experiences/${exp.slug}` },
-            ],
-            locale,
-          ),
-        ]}
-      />
+      <JsonLd data={[touristAttractionSchema(exp, locale)]} />
       <PageHeader
         title={exp.name}
         intro={exp.summary}
@@ -80,6 +80,7 @@ export default async function ExperiencePage({ params }: { params: Params }) {
               alt={img.alt}
               fill
               priority
+              fetchPriority="high"
               sizes="(min-width: 1024px) 60vw, 100vw"
               className="object-cover"
             />

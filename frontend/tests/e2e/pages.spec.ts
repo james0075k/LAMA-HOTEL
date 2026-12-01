@@ -92,10 +92,16 @@ test.describe("with the API (seed data)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tea tasting");
   });
 
-  test("FAQ answers the client's two questions", async ({ page }) => {
+  test("FAQ shows answered questions only; placeholders stay in admin", async ({ page }) => {
     await page.goto("/faq");
-    await expect(page.getByRole("button", { name: "What makes Yolmo Hotel unique?" })).toBeVisible();
     await expect(page.getByRole("button", { name: "What are the best experiences at Yolmo Hotel?" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "How do I get to Ilam from Kathmandu?" })).toBeVisible();
+    // Still waiting for the owner's answer (OPEN_QUESTIONS) → not shown to guests yet.
+    await expect(page.getByRole("button", { name: "What makes Yolmo Hotel unique?" })).toHaveCount(0);
+    // (Footer contact placeholders are intentional until the owner supplies them; FAQ answers never show one.)
+    for (const text of await page.locator('main section[aria-labelledby^="faq-"]').allTextContents()) {
+      expect(text).not.toContain("[[TODO");
+    }
   });
 
   test("private dining enquiry: validation, then success", async ({ page }) => {
@@ -129,5 +135,48 @@ test.describe("with the API (seed data)", () => {
     const bar = page.getByRole("form", { name: "Check availability" });
     await bar.getByRole("button", { name: "Check rates" }).click();
     await expect(bar.getByRole("alert")).toHaveText("Choose your check-in and check-out dates first.");
+  });
+});
+
+test.describe("SEO / GEO endpoints (with the API)", () => {
+  test("llms.txt and llms-full.txt: plain text facts, no placeholders", async ({ request }) => {
+    for (const path of ["/llms.txt", "/llms-full.txt"]) {
+      const res = await request.get(path);
+      expect(res.status(), path).toBe(200);
+      expect(res.headers()["content-type"]).toContain("text/plain");
+      const body = await res.text();
+      expect(body).toMatch(/^# Yolmo Hotel/);
+      expect(body).toContain("## Rooms");
+      expect(body).not.toContain("[[TODO");
+    }
+  });
+
+  test("sitemap lists pages, rooms and experiences; robots matches the environment", async ({ request }) => {
+    const sitemap = await (await request.get("/sitemap.xml")).text();
+    expect(sitemap).toContain("/rooms/garden-room</loc>");
+    expect(sitemap).toContain("/experiences/tea-tasting</loc>");
+    expect(sitemap).not.toContain("/book</loc>");
+    const robots = await (await request.get("/robots.txt")).text();
+    // Only production may be crawled; everything else is closed.
+    if (process.env.EXPECT_INDEXABLE === "1") expect(robots).toContain("Disallow: /admin");
+    else expect(robots).toContain("Disallow: /");
+  });
+
+  test("every page has one BreadcrumbList at most and valid JSON-LD", async ({ page }) => {
+    for (const path of ["/", "/rooms", "/rooms/garden-room", "/dining", "/faq"]) {
+      await page.goto(path);
+      const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+      const items = blocks.flatMap((b) => {
+        const parsed = JSON.parse(b) as Record<string, unknown> | Record<string, unknown>[];
+        return Array.isArray(parsed) ? parsed : [parsed];
+      });
+      expect(items.length, path).toBeGreaterThan(0);
+      expect(
+        items.filter((i) => i["@type"] === "Hotel"),
+        `${path}: one Hotel`,
+      ).toHaveLength(1);
+      expect(items.filter((i) => i["@type"] === "BreadcrumbList").length, path).toBeLessThanOrEqual(1);
+      expect(JSON.stringify(items)).not.toContain("[[TODO");
+    }
   });
 });

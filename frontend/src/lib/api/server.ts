@@ -64,6 +64,7 @@ export const api = {
   reviews: (limit = 6) => load(() => client(["reviews"]).GET("/v1/reviews", { params: { query: { limit } } })),
   reviewSummary: () => load(() => client(["reviews"]).GET("/v1/reviews/summary")),
   settings: () => load(() => client(["settings"]).GET("/v1/settings/public")),
+  sitemap: () => load(() => client(["rooms", "experiences", "posts", "content"]).GET("/v1/sitemap")),
 };
 
 /** Text block from /content/:page, or the fallback when the block isn't set yet. */

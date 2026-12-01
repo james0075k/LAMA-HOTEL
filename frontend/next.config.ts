@@ -21,6 +21,9 @@ const nextConfig: NextConfig = {
   // (HOSTNAME=127.0.0.1): next-intl rewrites are then proxied as "external" and redirects leak localhost to browsers.
   // Using the router initURL keeps them same-origin. Only affects Pages Router _next/data URLs otherwise (unused).
   skipMiddlewareUrlNormalize: true,
+  // Metadata always in <head> (no streaming into <body>): link-preview bots and smaller crawlers only read the head,
+  // and Lighthouse fails meta-description otherwise. ISR caches the result, so the cost is a one-off per page.
+  htmlLimitedBots: /.*/,
   ...(useRedisCache ? { cacheHandler: require.resolve("./cache-handler.mjs"), cacheMaxMemorySize: 0 } : {}),
   images: {
     formats: ["image/avif", "image/webp"],

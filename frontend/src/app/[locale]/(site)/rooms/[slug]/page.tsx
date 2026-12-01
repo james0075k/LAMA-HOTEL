@@ -12,8 +12,9 @@ import { PriceTag } from "@/components/ui/price-tag";
 import { api } from "@/lib/api/server";
 import { asLocale } from "@/lib/locale";
 import { placeholder } from "@/lib/placeholder-images";
-import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbSchema, hotelRoomSchema } from "@/lib/seo/schema";
+import { formatNPR } from "@/lib/money";
+import { metaText, pageMetadata } from "@/lib/seo/metadata";
+import { hotelRoomSchema } from "@/lib/seo/schema";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -28,11 +29,18 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const room = await api.room(slug, locale);
   if (!room) return {};
   const img = room.images[0];
+  const t = await getTranslations({ locale, namespace: "room" });
+  const fallback = t("metaFallback", {
+    name: room.name,
+    size: room.sizeM2,
+    guests: room.maxAdults + room.maxChildren,
+    price: formatNPR(room.fromPaisa, locale),
+  });
   return pageMetadata({
     locale,
     path: `/rooms/${slug}`,
     title: `${room.name} · Ilam`,
-    description: room.summary,
+    description: metaText(room.summary, fallback),
     ...(img ? { image: { url: img.url, alt: img.alt, width: img.width, height: img.height } } : {}),
   });
 }
@@ -54,19 +62,7 @@ export default async function RoomPage({ params }: { params: Params }) {
 
   return (
     <>
-      <JsonLd
-        data={[
-          hotelRoomSchema(room, locale),
-          breadcrumbSchema(
-            [
-              { name: c("home"), path: "/" },
-              { name: r("title"), path: "/rooms" },
-              { name: room.name, path: `/rooms/${room.slug}` },
-            ],
-            locale,
-          ),
-        ]}
-      />
+      <JsonLd data={[hotelRoomSchema(room, locale)]} />
       <PageHeader
         title={room.name}
         intro={room.summary}

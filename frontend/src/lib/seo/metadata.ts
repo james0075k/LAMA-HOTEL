@@ -67,6 +67,21 @@ export function pageMetadata({
       locale: locale === "ne" ? "ne_NP" : "en_GB",
       ...(image ? { images: [{ url: image.url, alt: image.alt, width: image.width, height: image.height }] } : {}),
     },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      ...(image ? { images: [{ url: image.url, alt: image.alt }] } : {}),
+    },
     robots: indexable ? { index: true, follow: true } : { index: false, follow: !noindex },
   };
+}
+
+/** Text fit for a meta description: [[TODO]] fragments removed; empty → the factual fallback. */
+export function metaText(primary: string | null | undefined, fallback: string): string {
+  const clean = (primary ?? "")
+    .replace(/\s*\[\[TODO[^\]]*\]\]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean.length >= 50 ? clean : `${clean} ${fallback}`.trim();
 }

@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { EnquiryForm } from "@/components/forms/enquiry-form";
 import { ContactLinks } from "@/components/sections/contact-links";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
 import { placeholder } from "@/lib/placeholder-images";
@@ -50,6 +51,7 @@ export default async function EventsPage({ params }: { params: LocaleParams }) {
           <EnquiryForm />
         </section>
       </div>
+      <RelatedLinks pages={["dining", "rooms", "contact", "faq"]} />
     </>
   );
 }

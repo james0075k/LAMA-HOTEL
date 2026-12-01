@@ -7,8 +7,8 @@ import { PageHeader } from "@/components/sections/page-header";
 import { RichText } from "@/components/sections/rich-text";
 import { api } from "@/lib/api/server";
 import { asLocale } from "@/lib/locale";
-import { pageMetadata } from "@/lib/seo/metadata";
-import { articleSchema, breadcrumbSchema } from "@/lib/seo/schema";
+import { metaText, pageMetadata } from "@/lib/seo/metadata";
+import { articleSchema } from "@/lib/seo/schema";
 
 type Params = Promise<{ locale: string; slug: string }>;
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     locale,
     path: `/journal/${slug}`,
     title: post.title,
-    description: post.excerpt,
+    description: metaText(post.excerpt, post.title),
     type: "article",
     ...(post.cover
       ? { image: { url: post.cover.url, alt: post.cover.alt, width: post.cover.width, height: post.cover.height } }
@@ -49,19 +49,7 @@ export default async function PostPage({ params }: { params: Params }) {
 
   return (
     <article>
-      <JsonLd
-        data={[
-          articleSchema(post, locale),
-          breadcrumbSchema(
-            [
-              { name: c("home"), path: "/" },
-              { name: p("journal"), path: "/journal" },
-              { name: post.title, path: `/journal/${post.slug}` },
-            ],
-            locale,
-          ),
-        ]}
-      />
+      <JsonLd data={[articleSchema(post, locale)]} />
       <PageHeader
         title={post.title}
         intro={post.excerpt}
@@ -78,7 +66,15 @@ export default async function PostPage({ params }: { params: Params }) {
       <div className="container-site flex flex-col gap-10 pb-(--section-y)">
         {post.cover && (
           <div className="rounded-glass relative aspect-[16/9] overflow-hidden">
-            <Image src={post.cover.url} alt={post.cover.alt} fill priority sizes="100vw" className="object-cover" />
+            <Image
+              src={post.cover.url}
+              alt={post.cover.alt}
+              fill
+              priority
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover"
+            />
           </div>
         )}
         <RichText doc={post.body} />

@@ -1,5 +1,5 @@
 import type { Schemas } from "@/lib/api/server";
-import { absoluteUrl, localePath, type Locale } from "./metadata";
+import { absoluteUrl, localePath, metaText, type Locale } from "./metadata";
 
 /*
  * JSON-LD builders (schema.org). One helper per type; pages render them with <JsonLd>.
@@ -11,8 +11,22 @@ type Settings = Schemas["PublicSettings"];
 
 const rupees = (paisa: number) => (paisa / 100).toFixed(2);
 const nonEmpty = (v: string | null | undefined) => (v && !v.includes("[[TODO") ? v : undefined);
+/** `description` only when there is real text left after removing [[TODO]] fragments. */
+const described = (text: string): { description?: string } => {
+  const clean = metaText(text, "");
+  return clean ? { description: clean } : {};
+};
+const formatRupees = (paisa: number) => Math.round(paisa / 100).toLocaleString("en-US");
 
-export function hotelSchema(settings: Settings | null, locale: Locale, rating?: Schemas["ReviewSummary"] | null): Json {
+export interface HotelExtras {
+  rating?: Schemas["ReviewSummary"] | null;
+  rooms?: Schemas["RoomType"][] | null;
+  image?: string | undefined;
+}
+
+export function hotelSchema(settings: Settings | null, locale: Locale, extras: HotelExtras = {}): Json {
+  const rating = extras.rating;
+  const prices = (extras.rooms ?? []).map((r) => r.fromPaisa).filter((n) => n > 0);
   const h = settings?.hotel;
   const address = h ? (locale === "ne" ? (h.address.ne ?? h.address.en) : h.address.en) : undefined;
   return {
@@ -35,6 +49,19 @@ export function hotelSchema(settings: Settings | null, locale: Locale, rating?: 
       : {}),
     ...(h ? { checkinTime: h.checkInTime, checkoutTime: h.checkOutTime } : {}),
     currenciesAccepted: "NPR",
+    ...(extras.image ? { image: absoluteUrl(extras.image) } : {}),
+    ...(prices.length
+      ? { priceRange: `NPR ${formatRupees(Math.min(...prices))}–${formatRupees(Math.max(...prices))} per night` }
+      : {}),
+    ...(extras.rooms?.length
+      ? {
+          containsPlace: extras.rooms.map((r) => ({
+            "@type": "HotelRoom",
+            name: r.name,
+            url: absoluteUrl(localePath(`/rooms/${r.slug}`, locale)),
+          })),
+        }
+      : {}),
     ...(rating && rating.count > 0 && rating.average !== null
       ? {
           aggregateRating: {
@@ -53,7 +80,7 @@ export function hotelRoomSchema(room: Schemas["RoomType"], locale: Locale): Json
     "@context": "https://schema.org",
     "@type": "HotelRoom",
     name: room.name,
-    description: room.summary,
+    ...described(room.summary),
     url: absoluteUrl(localePath(`/rooms/${room.slug}`, locale)),
     floorSize: { "@type": "QuantitativeValue", value: room.sizeM2, unitCode: "MTK" },
     occupancy: { "@type": "QuantitativeValue", maxValue: room.maxAdults + room.maxChildren },
@@ -93,7 +120,7 @@ export function touristAttractionSchema(exp: Schemas["Experience"], locale: Loca
     "@context": "https://schema.org",
     "@type": "TouristAttraction",
     name: exp.name,
-    description: exp.summary,
+    ...described(exp.summary),
     url: absoluteUrl(localePath(`/experiences/${exp.slug}`, locale)),
     ...(exp.images[0] ? { image: exp.images[0].url } : {}),
     isAccessibleForFree: exp.pricePaisa === 0,
@@ -115,7 +142,7 @@ export function articleSchema(post: ArticleInput, locale: Locale): Json {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
-    description: post.excerpt,
+    ...described(post.excerpt),
     datePublished: post.publishedAt,
     author: { "@type": "Organization", name: post.authorName },
     publisher: { "@id": absoluteUrl("/#hotel") },
@@ -124,7 +151,8 @@ export function articleSchema(post: ArticleInput, locale: Locale): Json {
   };
 }
 
-export function breadcrumbSchema(items: { name: string; path: string }[], locale: Locale): Json {
+/** The last item (the current page) may have no path: Google uses the page URL. */
+export function breadcrumbSchema(items: { name: string; path?: string }[], locale: Locale): Json {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -132,7 +160,114 @@ export function breadcrumbSchema(items: { name: string; path: string }[], locale
       "@type": "ListItem",
       position: i + 1,
       name: it.name,
-      item: absoluteUrl(localePath(it.path, locale)),
+      ...(it.path ? { item: absoluteUrl(localePath(it.path, locale)) } : {}),
     })),
   };
+}
+
+/** The organisation behind the site + the site itself (sitelinks, brand panel). */
+export function organizationSchema(settings: Settings | null): Json[] {
+  const h = settings?.hotel;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "@id": absoluteUrl("/#organization"),
+      name: h?.name ?? "Yolmo Hotel",
+      url: absoluteUrl("/"),
+      logo: absoluteUrl("/icon.svg"),
+      ...(nonEmpty(h?.email) || nonEmpty(h?.phone)
+        ? {
+            contactPoint: {
+              "@type": "ContactPoint",
+              contactType: "reservations",
+              ...(nonEmpty(h?.phone) ? { telephone: h?.phone } : {}),
+              ...(nonEmpty(h?.email) ? { email: h?.email } : {}),
+              availableLanguage: ["en", "ne"],
+            },
+          }
+        : {}),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "@id": absoluteUrl("/#website"),
+      name: h?.name ?? "Yolmo Hotel",
+      url: absoluteUrl("/"),
+      inLanguage: ["en", "ne"],
+      publisher: { "@id": absoluteUrl("/#organization") },
+    },
+  ];
+}
+
+/** The hotel restaurant (dining page). Opening hours from the dining settings, Nepal time. */
+export function restaurantSchema(settings: Settings | null, locale: Locale): Json {
+  const d = settings?.dining;
+  const meals = d ? [d.breakfast, d.lunch, d.dinner] : [];
+  return {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "@id": absoluteUrl("/#restaurant"),
+    name: `${settings?.hotel.name ?? "Yolmo Hotel"} restaurant`,
+    url: absoluteUrl(localePath("/dining", locale)),
+    containedInPlace: { "@id": absoluteUrl("/#hotel") },
+    acceptsReservations: true,
+    address: { "@type": "PostalAddress", addressLocality: "Ilam", addressCountry: "NP" },
+    ...(meals.length
+      ? {
+          openingHoursSpecification: meals.map((m) => ({
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            opens: m.from,
+            closes: m.to,
+          })),
+        }
+      : {}),
+  };
+}
+
+const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+/** Open BBQ nights as a recurring event (only when BBQ nights are set). */
+export function bbqEventSchema(
+  settings: Settings | null,
+  locale: Locale,
+  name: string,
+  description: string,
+): Json | null {
+  const d = settings?.dining;
+  if (!d || d.bbqNights.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "Event",
+    name,
+    description,
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    eventStatus: "https://schema.org/EventScheduled",
+    location: { "@id": absoluteUrl("/#hotel") },
+    url: absoluteUrl(localePath("/dining", locale)),
+    eventSchedule: {
+      "@type": "Schedule",
+      repeatFrequency: "P1W",
+      byDay: d.bbqNights.map((n) => `https://schema.org/${DAYS[n] ?? "Saturday"}`),
+      startTime: d.dinner.from,
+      endTime: d.dinner.to,
+      scheduleTimezone: "Asia/Kathmandu",
+    },
+    organizer: { "@id": absoluteUrl("/#organization") },
+  };
+}
+
+/** Published, real guest reviews only — never written or edited by us (SEO_GEO_AEO §3). */
+export function reviewSchemas(reviews: Schemas["Review"][]): Json[] {
+  return reviews.map((r) => ({
+    "@context": "https://schema.org",
+    "@type": "Review",
+    itemReviewed: { "@id": absoluteUrl("/#hotel") },
+    author: { "@type": "Person", name: r.author },
+    reviewRating: { "@type": "Rating", ratingValue: r.rating, bestRating: 5 },
+    ...(r.title ? { name: r.title } : {}),
+    reviewBody: r.body,
+    // No datePublished: the public review data has the stay date, not when the review was written.
+  }));
 }

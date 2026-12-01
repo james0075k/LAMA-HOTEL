@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ContactLinks } from "@/components/sections/contact-links";
 import { DataUnavailable, EmptyState } from "@/components/sections/data-unavailable";
 import { PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { Accordion } from "@/components/ui/accordion";
 import { api } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
@@ -61,6 +62,7 @@ export default async function FaqPage({ params }: { params: LocaleParams }) {
         )}
         <ContactLinks hotel={settings?.hotel ?? null} />
       </div>
+      <RelatedLinks pages={["gettingHere", "rooms", "experiences", "contact"]} />
     </>
   );
 }

@@ -1,8 +1,11 @@
 import Image from "next/image";
+import { getLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { GlassPanel } from "@/components/ui/glass-panel";
 import type { Img } from "@/lib/placeholder-images";
+import { breadcrumbSchema } from "@/lib/seo/schema";
 import { cn } from "@/lib/utils";
 
 interface PageHeaderProps {
@@ -15,12 +18,30 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
-/** One h1 per page, answer-first intro, optional breadcrumb trail. */
-export function PageHeader({ title, intro, crumbs, image, children }: PageHeaderProps) {
+/** One h1 per page, answer-first intro, optional breadcrumb trail (+ its BreadcrumbList JSON-LD). */
+export async function PageHeader({ title, intro, crumbs, image, children }: PageHeaderProps) {
+  const locale = (await getLocale()) === "ne" ? "ne" : "en";
+  const trail = crumbs ? (
+    <JsonLd
+      data={breadcrumbSchema(
+        crumbs.items.map((c) => ({ name: c.label, ...(c.href ? { path: c.href } : {}) })),
+        locale,
+      )}
+    />
+  ) : null;
   if (image) {
     return (
       <section className="relative isolate -mt-(--header-h) flex min-h-[70svh] items-end overflow-hidden">
-        <Image src={image.url} alt={image.alt} fill priority sizes="100vw" className="-z-20 object-cover" />
+        {trail}
+        <Image
+          src={image.url}
+          alt={image.alt}
+          fill
+          priority
+          fetchPriority="high"
+          sizes="100vw"
+          className="-z-20 object-cover"
+        />
         <div aria-hidden className="from-ink/75 via-ink/25 absolute inset-0 -z-10 bg-linear-to-t to-transparent" />
         <div className="container-site pt-32 pb-10 md:pb-14">
           <GlassPanel tone="tea" className="max-w-3xl p-6 md:p-8">
@@ -34,6 +55,7 @@ export function PageHeader({ title, intro, crumbs, image, children }: PageHeader
   }
   return (
     <header className={cn("container-site pt-10 pb-8 md:pt-16 md:pb-12")}>
+      {trail}
       {crumbs && <Breadcrumbs label={crumbs.label} items={crumbs.items} />}
       <h1 className="text-h1 mt-4 max-w-4xl">{title}</h1>
       <p className="text-lead text-cloud-slate measure mt-4">{intro}</p>

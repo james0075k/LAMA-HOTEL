@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { JsonLd } from "@/components/seo/json-ld";
 import { DataUnavailable, EmptyState } from "@/components/sections/data-unavailable";
 import { RoomGrid } from "@/components/sections/grids";
 import { PageHeader } from "@/components/sections/page-header";
@@ -10,7 +9,6 @@ import { api } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
 import { formatNPR } from "@/lib/money";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { breadcrumbSchema } from "@/lib/seo/schema";
 
 export async function generateMetadata({ params }: { params: LocaleParams }): Promise<Metadata> {
   const locale = asLocale((await params).locale);
@@ -27,15 +25,6 @@ export default async function RoomsPage({ params }: { params: LocaleParams }) {
 
   return (
     <>
-      <JsonLd
-        data={breadcrumbSchema(
-          [
-            { name: c("home"), path: "/" },
-            { name: t("title"), path: "/rooms" },
-          ],
-          locale,
-        )}
-      />
       <PageHeader
         title={t("title")}
         intro={t("intro")}
@@ -48,7 +37,13 @@ export default async function RoomsPage({ params }: { params: LocaleParams }) {
           <EmptyState>{t("empty")}</EmptyState>
         ) : (
           <>
-            <RoomGrid rooms={rooms.data} eager />
+            <section aria-labelledby="all-rooms">
+              {/* h1 → h2 → card h3: no skipped heading level. */}
+              <h2 id="all-rooms" className="text-h3 mb-6">
+                {t("listHeading")}
+              </h2>
+              <RoomGrid rooms={rooms.data} eager />
+            </section>
             {/* Comparable facts in a table: easy to scan, easy for search and AI answers to quote (AEO). */}
             <section aria-labelledby="compare">
               <h2 id="compare" className="text-h3 mb-6">

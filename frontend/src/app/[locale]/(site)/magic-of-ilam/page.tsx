@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ExperienceGrid } from "@/components/sections/grids";
 import { MagicStory } from "@/components/sections/magic-story";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { TextLink } from "@/components/ui/text-link";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
@@ -56,6 +57,7 @@ export default async function MagicPage({ params }: { params: LocaleParams }) {
           </section>
         )}
       </div>
+      <RelatedLinks pages={["experiences", "gettingHere", "teaLounge", "journal"]} />
     </>
   );
 }

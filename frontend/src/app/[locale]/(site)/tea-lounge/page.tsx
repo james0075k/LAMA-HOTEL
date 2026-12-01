@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { DataUnavailable, EmptyState } from "@/components/sections/data-unavailable";
 import { ExperienceGrid } from "@/components/sections/grids";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
+import { RelatedLinks } from "@/components/sections/related-links";
 import { api, block } from "@/lib/api/server";
 import { asLocale, type LocaleParams } from "@/lib/locale";
 import { placeholder } from "@/lib/placeholder-images";
@@ -53,6 +54,7 @@ export default async function TeaLoungePage({ params }: { params: LocaleParams }
           )}
         </section>
       </div>
+      <RelatedLinks pages={["experiences", "magicOfIlam", "dining", "rooms"]} />
     </>
   );
 }
