@@ -20,6 +20,7 @@
 - [ ] Vercel for client preview: Pro seat, or use staging.yolmohotel.com as the client link instead (Hobby plan is non-commercial)?
 - [ ] Off-site backup storage: Backblaze B2 or Cloudflare R2 account?
 - [ ] Payment accounts: Khalti merchant? eSewa merchant? International cards: Stripe (needs non-Nepal entity) or a Nepali bank gateway (Fonepay / NIC Asia / Nabil)?
+  - Decided 2026-12-01: guests pay the **full amount** online at booking. Khalti + eSewa built; **card gateway still open** (Stripe needs a non-Nepal entity; Nepali bank gateway otherwise) — cards run against a mock gateway until chosen. Still needed: Khalti + eSewa merchant (live) keys.
 - [ ] Admin roles needed: owner, manager, front desk — anyone else?
 - [ ] Languages: EN + NE at launch; HI / ZH later?
 - [ ] Analytics: GA4 + Microsoft Clarity OK?

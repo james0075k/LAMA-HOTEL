@@ -93,6 +93,22 @@ GitHub secrets: `VPS_HOST`, `VPS_USER` (deploy), `VPS_SSH_KEY`, `VPS_KNOWN_HOSTS
 Phase 4 env additions: backend `FORM_RATE_LIMIT_PER_HOUR` (public form posts per IP per hour, default 10 — raise only in
 CI/E2E); frontend `NEXT_PUBLIC_NE_INDEXABLE` (default unset → Nepali pages noindex until a native speaker has reviewed them).
 
+Phase 5 env additions (backend, `shared/backend.env`):
+- `PAYMENTS_MODE` — `sandbox` on staging, **`live` only in production** (switches Khalti/eSewa endpoints).
+- `KHALTI_SECRET_KEY` (sandbox key from test-admin.khalti.com on staging, live key in production); `KHALTI_BASE_URL`
+  only to override (tests).
+- `ESEWA_PRODUCT_CODE` + `ESEWA_SECRET_KEY` (EPAYTEST + the published sandbox secret on staging; merchant values in
+  production); `ESEWA_FORM_URL` / `ESEWA_STATUS_URL` only to override.
+- `CARD_GATEWAY` — empty until the card gateway is chosen (OPEN_QUESTIONS). `mock` + `MOCK_GATEWAY_URL` are for dev/CI
+  only; the API refuses to boot with `mock` and `PAYMENTS_MODE=live`.
+- A payment method appears to guests only when its keys are set. Gateway return URLs are
+  `https://<site>/v1/payments/{khalti|esewa|card}/return…` — same origin, so Nginx's existing `/v1` route covers them;
+  register the Khalti/eSewa return URL domain with each merchant account.
+- **Never** set `SEED_DEMO_SLOTS` on staging or production (the seed refuses it in production anyway): real experience
+  sessions are created by staff in /admin.
+- The PM2 `worker` now also runs the every-minute `expire-holds` job (BullMQ job scheduler, once per cluster). Without
+  Redis (local dev) the API runs it on an interval instead.
+
 Migrations must be backwards-compatible (expand → migrate → contract) so a code rollback never breaks on the new schema.
 
 ## E. Vercel — client preview (showcase only)

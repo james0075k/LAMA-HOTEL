@@ -176,17 +176,29 @@ model Setting     { key String @id value Json }
 ## 5. Booking engine — no double bookings
 1. `GET /v1/availability?checkIn&checkOut&adults&children` → per room type: free rooms count, nightly
    prices (RateOverride ?? base), total incl. 13% VAT + service charge (from Settings), rules (minNights).
-2. `POST /v1/bookings/hold` (Idempotency-Key header) → **one transaction**:
-   pick N free rooms → `INSERT RoomNight(roomId,date,…holdExpiresAt=now+15m)` for every night.
-   The `@@unique([roomId,date])` constraint makes a race impossible: the loser gets P2002 → retry next
-   free room → else `ROOM_UNAVAILABLE`. Booking status `HOLD`.
-3. `POST /v1/bookings/:ref/checkout` → guest details + chosen provider → Payment row (PENDING) →
-   returns gateway redirect URL / payload.
-4. Gateway returns → `GET /v1/payments/{khalti|esewa}/callback` → **server-side verify** with
-   provider lookup API (never trust the redirect query) → mark Payment PAID, Booking CONFIRMED,
-   set RoomNight.bookingId, clear holdExpiresAt → enqueue confirmation email + revalidate.
-5. Worker `expire-holds` every minute: delete RoomNight rows with `holdExpiresAt < now AND bookingId IS NULL`,
-   set Booking `EXPIRED`.
+2. `POST /v1/bookings/hold` (Idempotency-Key header) → **one transaction**: create the Booking (`HOLD`,
+   `holdExpiresAt = now + holdMinutes`) → for each candidate room `INSERT RoomNight(roomId, date, bookingId,
+   holdExpiresAt) … ON CONFLICT DO NOTHING` for every night. The `@@unique([roomId,date])` constraint makes a race
+   impossible: a concurrent claim of the same night waits for the other transaction and then inserts nothing → that
+   room is skipped (partial claims undone) → next free room → none left = `ROOM_UNAVAILABLE` (whole transaction rolls
+   back). A night is **taken** when its row exists and `holdExpiresAt` is null (confirmed) or in the future (held).
+   Rows of expired holds are cleared for the requested dates inside the same transaction, so a lapsed hold never
+   blocks the next guest even before the worker runs. Retrying with the same Idempotency-Key returns the same booking.
+3. `POST /v1/bookings/:ref/checkout` (Idempotency-Key) → guest details + chosen provider → Payment row (PENDING),
+   hold restarted from now → returns a redirect URL (Khalti, card) or a signed form to POST (eSewa). A 100 % discount
+   confirms without a payment. Full payment at booking (owner decision 2026-12-01).
+4. Gateway returns → `GET /v1/payments/{khalti|esewa|card}/return` → **server-side verify** with the provider's
+   lookup / status API (never trust the redirect query; amount must match) → one transaction: Payment PAID (conditional
+   update = idempotent), Booking CONFIRMED, clear holdExpiresAt → confirmation email + staff alert → 303 to
+   `/book/confirmation`. If the hold had expired, the same nights/seats are re-claimed; if they're gone the payment is
+   kept and the booking becomes `NEEDS_ATTENTION` (staff alerted). A second payment for a confirmed booking alerts staff.
+5. `expire-holds` every minute (BullMQ job scheduler in the worker; an interval in the API when there's no Redis):
+   Booking `HOLD|PENDING_PAYMENT` with `holdExpiresAt < now` → `EXPIRED` (conditional update), delete its RoomNight
+   rows, give experience places back. Idempotent.
+7. Cancellation (`POST /v1/bookings/:ref/cancel`, magic-link token = HMAC of the ref): full refund until the rate
+   plan's deadline (`cancellationDays` before check-in at check-in time, Nepal time; experiences 24 h before start),
+   nothing after; non-refundable plans refund nothing. Refunds are recorded as negative PENDING Payment rows for staff
+   to send through the gateway (admin, Phase 6). Unpaid holds can be released by the guest.
 6. Experience slots: `UPDATE ExperienceSlot SET booked = booked + :n WHERE id=:id AND booked + :n <= capacity`
    → 0 rows affected = sold out.
 

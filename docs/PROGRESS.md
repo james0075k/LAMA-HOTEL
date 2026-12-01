@@ -1,12 +1,47 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 4 — Public website pages (code done) · Phases 1–4 merge waits for server setup
-**Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts): run Phase 1 step 5–6, merge
-Phases 1→2→3→4 into develop, run Lighthouse CI on staging, `/phase-review`. Code-wise, Phase 5 (booking engine) can start.
+## Current phase: 5 — Booking engine + payments (code done) · Phases 1–5 merge waits for server setup
+**Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts, Khalti + eSewa merchant
+keys, card gateway): run Phase 1 step 5–6, merge Phases 1→5 into develop, run the booking E2E against staging with sandbox
+keys, Lighthouse CI on staging, `/phase-review`. Code-wise, Phase 6 (admin dashboard) can start.
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
 (rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
 Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-12-01 — Phase 5: booking engine + payments (branch feature/phase-5-booking)
+- Decisions (owner, 2026-12-01): guests pay the **full amount** online; **card gateway decided later** — Khalti + eSewa
+  built for real, cards behind the same interface against a mock gateway.
+- Backend:
+  - Pricing as pure functions (`modules/rates/pricing.ts`): nightly override ?? base × rooms → promo → add-ons → service
+    charge → VAT → voucher; integer paisa, half-even per line; line items returned to the UI.
+  - `GET /availability` (never cached), `POST /bookings/hold` (Idempotency-Key; one transaction; RoomNight claimed with
+    ON CONFLICT DO NOTHING on the unique (roomId, date); expired holds cleared inline), experience places by atomic
+    conditional UPDATE, promo validation, `checkout` (Idempotency-Key; restarts the hold; 100 % promo confirms free),
+    gateway returns verified server-to-server (Khalti lookup, eSewa signature + status API, card session) with amount check,
+    idempotent confirmation (re-claims nights/places after a late payment, else NEEDS_ATTENTION + staff alert; duplicate
+    payment alert), `recheck` for pending payments, magic-link view (HMAC token), cancellation per plan in Nepal time with
+    refunds recorded for staff, `expire-holds` every minute (BullMQ job scheduler / interval without Redis).
+  - Emails: booking confirmed / cancelled (EN/NE) + staff alerts (new, cancelled, duplicate payment, needs attention).
+  - Migrations: hold columns on Booking (expand only); `guestId` optional until checkout. ARCHITECTURE §5 updated.
+  - Mock payment gateway (`pnpm mock:gateway`) with real Khalti/eSewa request shapes and signatures — tests + CI only.
+  - Seed: opt-in demo experience sessions (`SEED_DEMO_SLOTS`, refused in production — real times come from staff).
+- Frontend: `/book` flow in the URL (search → room & rate → experiences → details & pay; back/refresh safe), Zustand cart in
+  sessionStorage (idempotency keys per selection / payment attempt, guest draft), visible hold countdown, server price
+  lines, Khalti/eSewa/card hand-off (redirect or signed form POST), confirmation with polling, add-to-calendar (.ics), WhatsApp
+  share without the private link, manage booking + cancel dialog, experience booking on each experience page.
+  Booking strings are page-scoped (not shipped on other pages); TanStack Query only on booking pages.
+- Bugs found and fixed: the "mock card with live payments" env guard only ran in production; the client-namespace guard
+  test had a broken regex (silently checked nothing); identical "Add" buttons were ambiguous for screen readers (now
+  named per experience); experience price showed pre-tax as the amount to pay (now per person + "VAT added at checkout").
+- Tests: backend 230 passed + 2 Redis (CI) · coverage 93.5 % lines / 78.0 % branches · 48 booking integration tests incl.
+  races (20 → 1, 10 → 3, 5 parties → 2), forged/tampered returns, amount mismatch, outage, late payments, duplicate
+  payment, Nepal-time deadlines · frontend 99 unit · Playwright 112/112 (desktop + mobile) incl. 6 booking flows with axe.
+  New CI job `e2e` runs everything against the seeded API + mock gateway.
+- Not done (needs the owner): live Khalti/eSewa merchant keys, card gateway choice, refunds through the gateway API (staff
+  action in admin, Phase 6), gift-voucher purchase (pricing supports vouchers; purchase flow later).
+- Next: Phase 6 — admin dashboard.
 
 ---
 ### 2026-12-01 — Phase 4: public website pages (branch feature/phase-4-public-site)

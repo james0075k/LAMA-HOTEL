@@ -5,6 +5,8 @@
 PR → develop/main ──▶ ci.yml
                       ├─ frontend: install → lint → typecheck → unit (Vitest) → build (standalone)
                       ├─ backend:  install → lint → typecheck → migrate → schema-drift check → unit + integration (Postgres + Redis) → build
+                      ├─ e2e (after both): Postgres → migrate → seed (+ demo experience sessions) → mock payment gateway
+                      │   (backend/scripts/mock-gateway.ts: Khalti, eSewa, card) → API → built site → every Playwright test
                       └─ security: gitleaks, pnpm audit (high+)
 merge → develop ──▶ deploy-staging.yml: build release in CI → Hostinger staging (migrate, switch, reload, smoke, auto-rollback)
                      └─▶ full Playwright suite (sandbox payments, axe) + Lighthouse CI against staging.yolmohotel.com
@@ -20,7 +22,8 @@ Branch protection: `develop` and `main` require PR + green CI; `main` only accep
 |---|---|---|---|
 | Unit | Vitest | price calc, tax, promo, date/night maths (BS↔AD), formatters, Zod schemas, components (Testing Library) | 90% on `lib/` + services |
 | Integration | Vitest + Supertest + real Postgres | every API route: happy path, validation error, auth/RBAC, not found | 85% backend |
-| Concurrency | Vitest | 20 parallel holds for 1 last room → exactly 1 succeeds | must pass |
+| Concurrency | Vitest | 20 parallel holds for 1 last room → exactly 1 succeeds; 10 for 3 rooms → 3; 5 parties for 8 experience places → 2 | must pass |
+| Payments | Vitest + mock gateway (real HTTP + signatures) | Khalti/eSewa/card happy paths, forged return URLs, tampered eSewa data, amount mismatch, outage → 503, duplicate callback, late payment after expiry (re-claim or NEEDS_ATTENTION), duplicate payment alert | must pass |
 | Contract | zod-to-openapi | frontend client types generated from backend spec; CI fails on drift | — |
 | E2E | Playwright on **staging** (Chromium, WebKit, mobile Safari/Chrome emulation); tag `@smoke` subset for the Vercel preview | search → select → pay (sandbox) → confirmation; experience booking; inquiry; admin login → edit rate → site updates; language switch | critical paths |
 | A11y | @axe-core/playwright | every page, 0 serious/critical | 0 |
