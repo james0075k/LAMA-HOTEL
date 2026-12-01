@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { DiningForm } from "@/components/forms/dining-form";
+import { LazyDiningForm } from "@/components/forms/lazy-forms";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
 import { RelatedLinks } from "@/components/sections/related-links";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -77,7 +77,7 @@ export default async function DiningPage({ params }: { params: LocaleParams }) {
             {t("formTitle")}
           </h2>
           <p className="text-cloud-slate mt-2 mb-6">{t("formIntro")}</p>
-          <DiningForm />
+          <LazyDiningForm />
         </section>
       </div>
       <RelatedLinks pages={["privateDiningEvents", "teaLounge", "rooms", "faq"]} />

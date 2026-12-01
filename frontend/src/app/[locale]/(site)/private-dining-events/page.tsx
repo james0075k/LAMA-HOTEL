@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { EnquiryForm } from "@/components/forms/enquiry-form";
+import { LazyEnquiryForm } from "@/components/forms/lazy-forms";
 import { ContactLinks } from "@/components/sections/contact-links";
 import { AnswerBlock, PageHeader } from "@/components/sections/page-header";
 import { RelatedLinks } from "@/components/sections/related-links";
@@ -48,7 +48,7 @@ export default async function EventsPage({ params }: { params: LocaleParams }) {
           <h2 id="enquiry" className="text-h3 mb-6">
             {t("formTitle")}
           </h2>
-          <EnquiryForm />
+          <LazyEnquiryForm />
         </section>
       </div>
       <RelatedLinks pages={["dining", "rooms", "contact", "faq"]} />
