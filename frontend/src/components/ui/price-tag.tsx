@@ -1,28 +1,11 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import { useCurrency } from "./currency";
 import { formatEstimate, formatNPR, type DisplayCurrency } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
-/* ── Currency preference (display only; bookings are always charged in NPR) ── */
-interface CurrencyState {
-  currency: DisplayCurrency;
-  setCurrency: (c: DisplayCurrency) => void;
-  /** Units of foreign currency per 1 NPR. Supplied by the API from Phase 5; empty = no estimates. */
-  rates: Partial<Record<Exclude<DisplayCurrency, "NPR">, number>>;
-}
-const CurrencyContext = createContext<CurrencyState | null>(null);
-
-export function CurrencyProvider({ children, rates = {} }: { children: ReactNode; rates?: CurrencyState["rates"] }) {
-  const [currency, setCurrency] = useState<DisplayCurrency>("NPR");
-  const value = useMemo(() => ({ currency, setCurrency, rates }), [currency, rates]);
-  return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
-}
-
-export function useCurrency(): CurrencyState {
-  return useContext(CurrencyContext) ?? { currency: "NPR", setCurrency: () => undefined, rates: {} };
-}
+export { CurrencyProvider, useCurrency } from "./currency";
 
 /* ── PriceTag ── */
 interface PriceTagProps {

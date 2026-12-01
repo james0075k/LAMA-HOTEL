@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { SgComponents } from "@/components/styleguide/sg-components";
 import { SgFoundations } from "@/components/styleguide/sg-foundations";
 import { SgHero } from "@/components/styleguide/sg-hero";
 import { SgMotion } from "@/components/styleguide/sg-motion";
 import { publicEnv } from "@/lib/env";
+import { CLIENT_NAMESPACES, pickMessages } from "@/lib/messages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("styleguide");
@@ -18,9 +20,10 @@ export default async function StyleguidePage({ params }: { params: Promise<{ loc
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("styleguide");
+  const messages = pickMessages(await getMessages(), [...CLIENT_NAMESPACES, "styleguide", "amenities"]);
 
   return (
-    <>
+    <NextIntlClientProvider messages={messages}>
       <SgHero />
       <div className="container-site section-y">
         <h2 className="text-h1">{t("title")}</h2>
@@ -30,6 +33,6 @@ export default async function StyleguidePage({ params }: { params: Promise<{ loc
       <SgFoundations />
       <SgComponents />
       <SgMotion />
-    </>
+    </NextIntlClientProvider>
   );
 }

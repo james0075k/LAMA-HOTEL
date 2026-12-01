@@ -19,8 +19,7 @@ function LenisLoop() {
  * Public-site providers: Motion (LazyMotion strict → use `m.*` only), reduced-motion aware config,
  * Lenis smooth scroll, toasts.
  *
- * Lenis stays mounted in both modes (swapping the tree would remount the whole page after hydration);
- * with reduced motion it is configured as plain native scrolling.
+ * Lenis stays mounted in both modes; with reduced motion it is configured as plain native scrolling.
  */
 export function SiteProviders({ children }: { children: ReactNode }) {
   const reduce = usePrefersReducedMotion();
@@ -35,10 +34,14 @@ export function SiteProviders({ children }: { children: ReactNode }) {
   return (
     <MotionConfig reducedMotion="user" transition={spring}>
       <LazyMotion features={domAnimation} strict>
-        <ReactLenis root options={options}>
-          <LenisLoop />
-          {children}
-        </ReactLenis>
+        {/*
+          Root Lenis is a childless sibling, NOT a wrapper: it sets its context state in an effect on mount, and a
+          context change above a still-streaming Suspense boundary (loading.tsx) makes React throw away the server
+          HTML and client-render the whole page. useLenis() reads the root store, so consumers still work.
+        */}
+        <ReactLenis root options={options} />
+        <LenisLoop />
+        {children}
         <Toaster />
       </LazyMotion>
     </MotionConfig>

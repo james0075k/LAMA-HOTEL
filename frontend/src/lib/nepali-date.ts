@@ -34,9 +34,4 @@ export function bsMonthYear(date: Date, locale: "en" | "ne" = "en"): string {
   return locale === "ne" ? nd.format("MMMM YYYY", "np") : nd.format("MMMM YYYY", "en");
 }
 
-/** Number of nights in [checkIn, checkOut). */
-export function nightsBetween(checkIn: Date, checkOut: Date): number {
-  const a = Date.UTC(checkIn.getFullYear(), checkIn.getMonth(), checkIn.getDate());
-  const b = Date.UTC(checkOut.getFullYear(), checkOut.getMonth(), checkOut.getDate());
-  return Math.round((b - a) / 86_400_000);
-}
+export { nightsBetween } from "./nights";

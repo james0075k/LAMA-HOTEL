@@ -1,4 +1,5 @@
-import { z } from "zod";
+// zod/mini on the client: same validation, a fraction of the bundle (full zod stays server-side).
+import * as z from "zod/mini";
 
 /** Ilam bazaar (public town coordinates — not the hotel pin). */
 export const ILAM = { lat: 26.9094, lng: 87.9282 } as const;
@@ -6,7 +7,7 @@ export const ILAM = { lat: 26.9094, lng: 87.9282 } as const;
 export const openMeteoSchema = z.object({
   current: z.object({
     temperature_2m: z.number(),
-    weather_code: z.number().int(),
+    weather_code: z.number().check(z.int()),
   }),
 });
 

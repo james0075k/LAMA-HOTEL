@@ -315,7 +315,7 @@ export function SgComponents() {
           labels={{
             previous: ui("previous"),
             next: ui("next"),
-            slide: (n, total) => ui("slide", { n, total }),
+            slide: ui.raw("slide") as string,
           }}
           items={[
             { id: "rooms", title: t("sample.c1"), caption: t("sample.c1cap"), image: img.suite, href: "/rooms" },

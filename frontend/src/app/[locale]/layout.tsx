@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { PreviewBanner } from "@/components/layout/preview-banner";
 import { routing } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env";
 import { fontVariables } from "@/lib/fonts";
+import { CLIENT_NAMESPACES, pickMessages } from "@/lib/messages";
 import "@/styles/globals.css";
 
 export function generateStaticParams() {
@@ -44,6 +45,8 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("site");
+  // Only what client components translate goes into the HTML/JS payload (all ~470 strings would bloat every page).
+  const clientMessages = pickMessages(await getMessages(), CLIENT_NAMESPACES);
 
   return (
     <html lang={locale} className={fontVariables}>
@@ -60,7 +63,7 @@ export default async function LocaleLayout({
         >
           {t("skipToContent")}
         </a>
-        <NextIntlClientProvider>
+        <NextIntlClientProvider messages={clientMessages}>
           <PreviewBanner />
           {children}
         </NextIntlClientProvider>
