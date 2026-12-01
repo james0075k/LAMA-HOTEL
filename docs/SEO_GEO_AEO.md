@@ -74,9 +74,11 @@ Rules that keep mobile Lighthouse performance ≥ 95. Each one fixed a measured 
 - **Measuring:** a local Lighthouse run against `next start` uses HTTP/1.1, so Lighthouse simulates 6 connections and the
   LCP photo queues behind ~30 script files. Staging (Nginx, HTTP/2) is the real gate. Local numbers before and after
   this pass are in docs/PROGRESS.md (2026-12-01 entry).
-- **Next candidates:** `/dining` and `/private-dining-events` (≈ 250 KB first load vs 128–141 KB elsewhere: React Hook
-  Form + Zod + Radix Select in the enquiry forms). Options: lazy-mount the forms near the viewport, or use a native
-  `<select>` on mobile. Design decision pending.
+- **Heavy below-the-fold forms load near the viewport:** `LazyDiningForm` / `LazyEnquiryForm` (`forms/lazy-forms.tsx`)
+  reserve the measured form height per breakpoint, so mounting causes no shift. /dining and /private-dining-events
+  went from ~250 KB to 139 KB first-load JS. Re-measure the reserved heights if the form fields change.
+- **Nepali font `display: "optional"`.** Mukta can't be preloaded (English pages would download it), and its late
+  swap reflowed every /ne page (CLS up to 0.09). Lighthouse CI only checks English URLs, so it wasn't caught. Now 0.
 
 ## 7. Measure
 Search Console + Bing Webmaster (sitemaps submitted), GA4 events (search_availability, begin_checkout,

@@ -5,10 +5,22 @@ Claude Code: add an entry at the end of every task. Newest at the top. Keep it s
 **Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts, Khalti + eSewa merchant
 keys, card gateway): run Phase 1 step 5–6, merge Phases 1→7 into develop, run the booking E2E against staging with sandbox
 keys, Lighthouse CI on staging (HTTP/2, the real performance gate), `/phase-review`. Code-wise, Phase 8 (QA hardening)
-can start on whatever doesn't need staging. Open design choice: lighter forms on /dining + /private-dining-events (SEO §6c).
+can start on whatever doesn't need staging (needs user approval: Phase 7 exit can only be confirmed on staging).
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
 (rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
 Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-12-01 — Phase 7: forms + Nepali CLS (branch feature/phase-7-seo)
+- /dining and /private-dining-events forms load near the viewport (space reserved at the measured height, exact at
+  360/768/1024/1440, CLS 0). First-load JS ~250 KB → 139 KB. Lighthouse mobile (HTTP/2, 3 runs): dining 94/98/99,
+  private dining & events 95/95/95 (was 86–95 / 90–93).
+- Found and fixed: **Nepali pages had CLS up to 0.093** (budget 0.05) from the Mukta font swapping in late (blocking
+  fonts made it 0). Mukta is now `display: "optional"` → CLS 0 on every /ne page tested at 360 and 1440.
+  Trade-off: on a slow first visit, Nepali text may show in the phone's system Devanagari font for that page.
+- Gates: frontend `pnpm check` green (142 unit tests), backend `pnpm check` green (258 + 2 Redis skipped).
+- Phase 7 exit — still open, needs staging: Lighthouse ≥ 95 on every template under CI (incl. room/experience
+  detail pages, which need the API), Rich Results test (needs a public URL), clean sitemap with real data.
 
 ---
 ### 2026-12-01 — Phase 7: mobile performance pass (branch feature/phase-7-seo)
