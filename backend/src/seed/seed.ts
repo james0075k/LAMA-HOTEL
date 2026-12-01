@@ -160,12 +160,12 @@ const faqs = [
 
 /** Approved signature lines (yolmo-content-voice). */
 const content = [
-  { page: "home", key: "hero.title", value: L("Wake up above the tea gardens of Ilam.") },
-  { page: "tea-lounge", key: "intro.title", value: L("Taste the hills, one flush at a time.") },
+  { page: "home", key: "hero.title", value: L("Wake up above the tea gardens of Ilam.", "इलामका चिया बगानमाथि ब्युँझनुहोस्।") },
+  { page: "tea-lounge", key: "intro.title", value: L("Taste the hills, one flush at a time.", "एक फ्लसपछि अर्को, पहाडको स्वाद।") },
   {
     page: "magic-of-ilam",
     key: "intro.title",
-    value: L("Mist in the morning, tea by noon, Kanchenjunga if you're lucky."),
+    value: L("Mist in the morning, tea by noon, Kanchenjunga if you're lucky.", "बिहान हुस्सु, दिउँसो चिया, भाग्य भए कञ्चनजङ्घा।"),
   },
 ];
 

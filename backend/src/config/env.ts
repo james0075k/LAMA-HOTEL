@@ -47,6 +47,8 @@ export const envSchema = z
     SENTRY_DSN: optional,
     /** Requests per IP per minute on /v1. */
     RATE_LIMIT_PER_MIN: z.coerce.number().int().positive().default(300),
+    /** Public form submissions (enquiries, table requests, newsletter) per IP per hour. Raise only for E2E stacks. */
+    FORM_RATE_LIMIT_PER_HOUR: z.coerce.number().int().positive().default(10),
     /** Failed logins per IP per 15 minutes (ARCHITECTURE §7). */
     LOGIN_RATE_LIMIT: z.coerce.number().int().positive().default(5),
     /** argon2id memory cost (KiB). OWASP minimum 19 MiB; tests may lower it for speed. */

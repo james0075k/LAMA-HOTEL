@@ -5787,7 +5787,7 @@ export interface components {
             body: {
                 [key: string]: unknown;
             };
-            cover: components["schemas"]["Image"] & (Record<string, never> | null);
+            cover: components["schemas"]["Image"] | null;
             excerpt: string;
             id: string;
             /** Format: date-time */
@@ -5811,7 +5811,7 @@ export interface components {
         };
         PostSummary: {
             authorName: string;
-            cover: components["schemas"]["Image"] & (Record<string, never> | null);
+            cover: components["schemas"]["Image"] | null;
             excerpt: string;
             id: string;
             /** Format: date-time */

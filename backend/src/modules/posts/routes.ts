@@ -41,7 +41,8 @@ const postSummarySchema = z
     slug: z.string(),
     title: z.string(),
     excerpt: z.string(),
-    cover: publicImageSchema.nullable(),
+    // Explicit union: `.nullable()` on a registered schema renders as allOf[$ref, null] = never null in clients.
+    cover: z.union([publicImageSchema, z.null()]),
     authorName: z.string(),
     publishedAt: z.date(),
   })

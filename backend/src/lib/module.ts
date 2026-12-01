@@ -8,11 +8,11 @@ export async function invalidate(ctx: AppContext, tags: string[]): Promise<void>
   ctx.revalidate.notify(tags);
 }
 
-/** Public forms (enquiries, reservations, newsletter): 10 submissions per IP per hour. */
+/** Public forms (enquiries, reservations, newsletter): FORM_RATE_LIMIT_PER_HOUR (default 10) per IP per hour. */
 export function formLimiter(ctx: AppContext, name: string) {
   return rateLimit({
     windowMs: 60 * 60_000,
-    limit: 10,
+    limit: ctx.env.FORM_RATE_LIMIT_PER_HOUR,
     standardHeaders: "draft-8",
     legacyHeaders: false,
     ...(ctx.rateLimitStore ? { store: ctx.rateLimitStore(`rl:form:${name}:`), passOnStoreError: true } : {}),

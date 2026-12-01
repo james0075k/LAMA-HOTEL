@@ -1804,15 +1804,12 @@
             "type": "string"
           },
           "cover": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Image"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
@@ -1850,15 +1847,12 @@
             "type": "string"
           },
           "cover": {
-            "allOf": [
+            "anyOf": [
               {
                 "$ref": "#/components/schemas/Image"
               },
               {
-                "type": [
-                  "object",
-                  "null"
-                ]
+                "type": "null"
               }
             ]
           },
