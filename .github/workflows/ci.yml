@@ -154,12 +154,23 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
           pnpm exec playwright test --project=chromium
+      - name: Lighthouse CI on every template (production-mode build, mobile)
+        working-directory: frontend
+        env:
+          # Production mode = indexable pages, so SEO is scored for real; the site URL is the local one.
+          NEXT_PUBLIC_ENV: production
+          NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3100
+          PORT: "3100"
+        run: |
+          pnpm build
+          pnpm lhci
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: e2e-report
           path: |
             frontend/playwright-report
+            frontend/.lighthouseci
             api.log
             mock-gateway.log
           retention-days: 7
