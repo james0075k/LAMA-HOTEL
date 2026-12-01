@@ -55,6 +55,29 @@ consistent citations on Nepali directories. Embed map + "Getting here" page with
   Wi-Fi/parking, and publishing the 4 guide drafts after review.
 - Launch check (Phase 9): no visible [[TODO]] anywhere on the production site.
 
+## 6c. Performance (Phase 7 performance pass, 2026-12-01)
+Rules that keep mobile Lighthouse performance ≥ 95. Each one fixed a measured problem.
+- **No `loading.tsx` above public (ISR) pages.** Next bakes the Suspense boundary into the static HTML: the skeleton
+  paints first, and the real page sits in a hidden `<div>` until an inline `$RC()` script swaps it in. That gave a late
+  LCP and a 72 px layout shift (CLS 0.087) on phones. Prefetched routes don't need it for client navigation either.
+  Guarded by `tests/unit/perf-guards.test.ts`. (This replaces the Phase 4 "loading.tsx on every page" rule.)
+- **Nothing in the site layout imports an animation library.** Header icons (`icons/animated/css-icons.tsx`), the
+  sticky book bar and the page crossfade are CSS transitions or keyframes. `m.*` elements belong in page sections only.
+- **Deferred until load + idle (`lib/when-idle.ts`):** Lenis (never loaded with reduced motion); GSAP scenes; Motion's
+  animation engine (`LazyMotion` async features); and the Sonner toaster. The last two also load on the first
+  pointer/key interaction, so they're ready before any result.
+- **GSAP only where the scene runs:** `GsapSection media="…"` stops phones downloading desktop-only scenes (Magic
+  story pin ≥ 1024 px, hero scrub ≥ 768 px). The home hero intro is CSS (`fog-part`, `settle-up` keyframes).
+- **Radix Dialog for the mobile menu** loads on hover/focus/touch of the menu button (`mobile-nav-sheet.tsx`).
+- **No viewport prefetch of heavy routes from always-mounted chrome** (`/book` link in the sticky bar uses
+  `prefetch={false}`).
+- **Measuring:** a local Lighthouse run against `next start` uses HTTP/1.1, so Lighthouse simulates 6 connections and the
+  LCP photo queues behind ~30 script files. Staging (Nginx, HTTP/2) is the real gate. Local numbers before and after
+  this pass are in docs/PROGRESS.md (2026-12-01 entry).
+- **Next candidates:** `/dining` and `/private-dining-events` (≈ 250 KB first load vs 128–141 KB elsewhere: React Hook
+  Form + Zod + Radix Select in the enquiry forms). Options: lazy-mount the forms near the viewport, or use a native
+  `<select>` on mobile. Design decision pending.
+
 ## 7. Measure
 Search Console + Bing Webmaster (sitemaps submitted), GA4 events (search_availability, begin_checkout,
 purchase with value, experience_book, inquiry_submit, whatsapp_click), Clarity heatmaps, monthly report in admin.

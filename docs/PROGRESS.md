@@ -1,13 +1,44 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 7 — SEO · GEO · AEO (code done; mobile performance ≥ 95 still open) · Phases 1–7 merge waits for server setup
+## Current phase: 7 — SEO · GEO · AEO (code + performance pass done; ≥ 95 to be confirmed on staging) · Phases 1–7 merge waits for server setup
 **Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts, Khalti + eSewa merchant
-keys, card gateway): run Phase 1 step 5–6, merge Phases 1→5 into develop, run the booking E2E against staging with sandbox
-keys, Lighthouse CI on staging, `/phase-review`. Code-wise, Phase 6 (admin dashboard) can start.
+keys, card gateway): run Phase 1 step 5–6, merge Phases 1→7 into develop, run the booking E2E against staging with sandbox
+keys, Lighthouse CI on staging (HTTP/2, the real performance gate), `/phase-review`. Code-wise, Phase 8 (QA hardening)
+can start on whatever doesn't need staging. Open design choice: lighter forms on /dining + /private-dining-events (SEO §6c).
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
 (rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
 Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-12-01 — Phase 7: mobile performance pass (branch feature/phase-7-seo)
+(Earlier entries carry dates 12-02 and 12-03; they were written before this one despite the dates.)
+- Root causes found (measured, not guessed):
+  1. **`loading.tsx` on every public page shipped the skeleton inside the static ISR HTML.** The real content sat in a
+     hidden div until an inline script swapped it in → LCP gated on that, plus an intermittent 72 px shift (CLS 0.087).
+     Removed all 14 (and the unused PageSkeleton). Guard test added. This replaces the Phase 4 "loading.tsx everywhere" rule.
+  2. Shared layout pulled Motion's full engine (header icons were `m.*`), Lenis, Radix Dialog (mobile menu) and Sonner
+     into every page's first load.
+  3. GSAP (~20 KB gz) downloaded and ran on phones for desktop-only scenes, during hydration.
+- Changes: header icons + sticky bar + page crossfade → CSS; LazyMotion features async after idle or first interaction;
+  Lenis created after load + idle (never with reduced motion; dialogs read it from the ticker store); mobile menu sheet
+  loads on hover/focus/touch (focus returns to the button); toaster after idle or first interaction; `GsapSection media`
+  so phones never fetch desktop scenes; home hero intro is CSS; GSAP waits for load + idle; sticky-bar `/book` link
+  not viewport-prefetched. Motion skill + SEO_GEO_AEO §6c updated with the rules.
+- Lighthouse mobile performance, local (no API → list pages show fallbacks; this laptop's results swing ±5–10):
+  - Before, HTTP/1.1: home 97 · magic 90 · rooms 91 · experiences 83 · FAQ 88 · about 100.
+  - After, HTTP/2 via a local TLS proxy (≈ staging Nginx), 14 templates: text pages 97–100. Rooms, experiences and
+    tea lounge 98–99; magic 94–97; home 93–98; dining 86–95; private dining & events 90–93.
+  - After, the real CI config (`PORT=3100 pnpm lhci`, HTTP/1.1, median of 3): home 97, rooms 99, a11y and best practices 100.
+    It stops at /rooms/garden-room locally (404 without the API) — CI has the API.
+  - Local HTTP/1.1 penalises photo pages: Lighthouse simulates 6 connections and the LCP image queues behind the JS.
+    Staging is the real gate.
+- Still below 95 sometimes: /dining and /private-dining-events (~250 KB first load: RHF + Zod + Radix Select forms).
+  Options in SEO §6c — needs a design decision.
+- Local tip: run `pnpm lhci` with `PORT=3100` (CI sets it; without it the server listens on :3000 and every run fails).
+- Tests: frontend 141 unit (+8: ticker late-Lenis, focus return, inert book bar, GSAP media gate, idle helpers, guard).
+  `pnpm check` green. Playwright **not run** — no Docker/API on this machine; run it before merging.
+- Next: staging Lighthouse once the server exists; decide the form approach for the two dining pages.
 
 ---
 ### 2026-12-03 — Phase 7: SEO · GEO · AEO · i18n · performance (branch feature/phase-7-seo)

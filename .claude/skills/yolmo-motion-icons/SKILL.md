@@ -15,27 +15,38 @@ Language: **drift, settle, steep** (see `docs/DESIGN_SYSTEM.md §6`). Smooth on 
 - **Embla** → every carousel. Don't hand-roll drag logic.
 - **Lucide** → all icons; lucide-animated components for the few hover-animated ones.
 
-## Setup patterns
+## Setup patterns (as built: `src/components/motion/site-providers.tsx`)
 ```tsx
-// app/[locale]/(site)/providers.tsx — "use client"
-import { LazyMotion, domAnimation, MotionConfig } from "motion/react";
-import { ReactLenis } from "lenis/react";
-export function SiteProviders({ children }: { children: React.ReactNode }) {
-  const reduce = usePrefersReducedMotion();
+// Nothing here is on the critical path to first paint (Phase 7 performance pass; docs/SEO_GEO_AEO.md §6c).
+const loadFeatures = () =>
+  new Promise<void>((r) => { afterIdleOrInteraction(r); })            // lib/when-idle.ts
+    .then(() => import("./motion-features").then((m) => m.default));  // domAnimation, ~22 KB gz, async
+export function SiteProviders({ children }: { children: ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user" transition={{ type: "spring", stiffness: 260, damping: 30 }}>
-      <LazyMotion features={domAnimation} strict>
-        {reduce ? children : <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>{children}</ReactLenis>}
+    <MotionConfig reducedMotion="user" transition={spring}>
+      <LazyMotion features={loadFeatures} strict>
+        <DeferredLenis />   {/* new Lenis() after load + idle via import("lenis"); never with reduced motion */}
+        {children}
+        <LazyToaster />     {/* Sonner after idle or first interaction */}
       </LazyMotion>
     </MotionConfig>
   );
 }
 ```
+- **Layout-level chrome (header, sticky bar, page crossfade) uses CSS transitions/keyframes, never `m.*`**: anything
+  the layout imports ships on every page. Header icons live in `icons/animated/css-icons.tsx`.
+- Read Lenis through `useLenisLock` / `getLenis()` (the ticker store), never `lenis/react`: that would pull Lenis
+  back into the first-load bundle.
+- `m.*` elements render their initial state until the async features arrive. Never make content depend on an
+  animation to become visible.
+- GSAP scenes: `<GsapSection scene={…} media="(min-width: 1024px)">`. GSAP loads only after load + idle, near the
+  viewport, and only where the media query matches. Intros that must play with the first paint are CSS.
+- No `loading.tsx` above public ISR pages (it ships the skeleton in the static HTML; see SEO §6c).
 - Use `m.div` (not `motion.div`) under `LazyMotion strict` to keep bundles small.
-- GSAP only inside client components loaded with `next/dynamic` for the sections that need it; register plugins once;
-  use `useGSAP(() => {...}, { scope: ref })` so everything is cleaned up on unmount/route change.
-- Sync Lenis + ScrollTrigger: `lenis.on('scroll', ScrollTrigger.update)` and drive Lenis from `gsap.ticker`
-  (`gsap.ticker.add(t => lenis.raf(t * 1000)); gsap.ticker.lagSmoothing(0)`). One RAF loop, no jitter.
+- GSAP is imported dynamically by `GsapSection` (`gsap-runtime.ts` registers plugins once); `gsap.context()` reverts
+  everything on unmount/route change.
+- Lenis + ScrollTrigger stay in sync through `lenis-ticker.ts`: one RAF loop, handed to `gsap.ticker` while a scene
+  lives. Scroll listeners registered before Lenis loads are attached when it arrives.
 - Call `ScrollTrigger.refresh()` after images/fonts load and on locale change.
 - Stop Lenis when a dialog/sheet opens (`lenis.stop()` / `start()`), and add `data-lenis-prevent` to scrollable panels and Embla viewports.
 - `gsap.matchMedia()` for different desktop/mobile timelines; on `(prefers-reduced-motion: reduce)` create nothing.
