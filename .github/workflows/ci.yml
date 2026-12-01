@@ -84,6 +84,83 @@ jobs:
           git diff --exit-code -- openapi.json ../frontend/src/lib/api/schema.d.ts
       - run: pnpm build
 
+  # Full stack E2E: seeded API + mock payment gateways + the built site → every Playwright test (booking flows included).
+  e2e:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_USER: yolmo, POSTGRES_PASSWORD: yolmo, POSTGRES_DB: yolmo_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U yolmo" --health-interval 5s --health-retries 10
+    env:
+      # API (no Redis: single process, inline mail, expire-holds on an interval)
+      NODE_ENV: development
+      LOG_LEVEL: warn
+      DATABASE_URL: postgresql://yolmo:yolmo@localhost:5432/yolmo_e2e
+      FRONTEND_URL: http://127.0.0.1:3000
+      CORS_ORIGINS: http://127.0.0.1:3000
+      JWT_ACCESS_SECRET: e2e-access-secret-at-least-32-characters-long
+      JWT_REFRESH_SECRET: e2e-refresh-secret-at-least-32-characters-long
+      TOTP_ENC_KEY: Y2ktb25seS10b3RwLWtleS0zMi1ieXRlcy1sb25nISE=
+      FORM_RATE_LIMIT_PER_HOUR: "10000"
+      RATE_LIMIT_PER_MIN: "10000"
+      PAYMENTS_MODE: sandbox
+      KHALTI_SECRET_KEY: e2e_test_key
+      KHALTI_BASE_URL: http://127.0.0.1:4010/khalti
+      ESEWA_PRODUCT_CODE: EPAYTEST
+      ESEWA_SECRET_KEY: 8gBm/:&EnhH.1/q # eSewa's published sandbox secret
+      ESEWA_FORM_URL: http://127.0.0.1:4010/esewa/form
+      ESEWA_STATUS_URL: http://127.0.0.1:4010/esewa/status
+      CARD_GATEWAY: mock
+      MOCK_GATEWAY_URL: http://127.0.0.1:4010
+      SEED_OWNER_EMAIL: owner@e2e.test
+      SEED_OWNER_PASSWORD: e2e-owner-passphrase-123
+      SEED_DEMO_SLOTS: "true"
+      # Site
+      NEXT_PUBLIC_ENV: local
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      API_INTERNAL_URL: http://127.0.0.1:4000/v1
+      API_PROXY_TARGET: http://127.0.0.1:4000
+      EXPECT_NOINDEX: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: "${{ env.PNPM_VERSION }}" }
+      - uses: actions/setup-node@v4
+        with: { node-version-file: backend/.nvmrc, cache: pnpm, cache-dependency-path: "**/pnpm-lock.yaml" }
+      - name: API — install, migrate, seed, build
+        working-directory: backend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm prisma migrate deploy
+          pnpm db:seed
+          pnpm build
+      - name: Start the mock gateway and the API
+        working-directory: backend
+        run: |
+          nohup pnpm mock:gateway > ../mock-gateway.log 2>&1 &
+          nohup node dist/server.js > ../api.log 2>&1 &
+          # API healthy + mock gateway answering (any HTTP status) before the tests start.
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://127.0.0.1:4000/v1/healthz && curl -s -o /dev/null http://127.0.0.1:4010/ && break; sleep 1; done
+          curl -fsS http://127.0.0.1:4000/v1/payments/providers
+      - name: Site — install + Playwright (all tests)
+        working-directory: frontend
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test --project=chromium
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-report
+          path: |
+            frontend/playwright-report
+            api.log
+            mock-gateway.log
+          retention-days: 7
+
   security:
     runs-on: ubuntu-latest
     steps:
