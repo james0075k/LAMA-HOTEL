@@ -27,14 +27,29 @@ export function bookingSearch(range: DateRange | undefined, adults: number, chil
   return q.toString();
 }
 
-/** Dates + guests → /book. Glass when it sits on the hero photo, solid elsewhere. */
-export function BookingBar({ onPhoto = false, className }: { onPhoto?: boolean; className?: string }) {
+const fromIso = (iso: string) => {
+  const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** Dates + guests → /book. Glass when it sits on the hero photo, solid elsewhere. `initial` prefills "change search". */
+export function BookingBar({
+  onPhoto = false,
+  initial,
+  className,
+}: {
+  onPhoto?: boolean;
+  initial?: { checkIn: string; checkOut: string; adults: number; children: number };
+  className?: string;
+}) {
   const t = useTranslations("booking");
   const ui = useTranslations("ui");
   const router = useRouter();
-  const [range, setRange] = useState<DateRange | undefined>();
-  const [adults, setAdults] = useState(2);
-  const [children, setChildren] = useState(0);
+  const [range, setRange] = useState<DateRange | undefined>(
+    initial ? { from: fromIso(initial.checkIn), to: fromIso(initial.checkOut) } : undefined,
+  );
+  const [adults, setAdults] = useState(initial?.adults ?? 2);
+  const [children, setChildren] = useState(initial?.children ?? 0);
   const [error, setError] = useState<string | null>(null);
   const cta = useHoverActive();
 

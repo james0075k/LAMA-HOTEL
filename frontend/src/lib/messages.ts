@@ -15,6 +15,12 @@ export const CLIENT_NAMESPACES = [
   "ui",
 ] as const;
 
+/**
+ * Namespaces only a few pages need on the client. Those pages wrap their content in a nested NextIntlClientProvider
+ * (see components/booking/book-messages.tsx) so every other page doesn't download these strings.
+ */
+export const PAGE_SCOPED_NAMESPACES = ["book"] as const;
+
 export function pickMessages(messages: AbstractIntlMessages, namespaces: readonly string[]): AbstractIntlMessages {
   return Object.fromEntries(Object.entries(messages).filter(([k]) => namespaces.includes(k)));
 }
