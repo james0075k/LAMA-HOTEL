@@ -10,16 +10,27 @@ export interface Cache {
   bust(tags: string[]): Promise<void>;
 }
 
+/** Cached values are stored as JSON (Redis) — the memory cache does the same so tests see what production sees. */
+export function encode(value: unknown): string {
+  return JSON.stringify(value);
+}
+/** Exactly what Date#toJSON produces — nothing looser, so ordinary text is never turned into a date. */
+const ISO_TIMESTAMP = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+/** JSON → value with Dates restored (response schemas use z.date(); a string would fail them on a cache hit). */
+export function decode(raw: string): unknown {
+  return JSON.parse(raw, (_key, v: unknown) => (typeof v === "string" && ISO_TIMESTAMP.test(v) ? new Date(v) : v));
+}
+
 /** Single-process cache (tests, local dev without Redis). */
 export function memoryCache(): Cache & { size(): number } {
-  const store = new Map<string, { value: unknown; expires: number }>();
+  const store = new Map<string, { value: string; expires: number }>();
   const tagIndex = new Map<string, Set<string>>();
   return {
     async wrap(key, ttl, tags, fn) {
       const hit = store.get(key);
-      if (hit && hit.expires > Date.now()) return hit.value as Awaited<ReturnType<typeof fn>>;
+      if (hit && hit.expires > Date.now()) return decode(hit.value) as Awaited<ReturnType<typeof fn>>;
       const value = await fn();
-      store.set(key, { value, expires: Date.now() + ttl * 1000 });
+      store.set(key, { value: encode(value), expires: Date.now() + ttl * 1000 });
       for (const t of tags) {
         const set = tagIndex.get(t) ?? new Set();
         set.add(key);
@@ -49,14 +60,14 @@ export function redisCache(redis: Redis, prefix: string): Cache {
     async wrap(key, ttl, tags, fn) {
       try {
         const raw = await redis.get(k(key));
-        if (raw !== null) return JSON.parse(raw) as Awaited<ReturnType<typeof fn>>;
+        if (raw !== null) return decode(raw) as Awaited<ReturnType<typeof fn>>;
       } catch (err) {
         logger.warn({ err }, "cache read failed; serving from source");
         return fn();
       }
       const value = await fn();
       try {
-        const multi = redis.multi().set(k(key), JSON.stringify(value), "EX", ttl);
+        const multi = redis.multi().set(k(key), encode(value), "EX", ttl);
         for (const t of tags) multi.sadd(tagKey(t), k(key)).expire(tagKey(t), ttl * 2);
         await multi.exec();
       } catch (err) {

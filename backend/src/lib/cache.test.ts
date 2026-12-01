@@ -30,3 +30,19 @@ describe("memoryCache", () => {
     vi.useRealTimers();
   });
 });
+
+describe("cached values survive serialisation like Redis", () => {
+  it("dates come back as Date objects (response schemas use z.date())", async () => {
+    const cache = memoryCache();
+    const value = {
+      publishedAt: new Date("2026-03-15T04:15:00.000Z"),
+      title: "2026-03-15T04:15:00.000Z is a title",
+      n: 1,
+    };
+    await cache.wrap("k", 60, [], () => Promise.resolve(value));
+    const again = await cache.wrap<typeof value>("k", 60, [], () => Promise.reject(new Error("should be cached")));
+    expect(again.publishedAt).toBeInstanceOf(Date);
+    expect(again.publishedAt.toISOString()).toBe("2026-03-15T04:15:00.000Z");
+    expect(again.n).toBe(1);
+  });
+});

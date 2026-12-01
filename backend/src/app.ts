@@ -30,6 +30,7 @@ import { ratesRoutes } from "./modules/rates/routes";
 import { reviewsRoutes } from "./modules/reviews/routes";
 import { roomsRoutes } from "./modules/rooms/routes";
 import { settingsRoutes } from "./modules/settings/routes";
+import { sitemapRoutes } from "./modules/sitemap/routes";
 import { usersRoutes } from "./modules/users/routes";
 
 /** Every feature module. Each registers its own OpenAPI paths when built. */
@@ -52,6 +53,7 @@ export const modules = [
   adminBookingsRoutes,
   ratesRoutes,
   adminOpsRoutes,
+  sitemapRoutes,
 ] as const;
 
 /** Builds the Express app. Dependencies are injected so tests use memory cache/queues and a test DB. */
