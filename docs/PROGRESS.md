@@ -1,13 +1,29 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 5 — Booking engine + payments (code done) · Phases 1–5 merge waits for server setup
+## Current phase: 6 — Admin dashboard (code done) · Phases 1–6 merge waits for server setup
 **Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts, Khalti + eSewa merchant
 keys, card gateway): run Phase 1 step 5–6, merge Phases 1→5 into develop, run the booking E2E against staging with sandbox
 keys, Lighthouse CI on staging, `/phase-review`. Code-wise, Phase 6 (admin dashboard) can start.
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
 (rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
 Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+
+---
+### 2026-12-02 — Phase 6: admin dashboard (branch feature/phase-6-admin)
+- Backend: permissions for bookings/refunds/rates/offers/guests/reports; admin bookings (list, search, CSV with
+  formula-injection guard, detail + history, check-in/out, no-show, cancel with policy or manager-chosen refund,
+  resolve NEEDS_ATTENTION, offline payments, refunds sent), walk-in/phone bookings on the same anti-double-booking
+  claim, room calendar, rates grid + bulk edit + rate plans, experience sessions, promo codes, gift vouchers, guests,
+  dashboard (money for managers only), reports (occupancy, ADR, RevPAR, sources). Migration: Booking.staffNotes.
+- Frontend /admin: login + 2FA, role-filtered shell, idle sign-out, every area from the phase prompt, Tiptap journal,
+  signed Cloudinary uploads, Recharts reports. Staff guide: docs/STAFF_GUIDE.md.
+- Bugs fixed: PATCH re-applied defaults (FAQ/room/rate edits reset other fields) — patchOf + regression tests;
+  nullable price schema rendered never-null; bookings stamped with DB clock instead of app clock; post-login redirect
+  allowed `..`; unlabelled EN/NE textareas and focusable hidden chart (found by axe).
+- Tests: backend 253 (+2 Redis in CI), coverage 92.9 % lines / 75.7 % branches (just above the gate — add tests);
+  frontend 122 unit; Playwright 122/122 desktop + mobile incl. admin per role with API 403 checks.
+- Next: Phase 7 — SEO · GEO · AEO · i18n · performance.
 
 ---
 ### 2026-12-01 — Phase 5: booking engine + payments (branch feature/phase-5-booking)

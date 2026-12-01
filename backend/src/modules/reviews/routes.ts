@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { patchOf } from "../../lib/patch-schema";
 import type { Prisma, Review } from "../../generated/prisma/client";
 import { ReviewSource } from "../../generated/prisma/enums";
 import { audit, type Actor } from "../../lib/audit";
@@ -25,7 +26,7 @@ const reviewBody = z
     bookingId: z.string().max(64).nullable().optional(),
   })
   .meta({ id: "ReviewInput" });
-const reviewUpdateBody = reviewBody.partial().meta({ id: "ReviewUpdate" });
+const reviewUpdateBody = patchOf(reviewBody).meta({ id: "ReviewUpdate" });
 
 const reviewPublicSchema = z
   .object({

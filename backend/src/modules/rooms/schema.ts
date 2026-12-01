@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patchOf } from "../../lib/patch-schema";
 import { RoomStatus } from "../../generated/prisma/enums";
 import { slugSchema } from "../../lib/http";
 import { localeSchema, localizedSchema } from "../../lib/i18n";
@@ -46,7 +47,7 @@ export const roomTypeBody = z
   })
   .meta({ id: "RoomTypeInput" });
 
-export const roomTypeUpdateBody = roomTypeBody.partial().meta({ id: "RoomTypeUpdate" });
+export const roomTypeUpdateBody = patchOf(roomTypeBody).meta({ id: "RoomTypeUpdate" });
 
 export const roomSchema = z
   .object({ id: z.string(), number: z.string(), status: z.enum(RoomStatus), notes: z.string().nullable() })
@@ -86,4 +87,4 @@ export const roomBody = z
     notes: z.string().max(500).nullable().optional(),
   })
   .meta({ id: "RoomInput" });
-export const roomUpdateBody = roomBody.partial().meta({ id: "RoomUpdate" });
+export const roomUpdateBody = patchOf(roomBody).meta({ id: "RoomUpdate" });

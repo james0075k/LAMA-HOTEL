@@ -43,7 +43,7 @@ export function stayDates(checkIn: string, checkOut: string): string[] {
   return out;
 }
 
-function validateStay(checkIn: string, checkOut: string, now: Date, prefix = ""): string[] {
+export function validateStay(checkIn: string, checkOut: string, now: Date, prefix = ""): string[] {
   const today = todayInNepal(now);
   if (checkIn < today) throw fieldError(`${prefix}checkIn`, "Check-in can't be in the past. Choose today or later.");
   if (checkIn > addDaysIso(today, MAX_DAYS_AHEAD)) {
@@ -68,7 +68,7 @@ export function freeCancellationUntil(checkIn: string, days: number, checkInTime
   return new Date(`${addDaysIso(checkIn, -days)}T${checkInTime}:00+05:45`);
 }
 
-interface RoomMeta {
+export interface RoomMeta {
   ratePlanId: string;
   ratePlanCode: string;
   roomIds: string[];
@@ -79,7 +79,7 @@ interface ExperienceMeta {
   startsAt: string;
 }
 
-function roomMeta(meta: unknown): RoomMeta {
+export function roomMeta(meta: unknown): RoomMeta {
   const m = meta as Partial<RoomMeta> | null;
   return {
     ratePlanId: m?.ratePlanId ?? "",
@@ -89,9 +89,9 @@ function roomMeta(meta: unknown): RoomMeta {
   };
 }
 
-type BookingRow = Prisma.BookingGetPayload<{ include: { items: true; payments: true; guest: true } }>;
+export type BookingRow = Prisma.BookingGetPayload<{ include: { items: true; payments: true; guest: true } }>;
 
-async function loadBooking(db: Db, where: { ref: string } | { id: string }): Promise<BookingRow | null> {
+export async function loadBooking(db: Db, where: { ref: string } | { id: string }): Promise<BookingRow | null> {
   return db.booking.findUnique({
     where,
     include: { items: true, payments: { orderBy: { createdAt: "asc" } }, guest: true },
@@ -99,7 +99,7 @@ async function loadBooking(db: Db, where: { ref: string } | { id: string }): Pro
 }
 
 /** Rooms of a type that are free on every date (confirmed nights and live holds count as taken). */
-async function freeRoomIds(db: Db, roomTypeId: string, dates: string[], now: Date): Promise<string[]> {
+export async function freeRoomIds(db: Db, roomTypeId: string, dates: string[], now: Date): Promise<string[]> {
   const rooms = await db.room.findMany({
     where: { roomTypeId, status: "ACTIVE" },
     orderBy: { number: "asc" },
@@ -125,7 +125,7 @@ async function freeRoomIds(db: Db, roomTypeId: string, dates: string[], now: Dat
  * wait for the other transaction, so only one of them can ever own a night. A partial claim is undone and the next
  * free room is tried. Returns the claimed room ids (fewer than `count` = sold out).
  */
-async function claimRooms(
+export async function claimRooms(
   tx: Db,
   opts: {
     roomTypeId: string;
@@ -167,13 +167,13 @@ async function claimRooms(
 }
 
 /** Atomic capacity update (ARCHITECTURE §5.6): 0 rows = sold out. */
-async function claimSeats(tx: Db, slotId: string, guests: number): Promise<boolean> {
+export async function claimSeats(tx: Db, slotId: string, guests: number): Promise<boolean> {
   const n =
     await tx.$executeRaw`UPDATE "ExperienceSlot" SET booked = booked + ${guests} WHERE id = ${slotId} AND booked + ${guests} <= capacity`;
   return n === 1;
 }
 
-async function releaseInventory(tx: Db, booking: Pick<BookingRow, "id" | "items">): Promise<void> {
+export async function releaseInventory(tx: Db, booking: Pick<BookingRow, "id" | "items">): Promise<void> {
   await tx.roomNight.deleteMany({ where: { bookingId: booking.id } });
   for (const item of booking.items) {
     if (item.kind !== "EXPERIENCE") continue;
@@ -573,6 +573,8 @@ export function bookingsService(
             breakdown: price as unknown as Prisma.InputJsonValue,
             holdExpiresAt,
             holdKey: key,
+            // App clock, not the DB clock: reports and tests use one notion of "now".
+            createdAt: now,
           },
         });
         if (stay) {
@@ -870,9 +872,10 @@ export function bookingsService(
   async function notify(b: BookingRow, outcome: "confirmed" | "duplicate" | "attention" | "cancelled") {
     const data = await mailData(b);
     const locale: Locale = b.locale === "ne" ? "ne" : "en";
-    if (outcome === "confirmed" && b.guest)
+    // Walk-in / phone guests may have no email.
+    if (outcome === "confirmed" && b.guest?.email)
       await ctx.mail.enqueue({ template: "bookingConfirmed", to: b.guest.email, locale, data });
-    if (outcome === "cancelled" && b.guest)
+    if (outcome === "cancelled" && b.guest?.email)
       await ctx.mail.enqueue({ template: "bookingCancelled", to: b.guest.email, locale, data });
     if (env.STAFF_NOTIFY_EMAIL) {
       const reason =
@@ -1073,6 +1076,17 @@ export function bookingsService(
     expireHolds,
     validatePromo,
     providers: () => [...providers.keys()],
+    /** Guest email only (staff actions: the staff member already knows). */
+    async guestMail(bookingId: string, kind: "bookingConfirmed" | "bookingCancelled") {
+      const b = await loadBooking(prisma, { id: bookingId });
+      if (!b?.guest?.email) return;
+      await ctx.mail.enqueue({
+        template: kind,
+        to: b.guest.email,
+        locale: b.locale === "ne" ? "ne" : "en",
+        data: await mailData(b),
+      });
+    },
   };
 }
 

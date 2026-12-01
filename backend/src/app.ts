@@ -13,6 +13,8 @@ import { authenticate } from "./middleware/auth";
 import { errorHandler, notFound } from "./middleware/error-handler";
 import { genRequestId } from "./middleware/request-id";
 import { auditRoutes } from "./modules/audit/routes";
+import { adminBookingsRoutes } from "./modules/admin-bookings/routes";
+import { adminOpsRoutes } from "./modules/admin-ops/routes";
 import { authRoutes } from "./modules/auth/routes";
 import { bookingsRoutes } from "./modules/bookings/routes";
 import { contentRoutes } from "./modules/content/routes";
@@ -24,6 +26,7 @@ import { type HealthDeps, healthRouter } from "./modules/health/routes";
 import { mediaRoutes } from "./modules/media/routes";
 import { newsletterRoutes } from "./modules/newsletter/routes";
 import { postsRoutes } from "./modules/posts/routes";
+import { ratesRoutes } from "./modules/rates/routes";
 import { reviewsRoutes } from "./modules/reviews/routes";
 import { roomsRoutes } from "./modules/rooms/routes";
 import { settingsRoutes } from "./modules/settings/routes";
@@ -46,6 +49,9 @@ export const modules = [
   newsletterRoutes,
   mediaRoutes,
   bookingsRoutes,
+  adminBookingsRoutes,
+  ratesRoutes,
+  adminOpsRoutes,
 ] as const;
 
 /** Builds the Express app. Dependencies are injected so tests use memory cache/queues and a test DB. */

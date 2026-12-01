@@ -196,3 +196,17 @@ export const slugSchema = z
   .max(80)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "lowercase words separated by hyphens");
 export const slugParams = z.object({ slug: slugSchema });
+
+/** Guards for hand-written (non-JSON) staff routes such as CSV exports: signed in + permission. */
+export function requirePermission(permission: Permission): RequestHandler[] {
+  return [
+    requireUser,
+    (req, _res, next) => {
+      if (req.user && !can(req.user.role, permission)) {
+        next(new AppError(ErrorCode.FORBIDDEN, 403, "Your role can't do this. Ask the owner if you need access."));
+        return;
+      }
+      next();
+    },
+  ];
+}

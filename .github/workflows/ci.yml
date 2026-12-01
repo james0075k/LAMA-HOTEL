@@ -118,6 +118,9 @@ jobs:
       SEED_OWNER_EMAIL: owner@e2e.test
       SEED_OWNER_PASSWORD: e2e-owner-passphrase-123
       SEED_DEMO_SLOTS: "true"
+      # Admin E2E signs in as the seeded owner and creates one account per role.
+      E2E_OWNER_EMAIL: owner@e2e.test
+      E2E_OWNER_PASSWORD: e2e-owner-passphrase-123
       # Site
       NEXT_PUBLIC_ENV: local
       NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000

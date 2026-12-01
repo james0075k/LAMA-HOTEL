@@ -222,7 +222,8 @@ OpenAPI spec generated from Zod (`zod-to-openapi`) at `/v1/docs` (admin-only in 
 ## 7. Security
 - Auth: email + password (argon2id), access JWT 15 min + refresh 7 days, **httpOnly Secure SameSite=Lax first-party
   cookies** (browser always calls same-origin `/v1`, see DEPLOYMENT §A), refresh rotation, optional TOTP 2FA for OWNER/MANAGER. Login rate limit 5/15 min/IP.
-- RBAC matrix in `middleware/rbac.ts`; every admin mutation writes `AuditLog`.
+- RBAC matrix in `src/lib/rbac.ts` (Phase 6 adds bookings, refunds, rates, offers, guests, reports; staff guide in docs/STAFF_GUIDE.md); every admin mutation writes `AuditLog`.
+- PATCH bodies use `patchOf()` (lib/patch-schema.ts): `.partial()` re-applied `.default()`s and silently reset unsent fields.
 - Helmet + strict CSP (frontend via `next.config` headers), CORS allowlist, CSRF double-submit on
   cookie-auth mutations, input validation everywhere, Prisma (no raw SQL without `$queryRaw` tagged templates).
 - Guest PII: minimal fields, encrypted backups, privacy page, data-deletion request endpoint.

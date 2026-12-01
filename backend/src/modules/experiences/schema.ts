@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patchOf } from "../../lib/patch-schema";
 import { ExperienceCategory } from "../../generated/prisma/enums";
 import { slugSchema } from "../../lib/http";
 import { localeSchema, localizedSchema } from "../../lib/i18n";
@@ -43,7 +44,7 @@ export const experienceBody = z
     sortOrder: z.number().int().min(0).max(1000).default(0),
   })
   .meta({ id: "ExperienceInput" });
-export const experienceUpdateBody = experienceBody.partial().meta({ id: "ExperienceUpdate" });
+export const experienceUpdateBody = patchOf(experienceBody).meta({ id: "ExperienceUpdate" });
 
 export const experienceAdminSchema = z
   .object({

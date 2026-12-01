@@ -278,6 +278,8 @@ model Booking {
   promoCodeId   String?
   source        String        @default("direct")
   notes         String?
+  /// Internal notes from staff (never shown to the guest).
+  staffNotes    String?
   /// Language the guest booked in — emails and the manage page use it.
   locale        String        @default("en")
   /// Server-computed price lines (pricing.ts) — what the guest saw and paid.

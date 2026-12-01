@@ -5,6 +5,11 @@ import { routing } from "@/i18n/routing";
 
 const intl = createIntlMiddleware(routing);
 
+/** The CSRF cookie lives as long as the refresh session and is readable at every path (the refresh cookie isn't). */
+function hasSession(req: NextRequest): boolean {
+  return req.cookies.getAll().some((c) => c.name.endsWith("_csrf") && c.value !== "");
+}
+
 const NON_PUBLIC_ENVS = new Set(["preview", "staging"]);
 
 export default function middleware(req: NextRequest): NextResponse {
@@ -24,8 +29,19 @@ export default function middleware(req: NextRequest): NextResponse {
     });
   }
 
+  const { pathname } = req.nextUrl;
+  // Staff area: no session cookie → sign-in page (convenience only; the API enforces auth on every request).
+  if (pathname.startsWith("/admin") && !pathname.startsWith("/admin/login") && !hasSession(req)) {
+    const login = req.nextUrl.clone();
+    login.pathname = "/admin/login";
+    login.search = `?next=${encodeURIComponent(pathname + req.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(login);
+    redirect.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return redirect;
+  }
+
   // /admin is not localised.
-  const res = req.nextUrl.pathname.startsWith("/admin") ? NextResponse.next() : intl(req);
+  const res = pathname.startsWith("/admin") ? NextResponse.next() : intl(req);
 
   if (nonPublic || req.nextUrl.pathname.startsWith("/admin")) {
     res.headers.set("X-Robots-Tag", "noindex, nofollow");

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
+import { patchOf } from "../../lib/patch-schema";
 import type { Prisma } from "../../generated/prisma/client";
 import { audit, type Actor } from "../../lib/audit";
 import type { AppContext, Db } from "../../lib/context";
@@ -33,7 +34,7 @@ const postBody = z
     publishedAt: z.coerce.date().nullable().optional(),
   })
   .meta({ id: "PostInput" });
-const postUpdateBody = postBody.partial().meta({ id: "PostUpdate" });
+const postUpdateBody = patchOf(postBody).meta({ id: "PostUpdate" });
 
 const postSummarySchema = z
   .object({

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { patchOf } from "../../lib/patch-schema";
 import { localeSchema, localizedSchema } from "../../lib/i18n";
 
 const category = z.string().regex(/^[a-z][a-z-]{1,30}$/, "lowercase words, e.g. stay, dining, getting-here");
@@ -19,7 +20,7 @@ export const faqBody = z
     published: z.boolean().default(true),
   })
   .meta({ id: "FaqInput" });
-export const faqUpdateBody = faqBody.partial().meta({ id: "FaqUpdate" });
+export const faqUpdateBody = patchOf(faqBody).meta({ id: "FaqUpdate" });
 
 export const faqAdminSchema = z
   .object({
