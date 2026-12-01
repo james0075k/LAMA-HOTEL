@@ -47,6 +47,14 @@ Google Business Profile (category Hotel, photos weekly, posts, Q&A seeded, reply
 booking link from GBP to `/book`, Google Hotel Center "free booking links", Bing Places, Apple Business Connect,
 consistent citations on Nepali directories. Embed map + "Getting here" page with drive times.
 
+## 6b. As built (Phase 7)
+- Facts that aren't confirmed are never published: [[TODO]] answers are hidden from the FAQ page and FAQPage schema;
+  [[TODO]] fragments are stripped from meta descriptions, JSON-LD and llms.txt.
+- Nepali pages stay noindex and out of the sitemap until docs/NEPALI_REVIEW.md is done → `NEXT_PUBLIC_NE_INDEXABLE=true`.
+- Open for the owner: answers to the 15 hotel-specific FAQs, social profile URLs (sameAs), star rating, pet policy,
+  Wi-Fi/parking, and publishing the 4 guide drafts after review.
+- Launch check (Phase 9): no visible [[TODO]] anywhere on the production site.
+
 ## 7. Measure
 Search Console + Bing Webmaster (sitemaps submitted), GA4 events (search_availability, begin_checkout,
 purchase with value, experience_book, inquiry_submit, whatsapp_click), Clarity heatmaps, monthly report in admin.

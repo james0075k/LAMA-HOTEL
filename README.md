@@ -30,7 +30,7 @@ Claude Code updates this table (and `docs/PROGRESS.md`) at the end of every phas
 | 4 | Public website pages | 🟡 Code done, merge + staging Lighthouse after Phase 1 deploy | All pages built, responsive 360→1920px |
 | 5 | Booking engine + payments | 🟡 Code done (sandbox/mock); live keys + card gateway pending | End-to-end booking in sandbox for all 3 gateways |
 | 6 | Admin dashboard | 🟡 Code done, verify with staff on staging | Staff can run rooms, rates, bookings, content |
-| 7 | SEO · GEO · AEO · i18n · performance | ⬜ | Lighthouse ≥ 95 ×4, rich results valid |
+| 7 | SEO · GEO · AEO · i18n · performance | 🟡 SEO/GEO/AEO done; mobile performance 95 still to reach | Lighthouse ≥ 95 ×4, rich results valid |
 | 8 | QA hardening + error testing | ⬜ | E2E suite green, load test passed, 0 open P1/P2 |
 | 9 | Production on Hostinger + monitoring (staging + Vercel preview set up in Phase 1) | ⬜ | Production live, backups + alerts + rollback rehearsed |
 | 10 | Growth features | ⬜ | Vouchers, packages, reviews, referrals live |
