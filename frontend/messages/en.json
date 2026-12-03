@@ -563,7 +563,9 @@
   "errors": {
     "title": "Something didn't load",
     "body": "Please try again. If it keeps happening, message us on WhatsApp and we'll help you directly.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "adminBody": "This page hit an error. Your saved work is safe. Try again, or go back to the dashboard.",
+    "backToDashboard": "Back to dashboard"
   },
   "book": {
     "metaTitle": "Book your stay",
