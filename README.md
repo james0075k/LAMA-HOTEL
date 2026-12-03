@@ -31,7 +31,7 @@ Claude Code updates this table (and `docs/PROGRESS.md`) at the end of every phas
 | 5 | Booking engine + payments | 🟡 Code done (sandbox/mock); live keys + card gateway pending | End-to-end booking in sandbox for all 3 gateways |
 | 6 | Admin dashboard | 🟡 Code done, verify with staff on staging | Staff can run rooms, rates, bookings, content |
 | 7 | SEO · GEO · AEO · i18n · performance | 🟡 Code + performance pass done (local 94–100); confirm Lighthouse + Rich Results on staging | Lighthouse ≥ 95 ×4, rich results valid |
-| 8 | QA hardening + error testing | 🟡 Local part started (branch `feature/phase-8-qa`); staging suites wait for the server | E2E suite green, load test passed, 0 open P1/P2 |
+| 8 | QA hardening + error testing | 🟡 Local part in progress (branch `feature/phase-8-qa`; bugs 1–3 fixed, 0 open P1/P2 locally); staging suites wait for the server | E2E suite green, load test passed, 0 open P1/P2 |
 | 9 | Production on Hostinger + monitoring (staging + Vercel preview set up in Phase 1) | ⬜ | Production live, backups + alerts + rollback rehearsed |
 | 10 | Growth features | ⬜ | Vouchers, packages, reviews, referrals live |
 | 11 | Launch + post-launch | ⬜ | Google Business, Search Console, analytics review |

@@ -2,12 +2,28 @@
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
 ## Current phase: 8 — QA hardening (local part, user-approved 2026-12-03) · Phase 7 exit + Phases 1–8 merge wait for staging
-**Next action:** find the production-only hydration error #418 (docs/QA_REPORT.md bug #3, P2) — build for production,
-diff server HTML vs hydrated DOM on /rooms. Then: injection sweep over every public field, browser checks (offline,
-slow 3G, no JS, back button, currency switch), k6 + ZAP scripts ready for staging. Decide: failed emails visible in admin?
+**Next action:** remaining local §3 work — injection sweep over every public field, browser checks (offline, slow 3G,
+no JS, back button, currency switch), k6 + ZAP scripts ready for staging. Decide: failed emails visible in admin?
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision, payment merchant keys, business facts — owner
 will answer later (2026-11-30). Phase 7 exit (Lighthouse ≥ 95 under CI, Rich Results) and most of Phase 8 need staging.
 Phases 2, 3 and 8 were started before the previous phase's exit criteria were green — **user approved**.
+
+---
+### 2026-12-03 — Phase 8: hydration bug #3 fixed (branch feature/phase-8-qa)
+- **Bug #3 (P2) fixed (49bb10c).** Under load, React threw away the server HTML and re-rendered whole public pages
+  (error 418). Root cause, found with a patched debug build that logged the failing fiber: a route segment reaches the
+  browser as a lazy RSC reference. When hydration starts before its data arrives, `<main>{children}</main>` suspends
+  on `<main>` itself. React's *replay* of a host element during hydration claims the DOM node a second time → mismatch.
+  This is a bug in the React build Next 15.5 ships (`19.2.0-canary-0bdb9206`).
+- Fix: `SegmentSlot` (client component, renders no DOM) between host elements and `{children}`: site `<main>`,
+  `PageTransition` `<div>`, admin `<main>`. Server HTML unchanged. `<Suspense>` was tried and rejected: it outlined
+  every page into a hidden div + swap script (the Phase 7 LCP regression).
+- Tests: `tests/unit/segment-slot.test.tsx` reproduces the failure with Next's vendored React (+ guard on the 3 call
+  sites). e2e `pages.spec.ts` at 10 workers ×3: 3–10 failures in every run before → 123/123 in both runs after; two more
+  runs on a busy laptop showed only timeouts, no 418. Frontend `pnpm check` green (152 unit tests). Backend not touched.
+- Note for upgrades: when Next ships a React where the "bare lazy under `<main>`" test stops failing, the workaround can
+  stay (harmless). Re-run the 10-worker stress check on staging.
+- Next: the remaining local §3 work (see Next action).
 
 ---
 ### 2026-12-03 — Phase 8: QA hardening, local part (branch feature/phase-8-qa)
