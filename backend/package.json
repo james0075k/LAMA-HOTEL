@@ -29,7 +29,8 @@
     "postinstall": "prisma generate",
     "db:local": "node scripts/local-db.mjs",
     "openapi": "tsx scripts/openapi.ts",
-    "mock:gateway": "tsx scripts/mock-gateway.ts"
+    "mock:gateway": "tsx scripts/mock-gateway.ts",
+    "e2e:stack": "node scripts/e2e-stack.mjs"
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",

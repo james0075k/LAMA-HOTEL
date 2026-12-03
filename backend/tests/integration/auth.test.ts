@@ -93,6 +93,19 @@ describe("session", () => {
     expect(res.status).toBe(401);
   });
 
+  it("rejects a genuine access token once it has expired (15 minutes)", async () => {
+    let clock = new Date("2026-12-01T06:00:00Z");
+    const timed = makeTestApp({}, () => clock);
+    await createStaff(timed.ctx, "MANAGER", "manager@yolmohotel.test");
+    const { agent } = await signIn(timed.app, "manager@yolmohotel.test");
+    expect((await agent.get("/v1/auth/me")).status).toBe(200);
+
+    clock = new Date(clock.getTime() + 16 * 60_000);
+    const res = await agent.get("/v1/auth/me");
+    expect(res.status).toBe(401);
+    expect(err(res).code).toBe("UNAUTHENTICATED");
+  });
+
   it("refresh rotates the token; re-using the old one revokes the whole family", async () => {
     const { agent, csrf, res } = await asRole(t.ctx, t.app, "MANAGER");
     const oldRefresh =

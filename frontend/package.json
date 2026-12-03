@@ -25,7 +25,8 @@
     "start:standalone": "node scripts/start-standalone.mjs",
     "lint:tokens": "node scripts/check-tokens.mjs",
     "analyze": "cross-env ANALYZE=true next build",
-    "nepali:review": "node scripts/nepali-review.mjs"
+    "nepali:review": "node scripts/nepali-review.mjs",
+    "e2e:local": "cross-env NEXT_PUBLIC_ENV=local NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3000 API_INTERNAL_URL=http://127.0.0.1:4000/v1 API_PROXY_TARGET=http://127.0.0.1:4000 E2E_OWNER_EMAIL=owner@e2e.test E2E_OWNER_PASSWORD=e2e-owner-passphrase-123 EXPECT_NOINDEX=0 playwright test --project=chromium --workers=2"
   },
   "dependencies": {
     "@fortedigital/nextjs-cache-handler": "^2.5.3",
