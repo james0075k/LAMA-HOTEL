@@ -32,7 +32,7 @@ export function buildContext(env: Env): AppContext {
     env,
     prisma,
     cache: redisCache(redis, prefix),
-    mail: bullMailQueue({ url: redisUrl.toString() }, prefix),
+    mail: bullMailQueue(redisUrl.toString(), prefix, directMailQueue(mailer)),
     hasher: argon2Hasher(env.ARGON2_MEMORY_KIB),
     revalidate: httpRevalidator(env.REVALIDATE_TARGETS, env.REVALIDATE_SECRET),
     rateLimitStore: (p) =>

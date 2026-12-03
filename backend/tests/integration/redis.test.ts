@@ -37,7 +37,8 @@ describe.runIf(Boolean(url))("with a real Redis", () => {
       },
     };
     const connection = { url: url ?? "" };
-    const queue = bullMailQueue(connection, prefix);
+    const fallback = { enqueue: vi.fn(() => Promise.resolve()) };
+    const queue = bullMailQueue(connection.url, prefix, fallback);
     const worker = startMailWorker(connection, prefix, mailer);
     await queue.enqueue({
       template: "newsletterConfirm",
@@ -51,6 +52,8 @@ describe.runIf(Boolean(url))("with a real Redis", () => {
       },
       { timeout: 10_000 },
     );
+    // Redis was up: the job went through the queue, never the direct-send fallback.
+    expect(fallback.enqueue).not.toHaveBeenCalled();
     await worker.close();
     await queue.close();
   });

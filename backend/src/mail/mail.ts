@@ -1,5 +1,6 @@
 import { render } from "@react-email/render";
 import { Queue, Worker, type ConnectionOptions } from "bullmq";
+import { Redis } from "ioredis";
 import { createTransport, type Transporter } from "nodemailer";
 import { createElement } from "react";
 import type { Locale } from "../lib/i18n";
@@ -145,19 +146,69 @@ export function directMailQueue(mailer: Mailer): MailQueue {
 
 export const MAIL_QUEUE = "mail";
 
-/** Production: BullMQ queue with retries + exponential backoff; the worker process sends. */
-export function bullMailQueue(connection: ConnectionOptions, prefix: string): MailQueue & { close(): Promise<void> } {
-  const queue = new Queue<MailJob>(MAIL_QUEUE, { connection, prefix });
+const READY_WAIT_MS = 2000;
+
+/** Resolves true once `client` is ready; false if it is down/reconnecting, or not ready within `ms` of starting up. */
+function whenReady(client: Redis, ms: number): Promise<boolean> {
+  if (client.status === "ready") return Promise.resolve(true);
+  if (client.status !== "wait" && client.status !== "connecting" && client.status !== "connect") return Promise.resolve(false);
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      clearTimeout(timer);
+      client.off("ready", onReady);
+      client.off("error", onError);
+      resolve(ok);
+    };
+    const onReady = () => {
+      done(true);
+    };
+    const onError = () => {
+      done(false);
+    };
+    const timer = setTimeout(() => {
+      done(false);
+    }, ms);
+    client.once("ready", onReady);
+    client.once("error", onError);
+  });
+}
+
+/**
+ * Production: BullMQ queue with retries + exponential backoff; the worker process sends.
+ * Redis down must never hang a guest's request. BullMQ's add() waits for its connection forever, so we only call it
+ * when our own producer connection is ready; otherwise the job goes to `fallback` (direct SMTP send, no retries).
+ * Because add() is never left waiting, a recovered Redis can't replay jobs that were already sent directly.
+ * Remaining edge: a ready connection that times out mid-add (2 s) may have queued the job → one duplicate email.
+ */
+export function bullMailQueue(
+  redisUrl: string,
+  prefix: string,
+  fallback: MailQueue,
+): MailQueue & { close(): Promise<void> } {
+  const client = new Redis(redisUrl, { enableOfflineQueue: false, commandTimeout: 2000, maxRetriesPerRequest: 1 });
+  client.on("error", (err: Error) => {
+    logger.warn({ err: err.message }, "mail queue connection error");
+  });
+  const queue = new Queue<MailJob>(MAIL_QUEUE, { connection: client, prefix });
   return {
     async enqueue(job) {
-      await queue.add(job.template, job, {
-        attempts: 6,
-        backoff: { type: "exponential", delay: 30_000 },
-        removeOnComplete: 1000,
-        removeOnFail: 5000,
-      });
+      try {
+        if (!(await whenReady(client, READY_WAIT_MS))) throw new Error(`Redis ${client.status}`);
+        await queue.add(job.template, job, {
+          attempts: 6,
+          backoff: { type: "exponential", delay: 30_000 },
+          removeOnComplete: 1000,
+          removeOnFail: 5000,
+        });
+      } catch (err) {
+        logger.error({ err, template: job.template }, "mail queue unavailable; sending directly");
+        await fallback.enqueue(job);
+      }
     },
-    close: () => queue.close(),
+    async close() {
+      await queue.close();
+      client.disconnect();
+    },
   };
 }
 
