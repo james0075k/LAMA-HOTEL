@@ -2,8 +2,8 @@
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
 ## Current phase: 8 — QA hardening (local part, user-approved 2026-12-03) · Phase 7 exit + Phases 1–8 merge wait for staging
-**Next action:** remaining local §3 work — injection sweep over every public field, browser checks (offline, slow 3G,
-no JS, back button, currency switch), k6 + ZAP scripts ready for staging. Decide: failed emails visible in admin?
+**Next action:** browser checks with the local stack (offline, slow 3G, no JS, back button in checkout, currency switch
+mid-flow), then k6 + ZAP scripts ready for staging. Decide: failed emails visible in admin?
 **Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision, payment merchant keys, business facts — owner
 will answer later (2026-11-30). Phase 7 exit (Lighthouse ≥ 95 under CI, Rich Results) and most of Phase 8 need staging.
 Phases 2, 3 and 8 were started before the previous phase's exit criteria were green — **user approved**.
@@ -303,4 +303,17 @@ Phases 2, 3 and 8 were started before the previous phase's exit criteria were gr
 - Tests: (counts / coverage)
 - Next:
 - Blockers:
--->
+-->---
+### 2026-12-03 — Phase 8: injection sweep (branch feature/phase-8-qa)
+- New `backend/tests/integration/injection.test.ts`: 10 hostile strings in every field of every public endpoint
+  (13 mutations, listed from the OpenAPI doc so a new endpoint fails until covered) and every public GET path/query
+  parameter; booking hold + checkout included. Expect: never a 5xx, HTML/SQL stored verbatim, emails escaped.
+- Found and fixed (dd8f75c): **#4 P3** a NUL character → 500 on enquiries, dining, newsletter tokens, review cursor
+  (PostgreSQL rejects it) → one boundary middleware returns 400. **#5 P3** CR/LF in a guest name reached the staff
+  email subject → subjects collapse control characters.
+- Checked, no change needed: JSON-LD escapes `<`; journal rich text has no raw HTML and allow-lists links — now locked
+  by `frontend/tests/unit/rich-text.test.tsx` (c1b0a06); React escapes guest text in admin.
+- Gates: backend `pnpm check` green (273 + 2 Redis in CI), frontend green (163 unit).
+- Next: browser checks (see Next action).
+
+
