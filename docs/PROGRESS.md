@@ -1,14 +1,32 @@
 # Progress log
 Claude Code: add an entry at the end of every task. Newest at the top. Keep it short.
 
-## Current phase: 7 — SEO · GEO · AEO (code + performance pass done; ≥ 95 to be confirmed on staging) · Phases 1–7 merge waits for server setup
-**Next action:** when the owner answers `docs/OPEN_QUESTIONS.md` (domain, VPS, preview, business facts, Khalti + eSewa merchant
-keys, card gateway): run Phase 1 step 5–6, merge Phases 1→7 into develop, run the booking E2E against staging with sandbox
-keys, Lighthouse CI on staging (HTTP/2, the real performance gate), `/phase-review`. Code-wise, Phase 8 (QA hardening)
-can start on whatever doesn't need staging (needs user approval: Phase 7 exit can only be confirmed on staging).
-**Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision — owner will answer later (2026-11-30). Business facts
-(rooms, prices, policies, experience details) — seeded as [[TODO]] placeholders until then.
-Phases 2 and 3 were started before Phase 1's exit criteria were green — **user approved** on 2026-11-30.
+## Current phase: 8 — QA hardening (local part, user-approved 2026-12-03) · Phase 7 exit + Phases 1–8 merge wait for staging
+**Next action:** find the production-only hydration error #418 (docs/QA_REPORT.md bug #3, P2) — build for production,
+diff server HTML vs hydrated DOM on /rooms. Then: injection sweep over every public field, browser checks (offline,
+slow 3G, no JS, back button, currency switch), k6 + ZAP scripts ready for staging. Decide: failed emails visible in admin?
+**Blockers:** domain + Hostinger VPS (IP), GitHub repo, Vercel decision, payment merchant keys, business facts — owner
+will answer later (2026-11-30). Phase 7 exit (Lighthouse ≥ 95 under CI, Rich Results) and most of Phase 8 need staging.
+Phases 2, 3 and 8 were started before the previous phase's exit criteria were green — **user approved**.
+
+---
+### 2026-12-03 — Phase 8: QA hardening, local part (branch feature/phase-8-qa)
+- Done: Phase 7 branch got the no-Docker e2e stack (`pnpm e2e:stack` + `pnpm e2e:local`, 2 workers) and the 15-minute
+  token-expiry test (472482f). Phase 8: docs/QA_REPORT.md maps every CICD_TESTING §3 scenario to its test — most were
+  already covered; gaps listed there.
+- Bugs found:
+  1. **P2, fixed (e30a3b2):** Redis down → every enquiry/dining/newsletter/booking-email request hung > 30 s after saving
+     (BullMQ add() waits for its connection forever). Mail producer now fails fast and sends directly. Test reproduced it first.
+  2. **P3, fixed (c515061):** no global or admin error screen → `app/global-error.tsx` (EN/NE, works without CSS/intl) +
+     `admin/(app)/error.tsx`.
+  3. **P2, open:** hydration error #418 on /rooms, /private-dining-events, /ne/rooms, /ne/dining — production build only,
+     intermittent, not reproducible in dev (even 6× CPU). Probably predates Phase 8 (Playwright wasn't run after Phase 7).
+- Tests: backend 262 ✅ (+3 Redis-down, +1 token expiry; 2 Redis skipped locally — CI runs them). Frontend 146 unit ✅
+  (+4), build ✅. Playwright (fresh local stack): 47/64 at 10 workers; the 10 timeouts were overload — 19/19 at 2 workers;
+  4 failures = bug 3.
+- Windows note: stopping a background task leaves its node child running (ports 3000/4000/4010, `.next` locks); the user
+  has to end it in Task Manager.
+- Next: bug 3, then the remaining local §3 work (see Next action).
 
 ---
 ### 2026-12-01 — Phase 7: forms + Nepali CLS (branch feature/phase-7-seo)
