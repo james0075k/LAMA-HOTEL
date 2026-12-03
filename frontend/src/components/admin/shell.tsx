@@ -28,6 +28,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { SegmentSlot } from "@/components/layout/segment-slot";
 import { Dialog } from "@/components/ui/dialog";
 import { Toaster } from "@/components/ui/toast";
 import { adminApi, call, toSignIn, type S } from "@/lib/admin/api";
@@ -261,7 +262,7 @@ function Shell({ children }: { children: ReactNode }) {
           )}
           <main id="admin-main" className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
             {allowed ? (
-              children
+              <SegmentSlot>{children}</SegmentSlot>
             ) : (
               <p role="alert">Your role can&apos;t open this page. Ask the owner if you need access.</p>
             )}

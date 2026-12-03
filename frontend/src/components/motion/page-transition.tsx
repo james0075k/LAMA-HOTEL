@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { SegmentSlot } from "@/components/layout/segment-slot";
 
 /** Set after the first page mounts; later template re-mounts are client-side navigations. */
 let hasNavigated = false;
@@ -20,5 +21,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
     hasNavigated = true;
   }, []);
   // Always the same wrapper: switching to a fragment after hydration would remount the entire page.
-  return <div className={animateIn ? "animate-[page-in_200ms_var(--ease-mist)]" : undefined}>{children}</div>;
+  // SegmentSlot: the page segment must not be the direct child of a host element (QA bug #3, see segment-slot.tsx).
+  return (
+    <div className={animateIn ? "animate-[page-in_200ms_var(--ease-mist)]" : undefined}>
+      <SegmentSlot>{children}</SegmentSlot>
+    </div>
+  );
 }

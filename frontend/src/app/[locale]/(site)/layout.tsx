@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { SegmentSlot } from "@/components/layout/segment-slot";
 import { StickyBookBar } from "@/components/layout/sticky-book-bar";
 import { SiteProviders } from "@/components/motion/site-providers";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -31,7 +32,9 @@ export default async function SiteLayout({ children, params }: { children: React
       />
       <CurrencyProvider>
         <Header />
-        <main id="main">{children}</main>
+        <main id="main">
+          <SegmentSlot>{children}</SegmentSlot>
+        </main>
         <Footer locale={locale} />
         <StickyBookBar />
       </CurrencyProvider>
