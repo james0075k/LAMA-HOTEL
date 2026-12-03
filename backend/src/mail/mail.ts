@@ -83,10 +83,20 @@ export interface RenderedMail {
   text: string;
 }
 
+/**
+ * Subjects can carry guest text (staff alerts include the guest's name). Collapse control characters so a name
+ * containing CR/LF ("Asha" + newline + "Bcc: x@evil.test") can never start a new header line, whatever the
+ * transport does (QA_REPORT bug #5).
+ */
+export function oneLine(s: string): string {
+  // eslint-disable-next-line no-control-regex -- matching control characters is the point
+  return s.replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+}
+
 export async function renderMail(job: MailJob): Promise<RenderedMail> {
   const el = element(job);
   const [html, text] = await Promise.all([render(el), render(el, { plainText: true })]);
-  return { to: job.to, subject: subjects[job.template](job), html, text };
+  return { to: job.to, subject: oneLine(subjects[job.template](job)), html, text };
 }
 
 /* ───────── Transport ───────── */

@@ -7,6 +7,7 @@ import helmet from "helmet";
 import { pinoHttp } from "pino-http";
 import type { AppContext } from "./lib/context";
 import { AppError, ErrorCode, errorBody, requestIdOf } from "./lib/errors";
+import { rejectNulBytes } from "./lib/input-guard";
 import { logger } from "./lib/logger";
 import { openApiDocument } from "./lib/openapi";
 import { authenticate } from "./middleware/auth";
@@ -71,6 +72,7 @@ export function createApp(ctx: AppContext, health: HealthDeps): Express {
   app.use(compression());
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
+  app.use(rejectNulBytes);
 
   const v1 = Router();
   v1.use(healthRouter(health));
