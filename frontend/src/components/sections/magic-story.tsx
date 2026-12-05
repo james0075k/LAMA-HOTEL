@@ -67,7 +67,7 @@ export function MagicStory({
     <GsapSection
       scene={storyScene}
       media={STORY_MEDIA}
-      className="bg-tea-shade text-mist"
+      className="bg-band text-on-band"
       aria-labelledby="magic-title"
     >
       <div data-pin className="container-site section-y grid gap-10 lg:min-h-svh lg:grid-cols-2 lg:items-center">
@@ -86,20 +86,20 @@ export function MagicStory({
         </div>
         <div className="flex flex-col gap-8">
           <div>
-            <h2 id="magic-title" className="text-h2 text-mist">
+            <h2 id="magic-title" className="text-h2 text-on-band">
               {title}
             </h2>
-            <p className="text-lead text-mist/85 mt-3">{intro}</p>
+            <p className="text-lead text-on-band/85 mt-3">{intro}</p>
           </div>
           <ol className="flex flex-col gap-6">
             {steps.map((s) => (
               <li
                 key={s.title}
                 data-step
-                className="border-mist/25 data-active:border-first-flush border-s-2 ps-5 transition-colors duration-450"
+                className="border-on-band/25 data-active:border-first-flush border-s-2 ps-5 transition-colors duration-450"
               >
-                <h3 className="text-h4 text-mist">{s.title}</h3>
-                <p className="text-mist/85 mt-2">{s.body}</p>
+                <h3 className="text-h4 text-on-band">{s.title}</h3>
+                <p className="text-on-band/85 mt-2">{s.body}</p>
               </li>
             ))}
           </ol>

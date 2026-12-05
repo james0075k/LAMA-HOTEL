@@ -180,13 +180,13 @@ export default async function HomePage({ params }: { params: LocaleParams }) {
         </section>
       )}
 
-      <section className="bg-tea-shade text-mist" aria-labelledby="newsletter">
+      <section className="bg-band text-on-band" aria-labelledby="newsletter">
         <div className="container-site section-y grid gap-8 md:grid-cols-2 md:items-center">
           <div>
-            <h2 id="newsletter" className="text-h2 text-mist">
+            <h2 id="newsletter" className="text-h2 text-on-band">
               {t("newsletterTitle")}
             </h2>
-            <p className="text-mist/85 mt-3">{t("newsletterBody")}</p>
+            <p className="text-on-band/85 mt-3">{t("newsletterBody")}</p>
           </div>
           <NewsletterForm onDark />
         </div>

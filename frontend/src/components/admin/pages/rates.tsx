@@ -227,7 +227,7 @@ function RateGrid({ roomTypeId, from }: { roomTypeId: string; from: string }) {
                           "flex h-12 w-full flex-col items-center justify-center gap-0.5 tabular-nums transition-colors",
                           o?.closed && "bg-hairline-strong text-cloud-slate",
                           o?.pricePaisa && !o.closed && "text-terrace font-medium",
-                          on && "bg-first-flush text-ink outline-tea-shade outline-2 -outline-offset-2",
+                          on && "bg-first-flush text-on-gold outline-tea-shade outline-2 -outline-offset-2",
                         )}
                         onPointerDown={(e) => {
                           e.preventDefault();

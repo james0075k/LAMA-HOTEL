@@ -10,7 +10,7 @@ const colours = [
   { token: "terrace", cls: "bg-terrace", text: "text-mist" },
   { token: "mist", cls: "bg-mist border border-hairline", text: "text-ink" },
   { token: "surface", cls: "bg-surface border border-hairline", text: "text-ink" },
-  { token: "first-flush", cls: "bg-first-flush", text: "text-ink" },
+  { token: "first-flush", cls: "bg-first-flush", text: "text-on-gold" },
   { token: "rhododendron", cls: "bg-rhododendron", text: "text-on-photo" },
   { token: "cloud-slate", cls: "bg-cloud-slate", text: "text-on-photo" },
   { token: "ink", cls: "bg-ink", text: "text-mist" },

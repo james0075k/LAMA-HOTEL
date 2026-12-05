@@ -58,7 +58,13 @@ export function GlobalErrorContent({
   return (
     <main
       role="alert"
-      style={{ maxWidth: "36rem", margin: "0 auto", padding: "4rem 1.5rem", fontFamily: "system-ui, sans-serif", color: INK }}
+      style={{
+        maxWidth: "36rem",
+        margin: "0 auto",
+        padding: "4rem 1.5rem",
+        fontFamily: "system-ui, sans-serif",
+        color: INK,
+      }}
     >
       <h1 style={{ fontSize: "1.75rem", lineHeight: 1.2, margin: "0 0 1rem" }}>{t.title}</h1>
       <p style={{ lineHeight: 1.6, margin: "0 0 1.5rem" }}>{t.body}</p>
@@ -67,7 +73,12 @@ export function GlobalErrorContent({
           {t.retry}
         </button>
         {wa && (
-          <a href={wa} target="_blank" rel="noopener noreferrer" style={{ ...button, background: "transparent", color: TEA_SHADE }}>
+          <a
+            href={wa}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...button, background: "transparent", color: TEA_SHADE }}
+          >
             {t.whatsapp}
           </a>
         )}

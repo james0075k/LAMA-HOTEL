@@ -15,7 +15,7 @@ export function Toaster() {
             "flex w-[min(92vw,24rem)] items-start gap-3 rounded-card bg-tea-shade px-4 py-3 text-mist shadow-float font-sans",
           title: "font-medium",
           description: "text-sm opacity-85",
-          actionButton: "ms-auto rounded-full bg-first-flush px-3 py-1 text-sm font-medium text-ink",
+          actionButton: "ms-auto rounded-full bg-first-flush px-3 py-1 text-sm font-medium text-on-gold",
           error: "bg-rhododendron",
         },
       }}

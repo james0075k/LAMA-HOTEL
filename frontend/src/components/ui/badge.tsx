@@ -6,7 +6,7 @@ const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px-2.5 py
   variants: {
     tone: {
       neutral: "bg-wash text-tea-shade",
-      gold: "bg-first-flush text-ink",
+      gold: "bg-first-flush text-on-gold",
       /** Rare: "Last 2 rooms", sale. */
       alert: "bg-rhododendron text-on-photo",
       /** Over photography. */

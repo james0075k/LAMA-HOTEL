@@ -8,6 +8,7 @@ import { routing } from "@/i18n/routing";
 import { publicEnv } from "@/lib/env";
 import { fontVariables } from "@/lib/fonts";
 import { CLIENT_NAMESPACES, pickMessages } from "@/lib/messages";
+import { THEME_COLOR, themeScript } from "@/lib/theme";
 import "@/styles/globals.css";
 
 export function generateStaticParams() {
@@ -26,9 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-// token-ok: meta theme-color cannot read CSS variables; must equal --color-mist.
+// Browser bar colour = --color-mist per theme (lib/theme.ts). The toggle updates these tags for a manual choice.
 export const viewport: Viewport = {
-  themeColor: "#eef2ef",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+  ],
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -49,8 +53,12 @@ export default async function LocaleLayout({
   const clientMessages = pickMessages(await getMessages(), CLIENT_NAMESPACES);
 
   return (
-    <html lang={locale} className={fontVariables}>
+    // suppressHydrationWarning: the theme script sets data-theme + color-scheme on <html> before React hydrates.
+    // It applies to this element's attributes only, never to its children.
+    <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
+        {/* Before first paint: no white flash for dark-mode visitors. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         {/* Without JS, content revealed by Motion (MistReveal) must still be visible. */}
         <noscript>
           <style>{"[data-mist]{opacity:1!important;transform:none!important;filter:none!important}"}</style>

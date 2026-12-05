@@ -202,7 +202,7 @@ function Shell({ children }: { children: ReactNode }) {
     <MeContext.Provider value={user}>
       <a
         href="#admin-main"
-        className="bg-first-flush text-ink sr-only z-50 rounded px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="bg-first-flush text-on-gold sr-only z-50 rounded px-4 py-2 focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         Skip to content
       </a>

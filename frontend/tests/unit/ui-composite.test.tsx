@@ -104,8 +104,7 @@ describe("MapEmbed", () => {
   it("loads nothing from Google until asked", async () => {
     const { container } = renderIntl(
       <MapEmbed
-        lat={26.9}
-        lng={87.9}
+        query="26.9,87.9"
         title="Map of Yolmo Hotel"
         address="Ilam"
         labels={{ show: "Show map", open: "Open in Google Maps", consent: "Loads from Google." }}

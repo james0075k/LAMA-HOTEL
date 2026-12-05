@@ -2,9 +2,15 @@
 @import "./tokens.css";
 
 @custom-variant reduced-motion (@media (prefers-reduced-motion: reduce));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /* ── Base ─────────────────────────────────────────────── */
 @layer base {
+  /* Glass pseudo-elements need a containing block; any position utility (fixed, absolute, sticky) still wins. */
+  .glass {
+    position: relative;
+  }
+
   html {
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
@@ -81,13 +87,52 @@
   max-width: 68ch;
 }
 
-/* Glass = mist: only over photography. Use <GlassPanel>, not this class directly. */
+/* Glass = mist: only over photography. Use <GlassPanel>, not this class directly.
+   Liquid-glass look (iOS-style) in CSS only — no SVG displacement/refraction (Chromium-only, costly on cheap phones):
+   - backdrop: blur + strong saturation (the "vibrancy" that makes the photo glow through)
+   - background: faint top sheen over the tone tint
+   - ::before: 1px specular rim, bright where light hits (top-left, bottom-right) — needs CSS masks, guarded
+   - ::after: soft inner light; brightens while a glass button is pressed
+   Pseudo-elements carry no filters, so the only GPU cost is the one backdrop-filter. Never animate the blur. */
 @utility glass {
-  background: var(--glass-bg, var(--glass-light-bg));
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: var(--glass-sheen), var(--glass-bg, var(--glass-light-bg));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
   border: 1px solid var(--glass-border, var(--glass-light-border));
   box-shadow: var(--shadow-glass);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: var(--glass-inner-light);
+    pointer-events: none;
+    transition: background-color var(--duration-hover) var(--ease-steep);
+  }
+  &:is(a, button, [role="button"]):active::after {
+    background-color: var(--glass-press);
+  }
+
+  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      padding: 1px;
+      border-radius: inherit;
+      background: var(--glass-rim);
+      -webkit-mask:
+        linear-gradient(black 0 0) content-box,
+        linear-gradient(black 0 0);
+      -webkit-mask-composite: xor;
+      mask:
+        linear-gradient(black 0 0) content-box exclude,
+        linear-gradient(black 0 0);
+      pointer-events: none;
+    }
+  }
+
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     background: var(--glass-fallback);
   }
@@ -95,6 +140,42 @@
     background: var(--glass-opaque);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+  }
+  @media (forced-colors: active) {
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+}
+
+/* ── Theme toggle: the icon follows <html data-theme>, so server HTML never depends on the theme ── */
+.theme-icon-sun {
+  display: none;
+}
+[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+/* "Dusk falls": the new theme spreads as a circle from the toggle (--dusk-x/y). The one non-scroll animation of the
+   theme; skipped in JS for reduced motion and where View Transitions are missing (the switch is then instant). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) {
+  animation: dusk 650ms var(--ease-mist);
+}
+@keyframes dusk {
+  from {
+    clip-path: circle(0 at var(--dusk-x, 50%) var(--dusk-y, 0));
+  }
+  to {
+    clip-path: circle(150vmax at var(--dusk-x, 50%) var(--dusk-y, 0));
   }
 }
 

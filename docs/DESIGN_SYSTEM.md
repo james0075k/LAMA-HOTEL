@@ -42,19 +42,24 @@ text → gold is for fills with `--ink` text, never for body copy.
   No all-caps eyebrow labels, no single italic word in headlines, no "→" on every button.
 - `next/font` with `display: swap`, subset latin + devanagari.
 
-## 4. Glass rules (the "mist" component)
-```css
-.glass {
-  background: var(--glass-bg);
-  backdrop-filter: blur(18px) saturate(140%);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 8px 32px rgba(10, 20, 14, 0.18), inset 0 1px 0 rgba(255,255,255,0.18);
-}
-@supports not (backdrop-filter: blur(1px)) { .glass { background: rgba(30,58,44,0.82); } }
-@media (prefers-reduced-transparency: reduce) { .glass { background: rgba(30,58,44,0.92); backdrop-filter: none; } }
-```
+## 4. Glass rules (the "mist" component) — liquid glass, iOS-style (2026-12-04)
+Source: `@utility glass` in `frontend/src/styles/globals.css`, tokens in `tokens.css`. Use `<GlassPanel>` or the
+`glass` variants of Button / IconButton / Badge — never hand-roll `backdrop-filter`.
+| Layer | How | Token |
+|---|---|---|
+| Vibrancy | `backdrop-filter: blur(16px) saturate(180%)` — the photo glows through | `--glass-blur`, `--glass-saturate` |
+| Tint | tone colour (light 14 % · dark 38 % · tea 55 %) | `--glass-bg` per tone |
+| Sheen | faint top-down white gradient (7 % → 0 by 50 %; kept low for AA) | `--glass-sheen` |
+| Specular rim | `::before`, 1px masked gradient, bright top-left + bottom-right | `--glass-rim` |
+| Inner light | `::after`, inset highlights; lights up while a glass button is pressed | `--glass-inner-light`, `--glass-press` |
+| Depth | drop shadow only (so `shadow-none` removes depth but keeps the edge light) | `--shadow-glass` |
+
+Fallbacks: no `backdrop-filter` → opaque tea `--glass-fallback`; no CSS masks → no rim (never a filled box);
+`prefers-reduced-transparency` → `--glass-opaque`, no blur; forced colours → plain border, no pseudo-elements.
+Performance: one `backdrop-filter` per surface, pseudo-elements have no filters, the blur is never animated.
+No SVG displacement "refraction" — Chromium-only and too slow on low-end phones.
+`.glass` gets `position: relative` from the base layer (needed by the pseudo-elements); `fixed`/`absolute` utilities win.
+
 Where glass is allowed: header over hero, booking bar, collection-slider captions, room-gallery
 overlay, experience card captions over photos, mobile bottom "Check rates" bar, admin login over photo.
 Where it's NOT: body sections, forms on flat backgrounds, admin tables, text-heavy content.

@@ -338,8 +338,7 @@ export function SgComponents() {
             openLabel={(n, total) => ui("openPhoto", { n, total })}
           />
           <MapEmbed
-            lat={26.9094}
-            lng={87.9282}
+            query="26.9094,87.9282"
             title={ui("map.title")}
             address={t("sample.address")}
             labels={{ show: ui("map.show"), open: ui("map.open"), consent: ui("map.consent") }}

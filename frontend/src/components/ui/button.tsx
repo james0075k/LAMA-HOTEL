@@ -14,7 +14,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         /** Gold fill + ink text. Conversion actions only: "Check rates", "Reserve this room". */
-        primary: "bg-first-flush text-ink hover:bg-first-flush-deep",
+        primary: "bg-first-flush text-on-gold hover:bg-first-flush-deep",
         /** Deep tea fill for strong secondary actions on light backgrounds. */
         solid: "bg-tea-shade text-mist hover:bg-terrace",
         /** Outline on light backgrounds. */

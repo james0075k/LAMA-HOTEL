@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LazyMotion, domAnimation } from "motion/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { Header } from "@/components/layout/header";
 import { StickyBookBar } from "@/components/layout/sticky-book-bar";
 import { attachGsapTicker, attachLenis, getLenis, subscribeLenis, tickerState } from "@/components/motion/lenis-ticker";
@@ -31,6 +31,13 @@ afterEach(() => {
 });
 
 describe("Header", () => {
+  // The menu sheet is a lazy chunk the button warms on hover/focus in the browser. Warm it here too: a cold
+  // first import (Vitest transforming Radix Dialog) can outlast findByRole's 1 s wait on a busy machine, which
+  // made "opens the mobile menu sheet" fail intermittently. The sheet still renders through next/dynamic.
+  beforeAll(async () => {
+    await import("@/components/layout/mobile-nav-sheet");
+  }, 30_000);
+
   it("is transparent over the hero on overlay routes, solid after scrolling", () => {
     pathname.current = "/styleguide";
     const { container } = renderIntl(<Header />);

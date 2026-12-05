@@ -9,6 +9,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { LanguageSwitch } from "./language-switch";
 import { MobileNav } from "./mobile-nav";
+import { ThemeToggle } from "./theme-toggle";
 import { overlayRoutes, primaryNav } from "./nav-items";
 
 export function Wordmark({ onPhoto }: { onPhoto: boolean }) {
@@ -38,7 +39,7 @@ export function Header() {
         "sticky top-0 z-40 h-(--header-h) transition-[background-color,border-color,color] duration-450 ease-(--ease-steep)",
         overlay
           ? "on-photo border-b border-transparent bg-transparent"
-          : "border-hairline bg-mist/92 text-tea-shade border-b backdrop-blur-md",
+          : "border-hairline bg-mist/85 text-tea-shade border-b backdrop-blur-lg backdrop-saturate-[1.8]",
       )}
     >
       <div className="container-site flex h-full items-center justify-between gap-6">
@@ -68,6 +69,7 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
+          <ThemeToggle onPhoto={overlay} />
           <LanguageSwitch className="hidden sm:inline-flex" />
           <Link
             href="/book"

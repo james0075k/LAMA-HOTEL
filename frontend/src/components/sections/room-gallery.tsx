@@ -75,7 +75,7 @@ export function RoomGallery({ images, labels }: { images: Img[]; labels: Labels 
             <DialogPrimitive.Portal forceMount>
               <DialogPrimitive.Overlay asChild forceMount>
                 <m.div
-                  className="bg-ink/90 fixed inset-0 z-50"
+                  className="bg-shade/90 fixed inset-0 z-50"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
@@ -97,7 +97,7 @@ export function RoomGallery({ images, labels }: { images: Img[]; labels: Labels 
                 >
                   <Image src={current.url} alt={current.alt} fill sizes="100vw" className="object-cover" />
                 </m.div>
-                <p className="text-mist absolute inset-x-0 bottom-4 text-center text-sm">
+                <p className="text-on-band absolute inset-x-0 bottom-4 text-center text-sm">
                   {current.alt} · {open + 1}/{images.length}
                 </p>
                 <DialogPrimitive.Close
