@@ -9,6 +9,14 @@ will answer later (2026-11-30). Phase 7 exit (Lighthouse ≥ 95 under CI, Rich R
 Phases 2, 3 and 8 were started before the previous phase's exit criteria were green — **user approved**.
 
 ---
+### 2026-12-05 — Committed Phase 8 work, Vercel preview ready (branch feature/phase-8-qa)
+- Gate green both apps (backend 276 tests, frontend 188). The new dark-theme guard caught 3 gold fills using `text-ink`
+  (admin rates cell, admin skip link, styleguide swatch) → `text-on-gold`. Lint fix in `theme.test.tsx`.
+- Added `frontend/vercel.json` (pnpm install, `bom1`, skip `main`); DEPLOYMENT §E updated. Verified a preview-env build
+  with the API unreachable succeeds.
+- Still blocked for an actual Vercel deploy: no GitHub remote, staging API on Hostinger not live, develop not merged.
+
+---
 ### 2026-12-04 — Contact details, map pin and social media from admin (branch feature/phase-8-qa)
 - Backend `hotel` settings: + `phone2`, `mapZoom` (default 15), `mapPlaceUrl` (https Google Maps link only). New
   `social` group (Instagram, Facebook, TikTok, YouTube, Tripadvisor, Google reviews): https on the platform's own

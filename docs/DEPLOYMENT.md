@@ -113,8 +113,10 @@ Migrations must be backwards-compatible (expand → migrate → contract) so a c
 
 ## E. Vercel — client preview (showcase only)
 1. Import the repo → **Root Directory `frontend`**. Settings → Git → **Production Branch = `develop`** (so the stable Vercel URL
-   always shows the latest staging-quality build). Ignore `main` builds (Ignored Build Step:
-   `if [ "$VERCEL_GIT_COMMIT_REF" = "main" ]; then exit 0; else exit 1; fi`).
+   always shows the latest staging-quality build). `frontend/vercel.json` already sets the install/build commands
+   (pnpm via corepack), the Mumbai region (`bom1`, closest to Nepal) and skips `main` builds — nothing else to set
+   under Build & Development. It is config only; the app never imports anything from Vercel.
+   The site builds even when the staging API is unreachable (pages render on request and fill in once it is up).
 2. Env vars: `NEXT_PUBLIC_ENV=preview`, `NEXT_PUBLIC_SITE_URL=https://preview.yolmohotel.com` (or the vercel.app URL),
    `API_PROXY_TARGET=https://staging-api.yolmohotel.com`, `API_INTERNAL_URL=https://staging-api.yolmohotel.com/v1`,
    `PREVIEW_BASIC_AUTH=user:pass`, `REVALIDATE_SECRET` (staging value). No `REDIS_URL` → default cache handler.
