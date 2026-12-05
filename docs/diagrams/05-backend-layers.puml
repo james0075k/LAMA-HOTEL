@@ -1,0 +1,36 @@
+@startuml 05-backend-layers
+' Request path through the backend (docs/ARCHITECTURE.md §3, §7).
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam ArrowColor #3F5A3C
+skinparam rectangle {
+  BackgroundColor #F4F1EA
+  BorderColor #3F5A3C
+}
+skinparam database {
+  BackgroundColor #E7EFE3
+  BorderColor #3F5A3C
+}
+
+title Backend request path and layering
+
+rectangle "Browser / Next.js server" as client
+rectangle "Middleware\nhelmet · CORS allowlist · compression · pino-http\nrate limit · NUL-byte guard · cookie auth + CSRF · RBAC" as mw
+rectangle "Route + Zod schema\n(publicRoute / adminRoute → OpenAPI)" as route
+rectangle "Controller\nHTTP only" as ctrl
+rectangle "Service\nbusiness rules · money in paisa · UTC dates\naudit log · cache invalidation" as svc
+rectangle "Repo\nPrisma only" as repo
+database "PostgreSQL 16" as pg
+database "Redis 7" as redis
+rectangle "Error handler\n{ error: { code, message, requestId } }" as err
+
+client --> mw : /v1/*
+mw --> route
+route --> ctrl : validated input
+ctrl --> svc
+svc --> repo
+repo --> pg
+svc --> redis : cache · queues
+ctrl ..> err : AppError / unknown → 500
+@enduml

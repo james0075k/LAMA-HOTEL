@@ -140,5 +140,7 @@ if (!ready) {
   process.stderr.write("API or mock gateway did not come up within 60 s — stopping.\n");
   await stop(1);
 }
-process.stdout.write(`E2E stack ready: API http://127.0.0.1:4000 · mock gateway :4010 · Postgres :${String(PORT)} (Ctrl+C to stop)\n`);
+process.stdout.write(
+  `E2E stack ready: API http://127.0.0.1:4000 · mock gateway :4010 · Postgres :${String(PORT)} (Ctrl+C to stop)\n`,
+);
 setInterval(() => undefined, 1 << 30);

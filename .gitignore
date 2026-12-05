@@ -1,15 +1,72 @@
+# ── Dependencies ──────────────────────────────────────────────
 node_modules/
+.pnpm-store/
+
+# ── Build output & caches ─────────────────────────────────────
 .next/
+out/
 dist/
+build/
+*.tsbuildinfo
+.eslintcache
+.turbo/
+.cache/
+
+# ── Tests & reports ───────────────────────────────────────────
 coverage/
 playwright-report/
+blob-report/
 test-results/
+.lighthouseci/
+
+# ── Secrets & env (only .env.example files are committed) ─────
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+
+# ── Local databases, dumps & backups ──────────────────────────
+.pgdata/
+*.sql.gz
+*.dump
+*.backup
+
+# ── Logs ──────────────────────────────────────────────────────
 *.log
+npm-debug.log*
+pnpm-debug.log*
+logs/
+
+# ── OS / editor ───────────────────────────────────────────────
 .DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ── Hosting CLIs ──────────────────────────────────────────────
 .vercel
+
+# ── Claude Code ───────────────────────────────────────────────
+# Shared and committed: CLAUDE.md, .claude/skills/, .claude/commands/, .claude/settings.json
+# Personal, never committed:
+.claude/settings.local.json
+.claude/worktrees/
+.claude/todos/
+.claude/*.local.*
+CLAUDE.local.md
+
+# ── Diagram tooling (render with docs/diagrams/README.md; SVGs are committed) ──
+plantuml.jar
+docs/diagrams/*.png
 
 # PR media (attach to the pull request; too large for git)
 docs/media/*.webm

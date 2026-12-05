@@ -1,0 +1,95 @@
+@startuml 01-system-architecture
+' Yolmo Hotel — system / deployment view (matches docs/ARCHITECTURE.md §1).
+' Render: see docs/diagrams/README.md
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #3F5A3C
+skinparam node {
+  BackgroundColor #F4F1EA
+  BorderColor #3F5A3C
+}
+skinparam component {
+  BackgroundColor #FFFFFF
+  BorderColor #3F5A3C
+}
+skinparam database {
+  BackgroundColor #E7EFE3
+  BorderColor #3F5A3C
+}
+skinparam cloud {
+  BackgroundColor #FFFFFF
+  BorderColor #8A7A5C
+}
+
+title Yolmo Hotel — System architecture
+
+actor "Guest\n(mobile-first)" as guest
+actor "Hotel staff\n(/admin)" as staff
+cloud "Google · AI assistants\n(schema.org, sitemap, llms.txt)" as search
+
+node "Hostinger VPS (Ubuntu 24.04) — PRODUCTION + STAGING" as vps {
+  component "Nginx\nTLS · HTTP/2 · gzip/brotli\nstatic cache · rate limits" as nginx
+
+  package "Production" {
+    component "PM2 web\nNext.js 15 standalone\n:3000 (cluster ×2)" as web
+    component "PM2 api\nExpress 5 + Prisma\n:4000 (cluster ×2)" as api
+    component "PM2 worker\nBullMQ: expire holds,\nemails, reports" as worker
+  }
+
+  package "Staging (basic auth)" {
+    component "web-stg :3100" as webstg
+    component "api-stg :4100" as apistg
+  }
+
+  database "PostgreSQL 16\nyolmo_prod · yolmo_staging" as pg
+  database "Redis 7\ncache · rate limits ·\nqueues · ISR cache" as redis
+}
+
+cloud "Vercel\nCLIENT PREVIEW ONLY\n(develop, noindex, password)" as vercel
+cloud "GitHub\nrepo + Actions CI/CD" as gh
+
+cloud "External services" as ext {
+  component "Khalti" as khalti
+  component "eSewa" as esewa
+  component "Card gateway" as card
+  component "Resend (email)" as resend
+  component "Cloudinary (media)" as cloudinary
+  component "Sentry" as sentry
+  component "Open-Meteo (weather)" as meteo
+}
+
+guest --> nginx : HTTPS\nyolmohotel.com
+staff --> nginx : HTTPS\n/admin
+search ..> nginx : crawl
+
+nginx --> web : yolmohotel.com
+nginx --> api : api.yolmohotel.com\n(+ same-origin /v1)
+nginx --> webstg : staging.
+nginx --> apistg : staging-api.
+
+web --> api : /v1 (server + browser proxy)
+api --> pg : Prisma (ACID,\nunique roomId+date)
+api --> redis
+worker --> redis
+worker --> pg
+web --> redis : ISR cache handler
+webstg --> apistg
+apistg --> pg
+apistg --> redis
+
+api --> khalti : initiate / lookup
+api --> esewa : signed form / status
+api --> card : hosted page / verify
+worker --> resend : SMTP
+api --> cloudinary : signed uploads
+api --> meteo
+web ..> sentry
+api ..> sentry
+
+gh --> vps : deploy over SSH\n(build in CI → release.sh)
+gh --> vercel : develop builds
+vercel --> apistg : calls staging API only
+
+@enduml

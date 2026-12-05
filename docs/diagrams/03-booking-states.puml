@@ -1,0 +1,31 @@
+@startuml 03-booking-states
+' BookingStatus lifecycle (backend/prisma/schema.prisma enum BookingStatus).
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F4F1EA
+  BorderColor #3F5A3C
+  ArrowColor #3F5A3C
+}
+
+title Booking status lifecycle
+
+[*] --> HOLD : POST /bookings/hold
+HOLD --> PENDING_PAYMENT : checkout
+HOLD --> EXPIRED : hold timer (worker)
+HOLD --> CANCELLED : guest releases hold
+PENDING_PAYMENT --> CONFIRMED : payment verified\nserver-side
+PENDING_PAYMENT --> EXPIRED : unpaid past holdExpiresAt
+PENDING_PAYMENT --> NEEDS_ATTENTION : paid, but nights\nwere taken
+NEEDS_ATTENTION --> CONFIRMED : staff resolves
+NEEDS_ATTENTION --> CANCELLED : staff refunds
+CONFIRMED --> CANCELLED : guest / staff cancel\n(refund per rate plan)
+CONFIRMED --> CHECKED_IN : front desk
+CONFIRMED --> NO_SHOW : front desk
+CHECKED_IN --> CHECKED_OUT : front desk
+EXPIRED --> [*]
+CANCELLED --> [*]
+NO_SHOW --> [*]
+CHECKED_OUT --> [*]
+@enduml

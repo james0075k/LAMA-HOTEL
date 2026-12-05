@@ -161,7 +161,8 @@ const READY_WAIT_MS = 2000;
 /** Resolves true once `client` is ready; false if it is down/reconnecting, or not ready within `ms` of starting up. */
 function whenReady(client: Redis, ms: number): Promise<boolean> {
   if (client.status === "ready") return Promise.resolve(true);
-  if (client.status !== "wait" && client.status !== "connecting" && client.status !== "connect") return Promise.resolve(false);
+  if (client.status !== "wait" && client.status !== "connecting" && client.status !== "connect")
+    return Promise.resolve(false);
   return new Promise((resolve) => {
     const done = (ok: boolean) => {
       clearTimeout(timer);

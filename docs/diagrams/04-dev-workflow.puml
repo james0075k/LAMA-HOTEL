@@ -1,0 +1,71 @@
+@startuml 04-dev-workflow
+' How work moves from a laptop to production (CLAUDE.md §2, §5, §9; .github/workflows).
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam ActivityBackgroundColor #F4F1EA
+skinparam ActivityBorderColor #3F5A3C
+skinparam ArrowColor #3F5A3C
+
+title Development and release workflow
+
+|Developer + Claude Code|
+start
+:Read docs/PROGRESS.md →
+phase in docs/PHASE_PROMPTS.md →
+load the matching .claude/skills;
+:/next-phase  (or a single task);
+:git checkout -b feature/<name>;
+repeat
+  :Write / adjust the test first;
+  :Implement the smallest change;
+  :pnpm check  (lint → typecheck → test → build)
+  in every folder you touched;
+repeat while (gate green?) is (no — fix, never skip)
+:Conventional commit
+e.g. feat(booking): …;
+:Update docs/PROGRESS.md;
+:Open PR feature/* → develop;
+
+|GitHub Actions|
+:ci.yml — lint, typecheck, unit + integration
+(Postgres + Redis services), build, OpenAPI drift;
+if (CI green?) then (yes)
+  :Merge to develop;
+else (no)
+  :Fix on the branch, push again;
+  kill
+endif
+fork
+  :deploy-staging.yml →
+  Hostinger staging (release.sh,
+  migrate, smoke test, auto-rollback);
+  :E2E + Lighthouse CI on staging;
+fork again
+  :Vercel client preview
+  (frontend only → staging API);
+end fork
+
+|Owner / QA|
+:Review staging + preview;
+:/phase-review — exit criteria with evidence;
+if (QA gate passed?) then (yes)
+  :PR develop → main;
+else (no)
+  :New feature branch with the fix;
+  kill
+endif
+
+|GitHub Actions|
+:deploy-production.yml
+(manual approval on the
+"production" environment);
+:Build in CI → upload → migrate →
+switch symlink → PM2 reload → smoke test;
+if (smoke test ok?) then (yes)
+  :Live on yolmohotel.com;
+else (no)
+  :Automatic rollback to
+  previous release;
+endif
+stop
+@enduml

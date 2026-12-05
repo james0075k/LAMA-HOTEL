@@ -1,0 +1,60 @@
+@startuml 02-booking-sequence
+' Room booking: hold → checkout → gateway → server-side verify (docs/ARCHITECTURE.md §5).
+skinparam defaultFontName "Segoe UI"
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam ParticipantBackgroundColor #F4F1EA
+skinparam ParticipantBorderColor #3F5A3C
+skinparam ArrowColor #3F5A3C
+
+title Room booking — no double bookings, payment verified server-side
+
+actor Guest
+participant "Next.js\n/book" as web
+participant "Express API\n/v1" as api
+database "PostgreSQL" as db
+participant "Gateway\n(Khalti / eSewa / card)" as gw
+queue "Worker\n(BullMQ)" as worker
+
+Guest -> web : search dates + guests
+web -> api : GET /availability?checkIn&checkOut&adults&children
+api -> db : free rooms + nightly rates (override ?? base)
+api --> web : room types, totals incl. VAT + service (paisa)
+
+Guest -> web : choose room
+web -> api : POST /bookings/hold  [Idempotency-Key]
+group one transaction
+  api -> db : clear expired holds for these dates
+  api -> db : Booking(HOLD, holdExpiresAt = now + 15 min)
+  api -> db : INSERT RoomNight(roomId, date) ON CONFLICT DO NOTHING
+  note right of db
+    @@unique([roomId, date]) makes a race impossible:
+    the loser inserts nothing → next free room →
+    none left = ROOM_UNAVAILABLE (rollback)
+  end note
+end
+api --> web : booking ref (YLM-xxxxx)
+
+Guest -> web : details + payment method
+web -> api : POST /bookings/:ref/checkout  [Idempotency-Key]
+api -> db : Payment(PENDING), hold restarted
+api --> web : redirect URL / signed eSewa form
+web -> gw : guest pays on gateway page
+
+gw -> api : GET /payments/{provider}/return
+api -> gw : lookup / status API (never trust the redirect)
+alt amount + status match
+  group one transaction
+    api -> db : Payment PAID (conditional = idempotent)
+    api -> db : Booking CONFIRMED, holdExpiresAt = null
+  end
+  api -> worker : confirmation email + staff alert
+  api --> Guest : 303 → /book/confirmation
+else hold expired and nights gone
+  api -> db : Booking NEEDS_ATTENTION (payment kept)
+  api -> worker : alert staff
+end
+
+== every minute ==
+worker -> db : HOLD / PENDING_PAYMENT past holdExpiresAt → EXPIRED,\ndelete RoomNight rows, release experience seats
+@enduml
