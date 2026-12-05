@@ -30,7 +30,7 @@ export function settingsService(ctx: AppContext) {
     publicView: () =>
       ctx.cache.wrap("settings:public", 300, ["settings"], async () => {
         const s = await readSettings(ctx.prisma);
-        return { hotel: s.hotel, tax: s.tax, dining: s.dining };
+        return { hotel: s.hotel, social: s.social, tax: s.tax, dining: s.dining };
       }),
     async put(actor: Actor, key: SettingKey, value: unknown) {
       const parsed = settingSchemas[key].safeParse(value);

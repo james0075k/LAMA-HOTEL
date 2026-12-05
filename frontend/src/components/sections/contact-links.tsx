@@ -5,7 +5,7 @@ import type { Schemas } from "@/lib/api/server";
 import { mailtoHref, telHref, viberHref, whatsappHref } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 
-/** WhatsApp first (how guests in Nepal and India reach hotels), then Viber, phone, email. Missing data → no link. */
+/** WhatsApp first (how guests in Nepal and India reach hotels), then Viber, phones, email. Missing data → no link. */
 export async function ContactLinks({
   hotel,
   message,
@@ -14,10 +14,14 @@ export async function ContactLinks({
   message?: string;
 }) {
   const t = await getTranslations("common");
+  // Two numbers → each "Call" button names its number, so guests can tell them apart.
+  const two = Boolean(telHref(hotel?.phone) && telHref(hotel?.phone2));
+  const callLabel = (n: string | undefined) => (two && n ? `${t("call")} ${n}` : t("call"));
   const links = [
     { href: whatsappHref(hotel?.whatsapp, message), label: t("whatsapp"), icon: MessageCircle, primary: true },
     { href: viberHref(hotel?.whatsapp ?? hotel?.phone), label: t("viber"), icon: Smartphone, primary: false },
-    { href: telHref(hotel?.phone), label: t("call"), icon: Phone, primary: false },
+    { href: telHref(hotel?.phone), label: callLabel(hotel?.phone), icon: Phone, primary: false },
+    { href: telHref(hotel?.phone2), label: callLabel(hotel?.phone2), icon: Phone, primary: false },
     { href: mailtoHref(hotel?.email), label: t("email"), icon: Mail, primary: false },
   ].filter((l): l is typeof l & { href: string } => Boolean(l.href));
 

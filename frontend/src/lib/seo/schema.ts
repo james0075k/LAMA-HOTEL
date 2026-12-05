@@ -1,4 +1,5 @@
 import type { Schemas } from "@/lib/api/server";
+import { googlePlaceLink, socialLinks } from "@/lib/contact";
 import { absoluteUrl, localePath, metaText, type Locale } from "./metadata";
 
 /*
@@ -15,6 +16,16 @@ const nonEmpty = (v: string | null | undefined) => (v && !v.includes("[[TODO") ?
 const described = (text: string): { description?: string } => {
   const clean = metaText(text, "");
   return clean ? { description: clean } : {};
+};
+/** Social profiles (admin → Settings → Social) — tells Google and AI assistants these accounts are the hotel's. */
+const sameAs = (settings: Settings | null): Json => {
+  const urls = socialLinks(settings?.social).map((l) => l.href);
+  return urls.length ? { sameAs: urls } : {};
+};
+/** The hotel's own Google Maps listing, only when staff saved one (a bare coordinate search adds nothing). */
+const hasMap = (h: Settings["hotel"] | undefined): Json => {
+  const link = googlePlaceLink(h?.mapPlaceUrl);
+  return link ? { hasMap: link } : {};
 };
 const formatRupees = (paisa: number) => Math.round(paisa / 100).toLocaleString("en-US");
 
@@ -47,6 +58,8 @@ export function hotelSchema(settings: Settings | null, locale: Locale, extras: H
     ...(h?.mapLat != null && h.mapLng != null
       ? { geo: { "@type": "GeoCoordinates", latitude: h.mapLat, longitude: h.mapLng } }
       : {}),
+    ...hasMap(h),
+    ...sameAs(settings),
     ...(h ? { checkinTime: h.checkInTime, checkoutTime: h.checkOutTime } : {}),
     currenciesAccepted: "NPR",
     ...(extras.image ? { image: absoluteUrl(extras.image) } : {}),
@@ -176,6 +189,7 @@ export function organizationSchema(settings: Settings | null): Json[] {
       name: h?.name ?? "Yolmo Hotel",
       url: absoluteUrl("/"),
       logo: absoluteUrl("/icon.svg"),
+      ...sameAs(settings),
       ...(nonEmpty(h?.email) || nonEmpty(h?.phone)
         ? {
             contactPoint: {

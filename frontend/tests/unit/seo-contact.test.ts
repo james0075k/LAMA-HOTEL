@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { mailtoHref, telHref, viberHref, whatsappHref } from "@/lib/contact";
+import {
+  mailtoHref,
+  mapLinks,
+  mapTarget,
+  parseMapLocation,
+  socialLinks,
+  telHref,
+  viberHref,
+  whatsappHref,
+} from "@/lib/contact";
 import { localePath, metaText, pageMetadata } from "@/lib/seo/metadata";
 import {
   articleSchema,
@@ -27,6 +36,92 @@ describe("contact links", () => {
     expect(whatsappHref("[[TODO: phone]]")).toBeNull();
     expect(telHref("12")).toBeNull();
     expect(mailtoHref("not-an-email")).toBeNull();
+  });
+});
+
+describe("map", () => {
+  const hotel = {
+    name: "Yolmo Hotel",
+    address: "Ward 4, Barbote Road, Ilam 57300",
+    mapLat: null,
+    mapLng: null,
+    mapZoom: 16,
+  };
+
+  it("points at the saved pin first — exact, at the saved zoom", () => {
+    expect(mapTarget({ ...hotel, mapLat: 26.9105, mapLng: 87.9236 })).toEqual({
+      source: "pin",
+      query: "26.9105,87.9236",
+      zoom: 16,
+    });
+  });
+
+  it("without a pin, points at the hotel's address (Google finds the listing or the street)", () => {
+    expect(mapTarget(hotel)).toEqual({
+      source: "address",
+      query: "Yolmo Hotel, Ward 4, Barbote Road, Ilam 57300",
+      zoom: 16,
+    });
+    // One coordinate alone is not a pin.
+    expect(mapTarget({ ...hotel, mapLat: 26.9 }).source).toBe("address");
+    // Multi-line addresses become one line.
+    expect(mapTarget({ ...hotel, address: "Ward 4\nIlam" }).query).toBe("Yolmo Hotel, Ward 4, Ilam");
+  });
+
+  it("falls back to Ilam town when the address is still a placeholder or missing", () => {
+    expect(mapTarget({ ...hotel, address: "[[TODO: address]], Ilam" })).toMatchObject({ source: "town", zoom: 13 });
+    expect(mapTarget(null)).toMatchObject({ source: "town", zoom: 13 });
+  });
+
+  it("embeds the target; 'open' prefers the hotel's own Google Maps place link", () => {
+    const m = mapLinks({ query: "26.9105,87.9236", zoom: 16, placeUrl: "https://maps.app.goo.gl/AbC" });
+    expect(m.embed).toBe("https://www.google.com/maps?q=26.9105%2C87.9236&z=16&output=embed");
+    expect(m.open).toBe("https://maps.app.goo.gl/AbC");
+    expect(mapLinks({ query: "Yolmo Hotel, Ilam", zoom: 15 }).open).toBe(
+      "https://www.google.com/maps/search/?api=1&query=Yolmo%20Hotel%2C%20Ilam",
+    );
+  });
+
+  it("never uses a non-https or non-Google place link (defence in depth: the API validates too)", () => {
+    for (const placeUrl of ["javascript:alert(1)", "https://evil.example/x"]) {
+      expect(mapLinks({ query: "1,2", zoom: 15, placeUrl }).open).toContain("google.com/maps/search");
+    }
+  });
+
+  it.each([
+    ["26.9105, 87.9236", { lat: 26.9105, lng: 87.9236 }],
+    ["26.9105,87.9236", { lat: 26.9105, lng: 87.9236 }],
+    ["https://www.google.com/maps/place/Yolmo/@26.9105,87.9236,17z/data=!3m1", { lat: 26.9105, lng: 87.9236 }],
+    [
+      "https://www.google.com/maps/place/Yolmo/@26.91,87.92,17z/data=!4m6!3d26.9107!4d87.9241",
+      { lat: 26.9107, lng: 87.9241 },
+    ],
+    ["https://maps.google.com/?q=26.9105,87.9236", { lat: 26.9105, lng: 87.9236 }],
+    ["https://www.google.com/maps/search/?api=1&query=-33.86%2C151.2", { lat: -33.86, lng: 151.2 }],
+  ])("reads the pin from %s", (input, expected) => {
+    expect(parseMapLocation(input)).toEqual(expected);
+  });
+
+  it("returns null when there is no pin to read (short links, text, out-of-range numbers)", () => {
+    expect(parseMapLocation("https://maps.app.goo.gl/AbCdEf123")).toBeNull();
+    expect(parseMapLocation("Ilam bazaar")).toBeNull();
+    expect(parseMapLocation("95, 200")).toBeNull();
+  });
+});
+
+describe("social links", () => {
+  it("lists only https links on each platform's own domain, in a fixed order", () => {
+    const links = socialLinks({
+      facebook: "https://www.facebook.com/yolmo",
+      instagram: "https://instagram.com/yolmo",
+      tiktok: "",
+      youtube: "javascript:alert(1)",
+      tripadvisor: "https://www.tripadvisor.com/Hotel_Review-x",
+      googleReviews: "https://notgoogle.example/r",
+    });
+    expect(links.map((l) => l.key)).toEqual(["instagram", "facebook", "tripadvisor"]);
+    expect(links[0]).toMatchObject({ label: "Instagram", href: "https://instagram.com/yolmo" });
+    expect(socialLinks(null)).toEqual([]);
   });
 });
 
@@ -83,7 +178,11 @@ const settings = {
     mapLng: null,
     checkInTime: "14:00",
     checkOutTime: "11:00",
+    phone2: "",
+    mapZoom: 15,
+    mapPlaceUrl: "",
   },
+  social: { facebook: "", instagram: "", tiktok: "", youtube: "", tripadvisor: "", googleReviews: "" },
   tax: { vatPercent: 13, serviceChargePercent: 10 },
   dining: {
     breakfast: { from: "07:00", to: "10:00" },
@@ -124,6 +223,25 @@ describe("JSON-LD", () => {
       { "@type": "HotelRoom", name: "Garden room", url: "http://localhost:3000/rooms/garden-room" },
       { "@type": "HotelRoom", name: "Suite", url: "http://localhost:3000/rooms/suite" },
     ]);
+  });
+
+  it("Hotel + Organization: sameAs lists the saved social profiles; hasMap is the hotel's place link", () => {
+    const withSocial = {
+      ...settings,
+      hotel: { ...settings.hotel, mapPlaceUrl: "https://maps.app.goo.gl/AbC" },
+      social: {
+        ...settings.social,
+        instagram: "https://instagram.com/yolmo",
+        tripadvisor: "https://www.tripadvisor.com/Hotel_Review-x",
+        youtube: "javascript:alert(1)",
+      },
+    };
+    const h = hotelSchema(withSocial, "en");
+    expect(h.sameAs).toEqual(["https://instagram.com/yolmo", "https://www.tripadvisor.com/Hotel_Review-x"]);
+    expect(h.hasMap).toBe("https://maps.app.goo.gl/AbC");
+    expect(organizationSchema(withSocial)[0]).toMatchObject({ sameAs: h.sameAs });
+    expect(hotelSchema(settings, "en")).not.toHaveProperty("sameAs");
+    expect(hotelSchema(settings, "en")).not.toHaveProperty("hasMap");
   });
 
   it("Organization + WebSite (no placeholder contacts)", () => {

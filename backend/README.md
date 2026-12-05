@@ -31,9 +31,13 @@ Without `REDIS_URL` the API runs in degraded mode on purpose (memory cache/rate 
 
 ## Modules (`src/modules`)
 
-auth · users (staff) · audit · settings · rooms · experiences · faqs · content · posts (journal) · reviews ·
-events (enquiries) · dining (table requests) · newsletter (double opt-in) · media (signed Cloudinary uploads).
-Bookings, availability, rates and payments arrive in Phase 5 (tables already exist).
+auth · users (staff) · audit · settings · health · rooms · rates · experiences · faqs · content · posts (journal) ·
+reviews · events (enquiries) · dining (table requests) · newsletter (double opt-in) · media (signed Cloudinary uploads) ·
+sitemap · **bookings** (availability, holds, checkout, cancel) · **payments** (Khalti, eSewa, card — verified server-side) ·
+admin-bookings (bookings, calendar, refunds) · admin-ops (dashboard, reports, guests, experience slots, promo codes,
+vouchers). Background job: `src/jobs/maintenance.ts` (expire holds every minute).
+
+Booking flow and status lifecycle: `../docs/diagrams/02-booking-sequence.svg`, `../docs/diagrams/03-booking-states.svg`.
 
 ## Adding an endpoint
 

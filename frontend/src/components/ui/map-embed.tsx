@@ -2,13 +2,17 @@
 
 import { ExternalLink, MapPin } from "lucide-react";
 import { useState } from "react";
+import { mapLinks } from "@/lib/contact";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "./button";
 
 interface MapEmbedProps {
-  /** Decimal lat/lng of the hotel pin ([[TODO: fact]] until the owner confirms the pin). */
-  lat: number;
-  lng: number;
+  /** What the marker points at — from `mapTarget()`: the admin pin, else the hotel's address, else Ilam town. */
+  query: string;
+  /** Google Maps zoom (admin → Settings → map). */
+  zoom?: number;
+  /** The hotel's Google Maps place link; "Open in Google Maps" then shows the listing and reviews. */
+  placeUrl?: string | null;
   title: string;
   address: string;
   labels: { show: string; open: string; consent: string };
@@ -19,10 +23,9 @@ interface MapEmbedProps {
  * Click-to-load Google map: no third-party requests, cookies or 1 MB of JS until the guest asks for it
  * (privacy + Lighthouse). "Open in Google Maps" always works without loading anything.
  */
-export function MapEmbed({ lat, lng, title, address, labels, className }: MapEmbedProps) {
+export function MapEmbed({ query, zoom = 15, placeUrl, title, address, labels, className }: MapEmbedProps) {
   const [loaded, setLoaded] = useState(false);
-  const q = `${String(lat)},${String(lng)}`;
-  const external = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  const { embed, open: external } = mapLinks({ query, zoom, placeUrl });
 
   return (
     <div
@@ -34,9 +37,10 @@ export function MapEmbed({ lat, lng, title, address, labels, className }: MapEmb
       {loaded ? (
         <iframe
           title={title}
-          src={`https://www.google.com/maps?q=${encodeURIComponent(q)}&z=14&output=embed`}
+          src={embed}
           className="absolute inset-0 size-full border-0"
           loading="lazy"
+          allowFullScreen
           referrerPolicy="strict-origin-when-cross-origin"
         />
       ) : (

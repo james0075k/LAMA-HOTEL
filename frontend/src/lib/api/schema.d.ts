@@ -5080,7 +5080,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    key: "hotel" | "tax" | "booking" | "dining";
+                    key: "hotel" | "social" | "tax" | "booking" | "dining";
                 };
                 cookie?: never;
             };
@@ -8404,7 +8404,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Contact details, taxes and dining hours shown on the website. */
+        /** Contact details, map, social links, taxes and dining hours shown on the website. */
         get: {
             parameters: {
                 query?: never;
@@ -9576,9 +9576,29 @@ export interface components {
                 email: string | "";
                 mapLat: number | null;
                 mapLng: number | null;
+                /** @default  */
+                mapPlaceUrl: string;
+                /** @default 15 */
+                mapZoom: number;
                 name: string;
                 phone: string | "";
+                /** @default  */
+                phone2: string | "";
                 whatsapp: string | "";
+            };
+            social: {
+                /** @default  */
+                facebook: string;
+                /** @default  */
+                googleReviews: string;
+                /** @default  */
+                instagram: string;
+                /** @default  */
+                tiktok: string;
+                /** @default  */
+                tripadvisor: string;
+                /** @default  */
+                youtube: string;
             };
             tax: {
                 serviceChargePercent: number;
@@ -9778,9 +9798,29 @@ export interface components {
                 email: string | "";
                 mapLat: number | null;
                 mapLng: number | null;
+                /** @default  */
+                mapPlaceUrl: string;
+                /** @default 15 */
+                mapZoom: number;
                 name: string;
                 phone: string | "";
+                /** @default  */
+                phone2: string | "";
                 whatsapp: string | "";
+            };
+            social: {
+                /** @default  */
+                facebook: string;
+                /** @default  */
+                googleReviews: string;
+                /** @default  */
+                instagram: string;
+                /** @default  */
+                tiktok: string;
+                /** @default  */
+                tripadvisor: string;
+                /** @default  */
+                youtube: string;
             };
             tax: {
                 serviceChargePercent: number;

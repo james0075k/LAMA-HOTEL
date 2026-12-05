@@ -17,7 +17,7 @@ export function settingsRoutes(ctx: AppContext): Router {
       method: "get",
       path: "/settings/public",
       tag: "Settings",
-      summary: "Contact details, taxes and dining hours shown on the website.",
+      summary: "Contact details, map, social links, taxes and dining hours shown on the website.",
       response: publicSettingsSchema,
     },
     () => service.publicView(),

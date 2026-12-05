@@ -60,7 +60,10 @@
     "terms": "Terms",
     "cancellation": "Cancellation policy",
     "checkRates": "Check rates",
-    "bookBarText": "Plan your stay in Ilam"
+    "bookBarText": "Plan your stay in Ilam",
+    "themeToggle": "Switch light or dark theme",
+    "themeToDark": "Switch to dark theme",
+    "themeToLight": "Switch to light theme"
   },
   "footer": {
     "blurb": "A boutique hotel in the tea hills of Ilam, eastern Nepal.",
@@ -70,7 +73,8 @@
     "address": "[[TODO: address — OPEN_QUESTIONS]]",
     "phone": "[[TODO: phone / WhatsApp]]",
     "email": "[[TODO: reservations email]]",
-    "copyright": "© {year} Yolmo Hotel, Ilam"
+    "copyright": "© {year} Yolmo Hotel, Ilam",
+    "follow": "Follow us"
   },
   "ui": {
     "close": "Close",
@@ -529,7 +533,9 @@
     "reach": "Reach us",
     "find": "Find us",
     "hours": "Reception is open daily. [[TODO: hours]]",
-    "missing": "Contact details are being added."
+    "missing": "Contact details are being added.",
+    "follow": "Follow us",
+    "followIntro": "Photos from the tea rows, seasonal menus and guest reviews."
   },
   "gettingHere": {
     "metaDescription": "How to get to Ilam from Kathmandu: fly to Bhadrapur and drive into the hills, or travel by road. Yolmo Hotel can arrange transfers.",
@@ -744,5 +750,14 @@
       "loading": "Loading sessions…",
       "priceNote": "{price} per person. Service charge and VAT are added at checkout."
     }
+  },
+  "social": {
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "tiktok": "TikTok",
+    "youtube": "YouTube",
+    "tripadvisor": "Tripadvisor",
+    "googleReviews": "Google reviews",
+    "opensNewTab": "(opens in a new tab)"
   }
 }

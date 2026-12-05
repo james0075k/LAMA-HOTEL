@@ -22,6 +22,7 @@ import {
   useUrlParams,
 } from "../kit";
 import { useMe } from "../shell";
+import { LocationFields, SocialForm } from "./settings-contact";
 
 /* Staff accounts, settings, activity log and "my account" — the owner's corner. */
 
@@ -198,7 +199,8 @@ type Settings = S["Settings"];
 type SettingChange =
   | { key: "hotel"; value: Settings["hotel"] }
   | { key: "tax"; value: Settings["tax"] }
-  | { key: "booking"; value: Settings["booking"] };
+  | { key: "booking"; value: Settings["booking"] }
+  | { key: "social"; value: Settings["social"] };
 
 export function SettingsPage() {
   const qc = useQueryClient();
@@ -207,7 +209,9 @@ export function SettingsPage() {
     mutationFn: (v: SettingChange) =>
       call(adminApi().PUT("/v1/admin/settings/{key}", { params: { path: { key: v.key } }, body: { value: v.value } })),
     onSuccess: (_r, v) => {
-      toast.success(`${{ hotel: "Hotel details", tax: "Taxes", booking: "Booking rules" }[v.key]} saved`);
+      toast.success(
+        `${{ hotel: "Hotel details", tax: "Taxes", booking: "Booking rules", social: "Social links" }[v.key]} saved`,
+      );
       void qc.invalidateQueries({ queryKey: ["settings"] });
     },
     onError: (e) => toast.error(errorText(e)),
@@ -224,6 +228,13 @@ export function SettingsPage() {
         busy={save.isPending}
         onSave={(value) => {
           save.mutate({ key: "hotel", value });
+        }}
+      />
+      <SocialForm
+        value={q.data.social}
+        busy={save.isPending}
+        onSave={(value) => {
+          save.mutate({ key: "social", value });
         }}
       />
       <TaxForm
@@ -255,7 +266,7 @@ function HotelForm({
 }) {
   const [v, setV] = useState(value);
   const text = (
-    k: "name" | "phone" | "whatsapp" | "email" | "checkInTime" | "checkOutTime",
+    k: "name" | "phone" | "phone2" | "whatsapp" | "email" | "checkInTime" | "checkOutTime",
     label: string,
     hint?: string,
   ) => (
@@ -272,11 +283,12 @@ function HotelForm({
     </Field>
   );
   return (
-    <Card title="Hotel details (shown on the website)">
+    <Card title="Hotel details, phones and location (shown on the website)">
       <div className="grid gap-3 sm:grid-cols-2">
         {text("name", "Hotel name")}
         {text("email", "Reservations email")}
         {text("phone", "Phone", "With country code, e.g. +977 27 …")}
+        {text("phone2", "Second phone (optional)", "Landline or reception mobile")}
         {text("whatsapp", "WhatsApp / Viber number", "With country code")}
         {text("checkInTime", "Check-in from (24h)", "e.g. 14:00 — also the time free cancellation ends")}
         {text("checkOutTime", "Check-out by (24h)")}
@@ -287,6 +299,14 @@ function HotelForm({
         multiline
         onChange={(address) => {
           setV({ ...v, address });
+        }}
+      />
+      <LocationFields
+        value={v}
+        name={v.name}
+        address={v.address.en}
+        onChange={(patch) => {
+          setV({ ...v, ...patch });
         }}
       />
       <Button

@@ -2,6 +2,19 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { PASSWORD, asRole, body, createStaff, err, json, makeTestApp, resetDb, rows, signIn } from "../helpers/app";
 
 let t: ReturnType<typeof makeTestApp>;
+
+/** Hotel details as the first settings schema stored them. */
+const legacyHotel = {
+  name: "Yolmo Hotel",
+  phone: "+977 27 520000",
+  whatsapp: "+977 9800000000",
+  email: "stay@example.com",
+  address: { en: "Ilam, Koshi Province, Nepal" },
+  mapLat: null,
+  mapLng: null,
+  checkInTime: "14:00",
+  checkOutTime: "11:00",
+};
 beforeEach(async () => {
   t = makeTestApp();
   await resetDb(t.ctx);
@@ -154,6 +167,79 @@ describe("settings", () => {
     expect(ok.status).toBe(200);
     expect((json(ok) as { dining: { bbqNights: number[] } }).dining.bbqNights).toEqual([6]);
     expect(t.revalidate.calls).toContainEqual(["settings"]);
+  });
+
+  it("hotel details saved before map/second-phone fields existed still load (new fields get defaults)", async () => {
+    // A row written by the earlier schema: no phone2, mapZoom or mapPlaceUrl. It must not fall back to defaults
+    // wholesale (that would silently drop the saved phone and email from the website).
+    await t.ctx.prisma.setting.upsert({
+      where: { key: "hotel" },
+      create: { key: "hotel", value: legacyHotel },
+      update: { value: legacyHotel },
+    });
+    const res = await (await import("supertest")).default(t.app).get("/v1/settings/public");
+    const hotel = (json(res) as { hotel: Record<string, unknown> }).hotel;
+    expect(hotel).toMatchObject({ phone: "+977 27 520000", email: "stay@example.com", phone2: "", mapZoom: 15 });
+    expect(hotel.mapPlaceUrl).toBe("");
+  });
+
+  it("saves the map pin, zoom and Google Maps link; refuses a non-Google map link", async () => {
+    const { agent, csrf } = await asRole(t.ctx, t.app, "OWNER");
+    const value = {
+      ...legacyHotel,
+      phone2: "+977 9800000000",
+      mapLat: 26.9105,
+      mapLng: 87.9236,
+      mapZoom: 16,
+      mapPlaceUrl: "https://maps.app.goo.gl/AbCdEf123",
+    };
+    const ok = await agent.put("/v1/admin/settings/hotel").set("x-csrf-token", csrf).send({ value });
+    expect(ok.status).toBe(200);
+    expect((json(ok) as { hotel: unknown }).hotel).toMatchObject({
+      mapLat: 26.9105,
+      mapZoom: 16,
+      phone2: "+977 9800000000",
+    });
+
+    for (const mapPlaceUrl of ["https://evil.example/maps", "javascript:alert(1)", "http://maps.google.com/?q=1"]) {
+      const bad = await agent
+        .put("/v1/admin/settings/hotel")
+        .set("x-csrf-token", csrf)
+        .send({ value: { ...value, mapPlaceUrl } });
+      expect(bad.status, mapPlaceUrl).toBe(400);
+      expect(err(bad).details[0]?.path).toBe("mapPlaceUrl");
+    }
+  });
+
+  it("social links: saved and public; each must be https on its own platform", async () => {
+    const { agent, csrf } = await asRole(t.ctx, t.app, "OWNER");
+    const social = {
+      facebook: "https://www.facebook.com/yolmohotel",
+      instagram: "https://instagram.com/yolmohotel",
+      tiktok: "",
+      youtube: "https://youtu.be/abc",
+      tripadvisor: "https://www.tripadvisor.co.uk/Hotel_Review-g1-d2",
+      googleReviews: "https://g.page/r/yolmo/review",
+    };
+    const ok = await agent.put("/v1/admin/settings/social").set("x-csrf-token", csrf).send({ value: social });
+    expect(ok.status).toBe(200);
+    const pub = await (await import("supertest")).default(t.app).get("/v1/settings/public");
+    expect((json(pub) as { social: unknown }).social).toEqual(social);
+
+    const cases: [keyof typeof social, string][] = [
+      ["instagram", "https://instagram.com.evil.example/yolmo"],
+      ["facebook", "https://notfacebook.com/yolmo"],
+      ["youtube", "javascript:alert(1)"],
+      ["tiktok", "http://www.tiktok.com/@yolmo"],
+    ];
+    for (const [field, url] of cases) {
+      const bad = await agent
+        .put("/v1/admin/settings/social")
+        .set("x-csrf-token", csrf)
+        .send({ value: { ...social, [field]: url } });
+      expect(bad.status, url).toBe(400);
+      expect(err(bad).details[0]?.path).toBe(field);
+    }
   });
 
   it("rejects an unknown settings key", async () => {
