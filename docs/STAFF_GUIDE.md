@@ -13,7 +13,8 @@ signed out.
 | Choose a refund amount, mark refunds as sent | ✓ | ✓ | – | – |
 | Rates, rooms, experience sessions, offers & vouchers, reports | ✓ | ✓ | – | – |
 | Website text, FAQ, journal, photos, reviews, experiences | ✓ | ✓ | – | ✓ |
-| Staff accounts, settings, activity log | ✓ | – | – | – |
+| Settings (contact details, map, social, taxes, booking rules), activity log | ✓ | ✓ | – | – |
+| Staff accounts | ✓ | – | – | – |
 
 ## Every day (front desk)
 
@@ -53,6 +54,26 @@ Taxes (VAT, service charge) are under *Settings* and apply to new bookings only.
 *Experiences* → **Bookable sessions**: choose dates, days of the week, times (Nepal time) and places per session.
 Guests can only book online when sessions exist. To stop sales on a session with bookings, lower its places to the
 number already booked.
+
+## Contact details, map and social media (owner, managers)
+
+*Settings* → **Hotel details, phones and location**. What you save shows on the Contact page, in the footer of every
+page and to Google within a few minutes.
+
+- **Phones:** main phone, an optional second phone (landline or reception mobile) and the WhatsApp/Viber number —
+  always with the country code, e.g. `+977 27 …`. Guests can tap them to call or chat.
+- **Map pin:** open Google Maps, find the hotel, then either copy the link from the address bar, or right-click the
+  hotel's exact spot and click the numbers at the top of the menu (e.g. `26.9105, 87.9236`). Paste into
+  **Paste from Google Maps** → **Use this location** → **Preview the map** to check the pin → **Save hotel details**.
+  Until a pin is saved, the website shows Ilam town.
+- **Google Maps listing link (optional):** in Google Maps open the hotel → **Share** → **Copy link**, paste it here.
+  "Open in Google Maps" on the website then opens your listing with its reviews. (This short link has no pin in it,
+  so set the pin as above too.)
+- **Map zoom:** *Streets* suits most guests; *Building* if the hotel is hard to find.
+
+*Settings* → **Social media**: paste the full link of each profile (Instagram, Facebook, TikTok, YouTube,
+Tripadvisor, Google reviews) → **Save social links**. Leave a box empty to hide it. A link from the wrong site is
+refused, so a typo can never send guests somewhere else.
 
 ## Website text, photos, journal (content editors)
 

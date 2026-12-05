@@ -9,6 +9,57 @@ will answer later (2026-11-30). Phase 7 exit (Lighthouse ≥ 95 under CI, Rich R
 Phases 2, 3 and 8 were started before the previous phase's exit criteria were green — **user approved**.
 
 ---
+### 2026-12-04 — Contact details, map pin and social media from admin (branch feature/phase-8-qa)
+- Backend `hotel` settings: + `phone2`, `mapZoom` (default 15), `mapPlaceUrl` (https Google Maps link only). New
+  `social` group (Instagram, Facebook, TikTok, YouTube, Tripadvisor, Google reviews): https on the platform's own
+  domain only — rejects `javascript:`, http and look-alike hosts. New fields have defaults, so hotel details saved
+  under the old schema still load (before: a stricter schema would have dropped them to placeholders). Public
+  settings include `social`. OpenAPI + frontend types regenerated.
+- Admin → Settings: second phone; map card (paste a Google Maps link or coordinates → pin; short share links
+  become the listing link with a how-to; lat/lng/zoom; live preview); social card with inline link checks.
+- Site: contact page "Follow us" + second phone (call buttons name their numbers when there are two); map uses the
+  saved pin + zoom (Ilam town at zoom 13 until both coordinates exist) and opens the hotel's own listing; footer now
+  reads settings (was hard-coded [[TODO]] text) with tappable phones/email + social links. JSON-LD: `sameAs`, `hasMap`.
+  Map stays click-to-load (privacy + Lighthouse).
+- Tests: backend 276 ✅ (+3: legacy row, map link, social host checks). Frontend 178 ✅ (+15: pin parsing, map links,
+  social filter, sameAs/hasMap, admin paste + social form). Lint/typecheck green both. **Frontend `next build` not
+  re-run**: two orphaned `next build` processes (PIDs 20152, 29732) from a memory-killed run hold `.next`.
+- STAFF_GUIDE: how to set the pin, listing link and social links; role table fixed (managers can edit settings).
+- Found: 8 files from the last Phase 8 commits failed `pnpm format:check`, which CI runs but local `pnpm check` doesn't →
+  Prettier applied (wrapping/commas only). Both apps pass `format:check` now.
+
+---
+### 2026-12-04 — Liquid glass (iOS-style) for every glass surface (branch feature/phase-8-qa)
+- One change in `@utility glass` + tokens → applies to booking bar, sticky book bar, page-header panels, media/experience
+  captions, glass buttons/icon buttons/badges, weather chip. Adds: saturate 180 % vibrancy (blur 18 → 16px, cheaper),
+  faint top sheen, masked 1px specular rim (`::before`, only where CSS masks exist), inner light (`::after`) that
+  brightens on press. `--shadow-glass` is now drop-shadow only, so `shadow-none` keeps the edge light.
+- Scrolled header: iOS-bar frost (`bg-mist/85`, blur-lg, saturate 1.8) — not full glass (it sits over content).
+- Not done on purpose: SVG displacement refraction (Chromium-only, heavy on low-end phones).
+- Checked: rendered the real CSS over site photos (headless Edge) — rim, vibrancy, tones look right; sheen lowered
+  to 7 % to protect white-text contrast on tea glass. Fallbacks: no backdrop-filter, no masks, reduced transparency,
+  forced colours. DESIGN_SYSTEM §4 updated.
+- To confirm on staging: Lighthouse mobile + axe contrast on pages with glass.
+
+---
+### 2026-12-04 — Health check, README/onboarding, PlantUML diagrams, .gitignore (branch feature/phase-8-qa)
+- Zero-error gate in both apps. Backend green (273 + 2 Redis skipped locally). Frontend: **1 flaky unit test** —
+  `layout-motion.test.tsx` "opens the mobile menu sheet" failed whenever the machine was busy: the sheet's cold
+  dynamic import (Vitest transforming Radix Dialog) outlasted `findByRole`'s 1 s wait. Fix: warm the chunk in
+  `beforeAll`, as the real button does on hover/focus. Stress: 4 parallel runs × 42 tests green. App code unchanged.
+- Noted, not changed: a `pg` "client.query() while already executing" deprecation warning comes from the
+  `embedded-postgres` package's `createDatabase()` in the test setup (test-only third-party code).
+- Docs: README now has architecture diagram, quick start (no-Docker path), daily workflow, Claude Code workflow,
+  repo layout, troubleshooting. New `docs/diagrams/` (5 PlantUML sources + SVGs: system, booking sequence, booking
+  states, dev/release workflow, backend layers) + render guide. `.claude/README.md` explains skills/commands.
+  backend/README module list brought up to date (bookings, payments, admin modules exist).
+- `.gitignore`: Claude Code personal files (`.claude/settings.local.json`, `CLAUDE.local.md`, worktrees) were only
+  ignored by one developer's global git config — now in the repo. Added tsbuildinfo, eslintcache, lighthouseci,
+  `.pgdata`, DB dumps, key files, editor/OS files. Verified no tracked file became ignored.
+  `.vscode/extensions.json` recommends ESLint, Prettier, Tailwind, Prisma, Playwright, Vitest, PlantUML, Claude Code.
+- Next: unchanged (browser checks, see Next action).
+
+---
 ### 2026-12-03 — Phase 8: hydration bug #3 fixed (branch feature/phase-8-qa)
 - **Bug #3 (P2) fixed (49bb10c).** Under load, React threw away the server HTML and re-rendered whole public pages
   (error 418). Root cause, found with a patched debug build that logged the failing fiber: a route segment reaches the
@@ -303,7 +354,8 @@ Phases 2, 3 and 8 were started before the previous phase's exit criteria were gr
 - Tests: (counts / coverage)
 - Next:
 - Blockers:
--->---
+-->
+---
 ### 2026-12-03 — Phase 8: injection sweep (branch feature/phase-8-qa)
 - New `backend/tests/integration/injection.test.ts`: 10 hostile strings in every field of every public endpoint
   (13 mutations, listed from the OpenAPI doc so a new endpoint fails until covered) and every public GET path/query
