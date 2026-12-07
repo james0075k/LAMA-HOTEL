@@ -28,7 +28,7 @@ jobs:
         with: { ref: "${{ inputs.ref || github.sha }}" }
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with: { version: 9.15.9 }
       - uses: actions/setup-node@v4
         with: { node-version-file: frontend/.nvmrc }
