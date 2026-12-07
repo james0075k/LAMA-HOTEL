@@ -177,3 +177,5 @@ The two apps are independent: each has its own `package.json`, lockfile, `.env.e
 - `docs/QA_REPORT.md` — Phase 8 test scenarios, bugs found and fixed
 - `docs/STAFF_GUIDE.md` — how hotel staff use /admin
 - `.claude/README.md` — Claude Code skills and slash commands
+#   L A M A - H O T E L  
+ 
