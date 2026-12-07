@@ -151,8 +151,8 @@ importers:
         specifier: ^0.16.1
         version: 0.16.1(@types/node@22.20.7)
       '@next/bundle-analyzer':
-        specifier: '15'
-        version: 15.5.29
+        specifier: '16'
+        version: 16.5.0
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
@@ -683,8 +683,8 @@ packages:
     resolution: {integrity: sha512-MMI4RVcFtB5Vjv9mwbP8oWsSqy4N7GO2P+jwHVLo4GjbYAdR4Z7seK3rR7YefpcfayWrsQogaORMBzv6YFWntQ==}
     engines: {node: '>=18.17.0', npm: '>=9.5.0'}
 
-  '@next/bundle-analyzer@15.5.29':
-    resolution: {integrity: sha512-DeAHGxgoIfNE8B7RcLNQ91ObB+Pzb+ZMmTXzqltzZnjbE1hJ1sSyZWq3zKXQr9sYN72xKU4njGaCKsque8rd5Q==}
+  '@next/bundle-analyzer@16.5.0':
+    resolution: {integrity: sha512-TecPFZbrxSWE1L4ueJb6fXYbj+8AjLewqhDehYbZPeV3oGNJ06bKhsCDVZSH595eK/idMMUaSSLl3dDz5qOT9A==}
 
   '@next/env@15.5.29':
     resolution: {integrity: sha512-9SrTiTsgORa+KfhlXXAGC1eSs847E+d2MQTPUX+n7R5XA8g/B6ZitfL6GoYHNMLwG3Hzs1wjDH0/ME5WrGMqBQ==}
@@ -5591,7 +5591,7 @@ snapshots:
 
   '@lottiefiles/dotlottie-web@0.83.2': {}
 
-  '@next/bundle-analyzer@15.5.29':
+  '@next/bundle-analyzer@16.5.0':
     dependencies:
       webpack-bundle-analyzer: 4.10.1
     transitivePeerDependencies:
