@@ -43,7 +43,7 @@ jobs:
           AUTH=$(printf '%s' "$HTTP_BASIC_AUTH" | base64 -w0)
           export LHCI_COLLECT__SETTINGS__EXTRA_HEADERS="{\"Authorization\":\"Basic $AUTH\"}"
           pnpm lhci --config=lighthouserc.staging.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: staging-reports

@@ -38,7 +38,7 @@ jobs:
           pnpm exec playwright test --grep @smoke --project=chromium
         env:
           EXPECT_NOINDEX: "0"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: ci-playwright-report, path: frontend/playwright-report, retention-days: 7 }
 
@@ -164,7 +164,7 @@ jobs:
         run: |
           pnpm build
           pnpm lhci
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: e2e-report
